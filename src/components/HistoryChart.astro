@@ -1,0 +1,191 @@
+---
+/**
+ * Monthly chart of the register, one bar per month, counting each incident once.
+ *
+ * The axis starts where the **active search** starts, not at the oldest case:
+ * from that month on the sources are swept the same way, so the bars can be read
+ * against each other. Older reviewed cases are still published and still counted
+ * in every total — the note says how many they are and the hidden table carries
+ * them as their own row, so the figures on this chart always add up to the
+ * register instead of silently dropping the earlier years.
+ *
+ * Why months and not years: with a couple of dozen cases a yearly bar hides when
+ * inside the year they happened. The monthly axis shows the actual rhythm, and a
+ * value axis with integer ticks and soft guide lines says how much a bar is
+ * worth without hovering anything.
+ *
+ * It is a list of bars with their figures as text, not a canvas, so the numbers
+ * survive without CSS and are repeated in a visually hidden table with one row
+ * per month. The bars ship as inert `<span>`s and `scripts/home-filters.ts`
+ * upgrades them into real buttons, so they are never focusable controls that do
+ * nothing. The clickable unit is the **year group**, not the single month: the
+ * listing filters by year, and 12 months × 4 years of separate buttons would be
+ * 48 tab stops for the same four actions.
+ */
+import type { MonthBucket } from '../lib/stats.ts';
+import { axisTicks, groupMonthsByYear, SEARCH_START_YEAR } from '../lib/stats.ts';
+import { formatCount, formatMonthInitial, formatMonthName } from '../lib/format.ts';
+
+interface Props {
+  buckets: readonly MonthBucket[];
+  /** Published cases dated before the first bucket, counted but not charted. */
+  earlier?: number;
+}
+
+const { buckets, earlier = 0 } = Astro.props;
+
+const groups = groupMonthsByYear(buckets);
+const firstYear = buckets[0]?.year ?? SEARCH_START_YEAR;
+const ticks = axisTicks(Math.max(...buckets.map((bucket) => bucket.count), 1));
+const top = ticks[0] ?? 1;
+const charted = buckets.reduce((sum, bucket) => sum + bucket.count, 0);
+const total = charted + earlier;
+const withCases = buckets.filter((bucket) => bucket.count > 0);
+
+/** Only every third label is kept on narrow screens; see `global.css`. */
+const isQuarterMark = (bucket: MonthBucket): boolean => bucket.monthIndex % 3 === 1;
+
+/**
+ * Where a tick sits inside the plot, as a percentage from the top. Computed
+ * here rather than left to CSS so the label, its guide line and the top of a
+ * full bar land on the same pixel.
+ */
+const tickOffset = (tick: number): number => Math.round((1 - tick / top) * 1000) / 10;
+---
+
+<section class="panel grafico" aria-labelledby="grafico-t">
+  <div class="grafico__head">
+    <div>
+      <h2 class="grafico__t" id="grafico-t">Lo que registramos desde {firstYear}</h2>
+      <p class="grafico__n">
+        Por mes, desde que buscamos casos de forma sistemática. Cada filtración se
+        cuenta una sola vez, aunque la organización aparezca en varios casos. Son
+        los casos que documentamos nosotros, no el total de filtraciones del país.
+        {
+          earlier > 0 && (
+            <>
+              {' '}El registro conserva además {formatCount(earlier)}{' '}
+              {earlier === 1 ? 'caso anterior revisado' : 'casos anteriores revisados'},
+              con su ficha publicada: {earlier === 1 ? 'no entra' : 'no entran'} en
+              este gráfico porque esos años no los miramos con el mismo detalle.
+            </>
+          )
+        }
+      </p>
+    </div>
+  </div>
+
+  <div class="grafico__plot">
+    {/* Value axis: whole cases, because half a leak is not a thing. */}
+    <p class="barras__escala" aria-hidden="true">
+      {
+        ticks.map((tick) => (
+          <span style={`top:${tickOffset(tick)}%`}>{formatCount(tick)}</span>
+        ))
+      }
+    </p>
+
+    <div class="barras__stack">
+      <div class="barras__area">
+        <div class="barras__guias" aria-hidden="true">
+          {ticks.map((tick) => <span style={`top:${tickOffset(tick)}%`} />)}
+        </div>
+
+        <ul class="barras" data-chart>
+          {
+            groups.map((group) => (
+              <li class="barras__anio" style={`flex:${group.months.length}`}>
+                <span class="barras__btn" data-chart-year={String(group.year)}>
+                  <span class="sr-only">
+                    {`${group.year}: ${formatCount(group.count)} ${
+                      group.count === 1 ? 'filtración' : 'filtraciones'
+                    }.`}
+                  </span>
+                  <span class="barras__meses" aria-hidden="true">
+                    {group.months.map((bucket) => (
+                      <span class="barras__mes" data-vacio={bucket.count === 0 ? 'si' : undefined}>
+                        <span class="barras__valor">
+                          {bucket.count > 0 ? formatCount(bucket.count) : ''}
+                        </span>
+                        <span class="barras__track">
+                          <span
+                            class="barras__fill"
+                            style={`height:${Math.round((bucket.count / top) * 100)}%`}
+                          />
+                        </span>
+                      </span>
+                    ))}
+                  </span>
+                </span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <p class="barras__ejes" aria-hidden="true">
+        {
+          groups.map((group) => (
+            <span class="barras__ejes-anio" style={`flex:${group.months.length}`}>
+              {group.months.map((bucket) => (
+                <span
+                  class="barras__ejes-mes"
+                  data-marca={isQuarterMark(bucket) ? 'si' : undefined}
+                >
+                  {formatMonthInitial(bucket.monthIndex)}
+                </span>
+              ))}
+            </span>
+          ))
+        }
+      </p>
+
+      <p class="barras__anios" aria-hidden="true">
+        {
+          groups.map((group) => (
+            <span style={`flex:${group.months.length}`}>{group.year}</span>
+          ))
+        }
+      </p>
+    </div>
+  </div>
+
+  <table class="sr-only">
+    <caption>Filtraciones registradas por mes</caption>
+    <thead>
+      <tr><th scope="col">Mes</th><th scope="col">Filtraciones</th></tr>
+    </thead>
+    <tbody>
+      {
+        buckets.map((bucket) => (
+          <tr>
+            <th scope="row">{formatMonthName(bucket.month)}</th>
+            <td>{formatCount(bucket.count)}</td>
+          </tr>
+        ))
+      }
+      {
+        earlier > 0 && (
+          <tr>
+            <th scope="row">{`Anteriores a ${firstYear}`}</th>
+            <td>{formatCount(earlier)}</td>
+          </tr>
+        )
+      }
+      <tr>
+        <th scope="row">Total</th>
+        <td>{formatCount(total)}</td>
+      </tr>
+    </tbody>
+  </table>
+
+  {/* Spoken summary of the shape of the chart, for anybody who will not read 48
+      rows of the table above. */}
+  <p class="sr-only">
+    {`Los meses con al menos un caso son ${formatCount(withCases.length)} de ${formatCount(
+      buckets.length,
+    )}; el mes más cargado tiene ${formatCount(
+      Math.max(...buckets.map((bucket) => bucket.count), 0),
+    )}.`}
+  </p>
+</section>

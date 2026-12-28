@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16" role="img" aria-label="filtraciones.ar">
+  <!-- Geometría ajustada a la grilla de 16 px: los trazos de ancho 2 caen sobre
+       límites enteros, así que a 16 y 32 px salen nítidos y sin antialias gris. -->
+  <rect width="16" height="16" rx="3" fill="#F7F6F3"/>
+  <g fill="none" stroke="#4A8BC2" stroke-width="2" stroke-linecap="round">
+    <path d="M3 2H9"/>
+    <path d="M3 5H7"/>
+    <path d="M3 11H8"/>
+    <path d="M3 14H6"/>
+  </g>
+  <g fill="#4A8BC2">
+    <rect x="12" y="1" width="2" height="2" rx="0.5" opacity="0.78"/>
+    <rect x="10" y="10" width="2" height="2" rx="0.5" opacity="0.72"/>
+  </g>
+  <!-- Sol de 2 px exactos: más grande se come la franja blanca a 16 px. -->
+  <rect x="3" y="7" width="2" height="2" rx="1" fill="#B07D0D"/>
+</svg>

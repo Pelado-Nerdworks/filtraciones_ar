@@ -1,0 +1,80 @@
+---
+import Logo from './Logo.astro';
+import { formatLongDate } from '../lib/format.ts';
+import { REGISTER_GENERATED_AT } from '../data/incidents.ts';
+
+interface Props {
+  /**
+   * Home keeps the logo as the page heading, as approved. On the inner pages
+   * the page's own title is the `<h1>`, so the logo drops to a paragraph and
+   * the document is left with exactly one first-level heading either way.
+   */
+  logoIsHeading?: boolean;
+}
+
+const { logoIsHeading = false } = Astro.props;
+
+/**
+ * The date in the corner is the last time the register was **reviewed**, not
+ * the date of the newest case. The snapshot stamp moves on every export from
+ * the panel, so a sweep that finds nothing new still shows up here, which is
+ * what it is supposed to say: we looked, up to this day.
+ */
+const reviewedOn = REGISTER_GENERATED_AT;
+
+const NAV = [
+  { href: '/#listado', label: 'Filtraciones', match: null },
+  { href: '/#buscador-org', label: 'Organizaciones', match: null },
+  { href: '/estadisticas', label: 'Estadísticas', match: '/estadisticas' },
+  { href: '/metodologia', label: 'Metodología', match: '/metodologia' },
+  { href: '/conectar', label: 'Conectar tu IA', match: '/conectar' },
+  { href: '/#reportar', label: 'Reportar', match: null },
+];
+
+/** `trailingSlash: 'ignore'` means both `/metodologia` and `/metodologia/` exist. */
+const here = Astro.url.pathname.replace(/\/+$/, '') || '/';
+---
+
+<header class="site-header">
+  <div class="site-header__inner">
+    <div>
+      {/* The SVG carries aria-label="filtraciones.ar" and the word is
+          aria-hidden, so the heading is announced exactly once. */}
+      {
+        logoIsHeading ? (
+          <h1 class="site-header__h1">
+            <Logo as="a" href="/" />
+          </h1>
+        ) : (
+          <p class="site-header__h1">
+            <Logo as="a" href="/" />
+          </p>
+        )
+      }
+      <p class="bajada">
+        Registro público de filtraciones de datos en Argentina
+      </p>
+    </div>
+
+    <nav aria-label="Secciones del sitio">
+      <ul class="site-nav">
+        {
+          NAV.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                aria-current={item.match === here ? 'page' : undefined}
+              >
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <p class="site-header__meta">
+      Última revisión: <time datetime={reviewedOn.slice(0, 10)}>{formatLongDate(reviewedOn)}</time>
+    </p>
+  </div>
+</header>

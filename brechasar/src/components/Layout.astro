@@ -1,0 +1,203 @@
+---
+/**
+ * El armazón de todas las páginas: cabecera con la huella, menú lateral fijo en
+ * escritorio (cajón en el móvil), contenido y pie.
+ *
+ * Adaptado de brechas.es (src/components/Layout.astro, MIT, creado por midudev).
+ * Lo que cambia: la marca, el idioma (es-AR), el menú — solo las secciones que
+ * existen en este sitio, para no dejar enlaces rotos — y el crédito del pie, que
+ * dice la verdad sobre qué es esto y de quién es cada parte.
+ */
+import '../styles/global.css'
+import '../styles/brechasar.css'
+import Bandera from './Bandera.astro'
+import Huella from './Huella.astro'
+import Icon from './Icon.astro'
+import Externo from './Externo.astro'
+import { codigoTema } from '../data/tema'
+import { SITE_ORIGIN, TAGLINE } from '../lib/seo.ts'
+import type { IconName } from '../data/iconos'
+
+interface Props {
+  title: string
+  description: string
+  noindex?: boolean
+  /** Fecha ISO de la última actualización del contenido, si la hay. */
+  modified?: string
+  /** Ficha o guía: añade el nodo Article al JSON-LD. */
+  article?: { headline: string; published: string; sources?: readonly string[] }
+}
+const { title, description, noindex, modified, article } = Astro.props
+const ruta = Astro.url.pathname.replace(/\/*$/, '/')
+const canonical = new URL(ruta, SITE_ORIGIN).href
+const ogImage = new URL('/registro.png', SITE_ORIGIN).href
+
+/** Secciones del menú y del pie. Solo páginas que existen. */
+const secciones: [titulo: string, enlaces: [texto: string, href: string, icono: IconName][]][] = [
+  [
+    'Registro',
+    [
+      ['Brechas', '/brechas/', 'marcador'],
+      ['Estadísticas', '/estadisticas/', 'cifras'],
+    ],
+  ],
+  [
+    'Para vos',
+    [
+      ['Guías', '/guias/', 'salvavidas'],
+      ['Conectar tu IA', '/conectar/', 'codigo'],
+    ],
+  ],
+  ['Proyecto', [['Criterios y privacidad', '/criterios/', 'escudo']]],
+]
+const actual = (href: string) => (ruta === href ? 'page' : undefined)
+
+/** Registros hermanos: el original y las ediciones de otros países. */
+const hermanos: [pais: string, nombre: string, url: string][] = [
+  ['España', 'brechas.es', 'https://brechas.es/'],
+  ['México', 'Brechas México', 'https://brechasmexico.com/'],
+  ['Uruguay', 'Brechas Uruguay', 'https://brechasuy.com/'],
+]
+
+const grafo: Record<string, unknown>[] = [
+  {
+    '@type': 'WebSite',
+    '@id': SITE_ORIGIN + '/#website',
+    url: SITE_ORIGIN + '/',
+    name: 'brechasar.com',
+    description: TAGLINE,
+    inLanguage: 'es-AR',
+  },
+  {
+    '@type': article ? 'Article' : 'WebPage',
+    '@id': canonical + '#pagina',
+    url: canonical,
+    name: title,
+    headline: article?.headline ?? title,
+    description,
+    inLanguage: 'es-AR',
+    isPartOf: { '@id': SITE_ORIGIN + '/#website' },
+    ...(article ? { datePublished: article.published } : {}),
+    ...(modified ? { dateModified: modified } : {}),
+    ...(article?.sources?.length ? { citation: article.sources } : {}),
+  },
+]
+---
+
+<!doctype html>
+<html lang="es-AR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e0d0c" media="(prefers-color-scheme: dark)" />
+    <meta property="og:type" content={article ? 'article' : 'website'} />
+    <meta property="og:site_name" content="brechasar.com" />
+    <meta property="og:locale" content="es_AR" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icon-192.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="alternate" type="application/rss+xml" title="Últimas brechas" href="/rss.xml" />
+    <script is:inline set:html={codigoTema} />
+  </head>
+  <body>
+    <a class="skip" href="#contenido">Ir al contenido</a>
+    <header class="frame lateral">
+      <a href="/" class="brand">
+        <Huella width={39} height={39} id="huella-pie" />brechasar.com
+      </a>
+      <button class="abrir-menu" type="button" popovertarget="menu" aria-label="Abrir menú">
+        <Icon name="menu" size={24} />
+      </button>
+      <div id="menu" popover>
+        <button class="cerrar-menu" type="button" popovertarget="menu" popovertargetaction="hide" aria-label="Cerrar menú">
+          <Icon name="cerrar" size={24} />
+        </button>
+        <nav aria-label="Principal">
+          {secciones.map(([titulo, enlaces], i) => (
+            <Fragment>
+              <p id={'menu-' + i}>{titulo}</p>
+              <ul aria-labelledby={'menu-' + i}>
+                {enlaces.map(([texto, href, icono]) => (
+                  <li>
+                    <a {href} aria-current={actual(href)}>
+                      <Icon name={icono} />
+                      {texto}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </Fragment>
+          ))}
+        </nav>
+        <button id="tema" type="button" role="switch" aria-checked="false" aria-label="Modo oscuro">
+          <Icon name="sol" size={16} />
+          <Icon name="luna" size={16} />
+        </button>
+        <p class="al-dia">Sin cookies, sin rastreo y sin pedirte ningún dato.</p>
+      </div>
+    </header>
+    <main class="frame" id="contenido">
+      <slot />
+    </main>
+    <footer>
+      <svg class="marca-agua huella" viewBox="-6 -4 84 84" aria-hidden="true" fill="none" stroke="#1f6fb2" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" width="900" height="900">
+        <use href="#huella-pie" />
+      </svg>
+      <div class="frame">
+        <div class="lema">
+          <a href="/" class="brand">
+            <Huella width={34} height={34} />brechasar.com
+          </a>
+          <p>{TAGLINE}</p>
+        </div>
+        <nav aria-label="Pie de página">
+          {secciones.map(([titulo, enlaces]) => (
+            <div>
+              <h2>{titulo}</h2>
+              <ul>
+                {enlaces.map(([texto, href]) => (
+                  <li>
+                    <a {href} aria-current={actual(href)}>{texto}</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </nav>
+        <div class="hermanos">
+          <h2>En otros países</h2>
+          <ul>
+            {hermanos.map(([pais, nombre, url]) => (
+              <li>
+                <Bandera {pais} />
+                <Externo href={url} class="source">{nombre}</Externo>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <p class="credito">
+          Edición argentina basada en <Externo href="https://brechas.es/">brechas.es</Externo>, creado por
+          midudev: el código del diseño es suyo y está bajo licencia MIT. Los datos salen del registro
+          público de <Externo href="https://filtraciones.ar/">filtraciones.ar</Externo>. Sin
+          patrocinadores, sin cookies y sin rastreo. <a href="/criterios/">Criterios y licencias</a>.
+        </p>
+      </div>
+    </footer>
+    <script
+      type="application/ld+json"
+      is:inline
+      set:html={JSON.stringify({ '@context': 'https://schema.org', '@graph': grafo })}
+    />
+  </body>
+</html>

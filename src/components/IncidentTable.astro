@@ -1,0 +1,127 @@
+---
+/**
+ * The full listing.
+ *
+ * Every incident is rendered once at build time; the client filter only toggles
+ * the `hidden` attribute on rows. With JavaScript off the complete register is
+ * what you get, which is the honest fallback for a static build.
+ *
+ * Each row carries the folded organization name, the folded names of the kinds
+ * of data exposed, the year and the risk as data attributes, so filtering never
+ * re-parses the markup and the search can match either the organization or the
+ * data without knowing anything about the taxonomy.
+ */
+import type { Incident } from '../types/incident.ts';
+import { foldForSearch, yearOf } from '../lib/stats.ts';
+import { categorySearchText } from '../lib/data-search.ts';
+import { detailPath } from '../lib/incident-detail.ts';
+import { formatShortDate } from '../lib/format.ts';
+import { riskDisplay, verificationGroupOf } from '../lib/taxonomy.ts';
+import RiskChip from './RiskChip.astro';
+import VerificationChip from './VerificationChip.astro';
+
+interface Props {
+  incidents: readonly Incident[];
+}
+
+const { incidents } = Astro.props;
+---
+
+<div class="tabla-caja">
+  <table data-table role="table">
+    <caption role="caption">
+      Filtraciones registradas, de la más reciente a la más antigua. La
+      verificación dice qué pudimos comprobar y va primero; el riesgo sale de
+      los datos expuestos. Son dos cosas distintas. Cuando la organización
+      desmintió el caso, la columna de riesgo queda vacía y el nivel se explica
+      en la ficha. El nombre de la organización abre la ficha completa.
+    </caption>
+    <thead role="rowgroup">
+      <tr role="row">
+        <th scope="col" role="columnheader">Fecha</th>
+        <th scope="col" role="columnheader">Organización</th>
+        <th scope="col" role="columnheader">Datos expuestos</th>
+        <th scope="col" role="columnheader">Verificación</th>
+        <th scope="col" role="columnheader">Riesgo</th>
+      </tr>
+    </thead>
+    <tbody role="rowgroup">
+      {
+        incidents.map((incident) => {
+          const tone = riskDisplay(incident.verification, 'listado');
+          return (
+          <tr
+            role="row"
+            data-row
+            data-org={foldForSearch(incident.organization)}
+            data-datos={categorySearchText(incident.dataCategories)}
+            data-year={String(yearOf(incident))}
+            data-risk={incident.risk}
+            data-estado={verificationGroupOf(incident.verification)}
+          >
+            <td class="fecha" role="cell"><span class="mobile-label">Fecha</span>
+              <time datetime={incident.date}>
+                {formatShortDate(incident.date)}
+              </time>
+            </td>
+            <td class="org" role="cell"><span class="mobile-label">Organización</span>
+              {/* Repeat organizations give several links the same text, so the
+                  date disambiguates them for anybody reading links out of context. */}
+              <a class="ficha-link" href={detailPath(incident)} data-ficha>
+                {incident.organization}
+                <span class="sr-only">
+                  {`, ficha del ${formatShortDate(incident.date)}`}
+                </span>
+              </a>
+            </td>
+            <td class="dat" role="cell"><span class="mobile-label">Datos expuestos</span>{incident.headline}</td>
+            <td data-chips role="cell"><span class="mobile-label">Verificación</span>
+              <VerificationChip state={incident.verification} />
+            </td>
+            <td data-chips role="cell"><span class="mobile-label">Riesgo</span>
+              {
+                tone === 'oculto' ? (
+                  /* A denial: no level here. The cell stays, so the five
+                     columns keep their widths; the dash carries its own label
+                     rather than leaving a screen reader on an empty cell. */
+                  <span
+                    class="sin-riesgo"
+                    role="img"
+                    aria-label="Sin riesgo publicado: la organización desmintió el caso"
+                  >
+                    —
+                  </span>
+                ) : (
+                  <RiskChip
+                    risk={incident.risk}
+                    tone={tone}
+                  />
+                )
+              }
+            </td>
+          </tr>
+          );
+        })
+      }
+    </tbody>
+  </table>
+</div>
+
+{/* Shown by the client filter when nothing matches. Two messages, because
+    "nothing matched" has two very different meanings: the filters are too
+    narrow, or the query was a document number, which this site cannot answer at
+    all. Only one of them is ever visible. */}
+<p class="sin-resultados" data-empty hidden>
+  <b>No encontramos filtraciones con esos filtros.</b>
+  Probá con otro año, otro nivel de riesgo, otro estado de verificación, parte
+  del nombre de la organización o un tipo de dato (DNI, CUIT, contraseña…).
+</p>
+
+<p class="sin-resultados" data-empty-id hidden>
+  <b>No buscamos por número de DNI, CUIL o CUIT.</b>
+  Este sitio no guarda datos filtrados ni identificadores de personas, así que no
+  puede decirte si un número puntual apareció en una filtración. Lo que sí podés
+  ver es qué hacer si se filtró tu <a href="/guia/dni/">DNI</a> o tu
+  <a href="/guia/cuil-o-cuit/">CUIL o CUIT</a>, y qué casos publicados
+  expusieron esos datos.
+</p>

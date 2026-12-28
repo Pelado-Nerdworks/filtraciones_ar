@@ -1,0 +1,87 @@
+---
+/**
+ * The v3 lockup: the isotype as inline SVG plus the word as real text, so it
+ * scales, can be selected, and is announced once by screen readers.
+ *
+ * Geometry comes from identidad-v3/filtraciones-ar-isotipo.svg (corrected sun).
+ * Below 24px of height the full isotype blurs, so use the simplified favicon.
+ */
+interface Props {
+  /** `h1` on the home page, `span` everywhere else. */
+  as?: 'a' | 'span';
+  href?: string;
+  /** Height of the symbol in px. 24 is the documented minimum. */
+  size?: number;
+  /**
+   * `true` when this instance repeats the brand further down the page: the
+   * symbol is then hidden from assistive technology instead of announcing
+   * "filtraciones.ar" a second time.
+   */
+  decorative?: boolean;
+  class?: string;
+}
+
+const {
+  as = 'a',
+  href = '/',
+  size = 32,
+  decorative = false,
+  class: className = '',
+} = Astro.props;
+
+const svgA11y = decorative
+  ? { 'aria-hidden': 'true' as const }
+  : { role: 'img' as const, 'aria-label': 'filtraciones.ar' };
+
+const Tag = as;
+const tagProps = as === 'a' ? { href } : {};
+---
+
+{/*
+  The size travels as a custom property on the wrapper, never as an inline
+  `height` on the SVG: an inline declaration would outrank the responsive rule
+  and keep the symbol at its desktop height on narrow screens.
+*/}
+<Tag class:list={['logo', className]} style={`--logo-size:${size}px`} {...tagProps}>
+  <svg
+    viewBox="0 0 40 32"
+    {...svgA11y}
+  >
+    <g fill="none" stroke="#4A8BC2" stroke-width="2.6" stroke-linecap="round">
+      <path d="M3 2h17"></path><path d="M3 6h21"></path><path d="M3 10h14"
+      ></path>
+      <path d="M3 22h19"></path><path d="M3 26h23"></path><path d="M3 30h15"
+      ></path>
+    </g>
+    <g fill="#4A8BC2">
+      <rect class="logo__dato" x="23.2" y="0.7" width="2.6" height="2.6" rx=".7" opacity=".8"></rect>
+      <rect class="logo__dato" data-far x="28.2" y="0.7" width="2.6" height="2.6" rx=".7" opacity=".42"></rect>
+      <rect class="logo__dato" x="27.2" y="4.7" width="2.6" height="2.6" rx=".7" opacity=".8"></rect>
+      <rect class="logo__dato" x="31.8" y="4.7" width="2.6" height="2.6" rx=".7" opacity=".5"></rect>
+      <rect class="logo__dato" data-far x="36.2" y="4.7" width="2.6" height="2.6" rx=".7" opacity=".26"></rect>
+      <rect class="logo__dato" x="20.2" y="8.7" width="2.6" height="2.6" rx=".7" opacity=".7"></rect>
+      <rect class="logo__dato" data-far x="24.8" y="8.7" width="2.6" height="2.6" rx=".7" opacity=".36"></rect>
+      <rect class="logo__dato" x="25.2" y="20.7" width="2.6" height="2.6" rx=".7" opacity=".78"></rect>
+      <rect class="logo__dato" data-far x="29.8" y="20.7" width="2.6" height="2.6" rx=".7" opacity=".4"></rect>
+      <rect class="logo__dato" x="29.2" y="24.7" width="2.6" height="2.6" rx=".7" opacity=".72"></rect>
+      <rect class="logo__dato" data-far x="33.8" y="24.7" width="2.6" height="2.6" rx=".7" opacity=".34"></rect>
+      <rect class="logo__dato" x="21.2" y="28.7" width="2.6" height="2.6" rx=".7" opacity=".6"></rect>
+      <rect class="logo__dato" data-far x="25.8" y="28.7" width="2.6" height="2.6" rx=".7" opacity=".28"></rect>
+    </g>
+    <g fill="#B07D0D">
+      <g transform="translate(6.6 16) scale(.72) translate(-6.6 -16)">
+        <circle cx="6.6" cy="16" r="2.3"></circle>
+        <g stroke="#B07D0D" stroke-width="1.1" stroke-linecap="round">
+          <path d="M6.6 11.6v1.1M6.6 19.3v1.1M2.2 16h1.1M9.9 16h1.1"></path>
+          <path d="M3.5 12.9l.8.8M8.9 18.3l.8.8M9.7 12.9l-.8.8M4.3 18.3l-.8.8"
+          ></path>
+        </g>
+      </g>
+      <rect class="logo__dato" x="13.4" y="14.7" width="2.6" height="2.6" rx=".7" opacity=".72"></rect>
+      <rect class="logo__dato" data-far x="18" y="14.7" width="2.6" height="2.6" rx=".7" opacity=".34"></rect>
+    </g>
+  </svg>
+  <span class="logo__palabra" aria-hidden="true"
+    >filtraciones<span class="ar">.ar</span></span
+  >
+</Tag>

@@ -1,0 +1,89 @@
+---
+/**
+ * El listado de brechas: una fila por caso, con el mismo retículo que brechas.es
+ * (fecha · organización · datos expuestos · riesgo). Adaptado de su Filas.astro (MIT).
+ *
+ * Cada fila lleva en el HTML lo que el filtro del navegador necesita para
+ * esconderla o mostrarla, así que el listado funciona igual sin JavaScript:
+ * entonces se ven todos los casos.
+ */
+import Monograma from './Monograma.astro'
+import Riesgo from './Riesgo.astro'
+import Verificacion from './Verificacion.astro'
+import {
+  anio,
+  brechaPath,
+  etiquetasDatos,
+  fecha,
+  riskDisplay,
+  verificationGroupOf,
+} from '../lib/registro.ts'
+import { categorySearchText, foldForSearch } from '../lib/filtros.ts'
+import type { Incident } from '../lib/registro.ts'
+
+interface Props {
+  brechas: readonly Incident[]
+  /** Muestra la columna de verificación, que es un dato nuestro que brechas.es no tiene. */
+  verificacion?: boolean
+}
+const { brechas, verificacion = true } = Astro.props
+---
+
+<div id="brechas">
+  <div class="head grid">
+    <span>Fecha</span>
+    <span>Organización</span>
+    <span class="data">Datos expuestos</span>
+    <span class="col-riesgo">
+      Riesgo
+      <button type="button" class="ayuda" popovertarget="ayuda-riesgo" aria-label="Qué significa el riesgo">?</button>
+    </span>
+  </div>
+  {brechas.map((brecha) => {
+    const tono = riskDisplay(brecha.verification, 'listado')
+    return (
+    <a
+      class="row grid"
+      href={brechaPath(brecha)}
+      data-q={foldForSearch(brecha.organization) + ' ' + categorySearchText(brecha.dataCategories)}
+      data-anio={anio(brecha.date)}
+      data-riesgo={brecha.risk}
+      data-estado={verificationGroupOf(brecha.verification)}
+      data-sector={brecha.sector}
+    >
+      <time datetime={brecha.date}>{fecha(brecha.date, true)}</time>
+      <strong>
+        <Monograma organizacion={brecha.organization} size={28} />
+        <span class="nombre">{brecha.organization}</span>
+      </strong>
+      <span class="data">
+        <span class="titular-fila">{brecha.headline}</span>
+        {/* La verificación va antes que los datos y que el riesgo: es la
+            compuerta que decide cómo se lee todo lo demás de la fila. */}
+        {verificacion && <Verificacion estado={brecha.verification} compacta />}
+        <span class="chips">
+          {etiquetasDatos(brecha.dataCategories).map((etiqueta) => (
+            <span class="chip-dato">{etiqueta}</span>
+          ))}
+        </span>
+      </span>
+      {tono === 'oculto' ? (
+        /* Desmentido: acá no va el nivel. La celda sí queda, porque si
+           desapareciera la flecha de la fila se correría a la columna del
+           riesgo y el retículo de cinco columnas se desarmaría. El guion lleva
+           su propia etiqueta, así no deja a un lector de pantalla con una celda
+           muda. */
+        <span
+          class="sin-riesgo"
+          role="img"
+          aria-label="Sin riesgo publicado: la organización desmintió el caso"
+        >
+          —
+        </span>
+      ) : (
+        <Riesgo riesgo={brecha.risk} tono={tono} />
+      )}
+    </a>
+    )
+  })}
+</div>

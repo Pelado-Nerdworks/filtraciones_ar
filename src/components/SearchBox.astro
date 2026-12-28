@@ -1,0 +1,66 @@
+---
+/**
+ * Search by organization or by the kind of data a leak exposed.
+ *
+ * Searching "DNI" filters the register down to the published cases that exposed
+ * a national id. It does not look up whether a particular DNI appears anywhere:
+ * the site stores no leaked record and no identifier of anybody affected, so the
+ * copy here must not invite anybody to type a number. When somebody types one
+ * anyway, the empty state of `IncidentTable.astro` says why nothing matched
+ * instead of showing the generic message. The terms the input understands live
+ * in `lib/data-search.ts`.
+ *
+ * The site is a static build, so there is no server to filter on: the input is
+ * handled by `scripts/home-filters.ts`. With JavaScript off the control is
+ * removed rather than left there pretending to work, and the listing below
+ * still shows the complete register.
+ */
+---
+
+<form class="buscador" role="search" data-search-form>
+  <label class="sr-only" for="buscador-org">
+    Buscar una organización o un tipo de dato en el registro
+  </label>
+  <div class="buscador__campo">
+    <input
+      id="buscador-org"
+      name="org"
+      type="search"
+      placeholder="Buscá una organización o un tipo de dato"
+      autocomplete="off"
+      spellcheck="false"
+      aria-describedby="buscador-ayuda"
+      aria-controls="listado"
+    />
+    <button
+      type="button"
+      class="buscador__limpiar"
+      data-search-clear
+      hidden
+      aria-label="Borrar la búsqueda"
+    >
+      ✕
+    </button>
+    <kbd class="kbd" aria-hidden="true">/</kbd>
+  </div>
+  <p class="hint" id="buscador-ayuda">
+    Buscá organizaciones o tipos de datos expuestos (DNI, CUIT, contraseña…).
+    No consultamos números de DNI ni CUIT. Atajo: apretá
+    <kbd class="kbd">/</kbd> para ir al buscador.
+  </p>
+</form>
+
+<noscript>
+  <style>
+    /* The search and the filters do nothing without JavaScript: hide them
+       instead of showing dead controls. The full listing stays visible. */
+    .buscador,
+    .filtros {
+      display: none !important;
+    }
+  </style>
+  <p class="hint">
+    El buscador y los filtros necesitan JavaScript. Abajo está el registro
+    completo, de la filtración más reciente a la más antigua.
+  </p>
+</noscript>

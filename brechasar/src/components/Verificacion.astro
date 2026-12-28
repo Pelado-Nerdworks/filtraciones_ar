@@ -1,0 +1,21 @@
+---
+/**
+ * La verificación: hasta dónde pudimos confirmar el caso. Es un dato propio del
+ * registro de filtraciones.ar que brechas.es no tiene, y va siempre separado del
+ * riesgo: son dos ejes distintos y un caso de riesgo muy alto puede estar sin
+ * confirmar. El glifo es decorativo; la etiqueta es la que dice el estado.
+ */
+import { VERIFICATION_GLYPH, VERIFICATION_LABEL, type VerificationState } from '../lib/registro.ts'
+
+interface Props {
+  estado: VerificationState
+  /** Versión chica, para las filas del listado. */
+  compacta?: boolean
+}
+const { estado, compacta } = Astro.props
+---
+
+<span class:list={['verificacion', 'v-' + estado, compacta && 'compacta']}>
+  <span aria-hidden="true">{VERIFICATION_GLYPH[estado]}</span>
+  {VERIFICATION_LABEL[estado]}
+</span>

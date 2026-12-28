@@ -1,0 +1,722 @@
+/**
+ * The published dataset and the checkpoint that lets it through.
+ *
+ * Two things are tested here. First, what the site actually publishes: the
+ * approved cases, with their approved risk and verification, their real dates
+ * and real public sources, and no invented figure. Second, that the loader
+ * refuses a snapshot that does not line up — the build has to break rather than
+ * publish a record whose risk level nobody reviewed.
+ */
+
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+
+import { DATA_SOURCE_SHORT, INCIDENTS, REGISTER_GENERATED_AT } from '../src/data/incidents.ts';
+import { DATA_CATEGORIES } from '../src/data/data-categories.ts';
+import { HEADLINE_MAX, HEADLINES } from '../src/data/headlines.ts';
+import { formatLongDate } from '../src/lib/format.ts';
+import { buildRegister, SCHEMA_VERSION, type Snapshot } from '../src/lib/register.ts';
+import {
+  CONFIRMED_VERIFICATIONS,
+  deriveRisk,
+  VERIFICATION_LABEL,
+  VERIFICATION_ORDER,
+  VERIFICATION_SHORT_LABEL,
+} from '../src/lib/taxonomy.ts';
+import type { DataCategory } from '../src/types/incident.ts';
+
+const snapshot = JSON.parse(
+  readFileSync('src/data/public-register.json', 'utf8'),
+) as Snapshot;
+
+/**
+ * The cases the owner approved for publication, and nothing else, newest case
+ * first — the order the site lists them in.
+ */
+const APPROVED = [
+  {
+    id: 'hospital-espanol-de-mendoza-2026-12-21',
+    date: '2026-12-21',
+    risk: 'r4',
+    organization: 'Hospital Español de Mendoza',
+    outlet: '617 News',
+  },
+  {
+    id: 'despegar-2026-12-16',
+    date: '2026-12-16',
+    risk: 'r2',
+    organization: 'Despegar',
+    outlet: 'Info Viajera',
+  },
+  {
+    id: 'banco-san-juan-2026-12-04',
+    date: '2026-12-04',
+    risk: 'r3',
+    organization: 'Banco San Juan',
+    outlet: 'Skylance Security',
+  },
+  {
+    id: 'telmex-argentina-2026-12-04',
+    date: '2026-12-04',
+    risk: 'r2',
+    organization: 'Telmex Argentina',
+    outlet: 'DUPIN Noticias',
+  },
+  {
+    id: 'banco-de-la-nacion-argentina-sucursal-catamarca-2026-12-02',
+    date: '2026-12-02',
+    risk: 'r3',
+    organization: 'Banco de la Nación Argentina – sucursal Catamarca',
+    outlet: 'El Esquiú',
+  },
+  {
+    id: 'gobierno-del-chaco-ecom-chaco-2026-11-11',
+    date: '2026-11-11',
+    risk: 'r4',
+    organization: 'Gobierno del Chaco / ECOM Chaco',
+    outlet: 'Diario Chaco',
+  },
+  {
+    id: 'universidad-nacional-de-cordoba-y-universidad-tecnologica-nacional-2026-10-15',
+    date: '2026-10-15',
+    risk: 'r4',
+    organization: 'Universidad Nacional de Córdoba y Universidad Tecnológica Nacional',
+    outlet: 'Ministerio Público Fiscal de Córdoba',
+  },
+  {
+    id: 'gobierno-de-rio-negro-2026-06-24',
+    date: '2026-06-24',
+    risk: 'r2',
+    organization: 'Gobierno de Río Negro',
+    outlet: 'Gobierno de Río Negro',
+  },
+  {
+    id: 'pami-inssjp-2026-05-21',
+    date: '2026-05-21',
+    risk: 'r4',
+    organization: 'PAMI (INSSJP)',
+    outlet: 'Chequeado',
+  },
+  {
+    id: 'arca-anses-y-otros-organismos-2026-05-06',
+    date: '2026-05-06',
+    risk: 'r3',
+    organization: 'ARCA, ANSES y otros organismos',
+    outlet: 'El Estratégico',
+  },
+  {
+    id: 'osep-mendoza-2026-04-05',
+    date: '2026-04-05',
+    risk: 'r3',
+    organization: 'OSEP Mendoza',
+    outlet: 'Diario UNO',
+  },
+  {
+    id: 'suprema-corte-de-justicia-de-buenos-aires-2026-04-02',
+    date: '2026-04-02',
+    risk: 'r2',
+    organization: 'Suprema Corte de Justicia de Buenos Aires',
+    outlet: 'Suprema Corte de Justicia de Buenos Aires',
+  },
+  {
+    id: 'ioma-2026-03-30',
+    date: '2026-03-30',
+    risk: 'r3',
+    organization: 'IOMA',
+    outlet: 'IOMA',
+  },
+  {
+    id: 'fuerza-aerea-argentina-2026-02-09',
+    date: '2026-02-09',
+    risk: 'r2',
+    organization: 'Fuerza Aérea Argentina',
+    outlet: 'Zona Militar',
+  },
+  {
+    id: 'work-management-2025-12-18',
+    date: '2025-12-18',
+    risk: 'r3',
+    organization: 'Work Management',
+    outlet: 'La Nación',
+  },
+  {
+    id: 'ministerio-de-educacion-de-la-nacion-2025-07-21',
+    date: '2025-07-21',
+    risk: 'r3',
+    organization: 'Ministerio de Educación de la Nación',
+    outlet: 'Perfil',
+  },
+  {
+    id: 'policia-de-cordoba-2025-07-17',
+    date: '2025-07-17',
+    risk: 'r2',
+    organization: 'Policía de Córdoba',
+    outlet: 'Infobae',
+  },
+  {
+    id: 'colegio-de-medicos-de-santiago-del-estero-2025-07-14',
+    date: '2025-07-14',
+    risk: 'r3',
+    organization: 'Colegio de Médicos de Santiago del Estero',
+    outlet: 'Mefiltraron',
+  },
+  {
+    id: 'mi-argentina-gobierno-nacional-2025-06-27',
+    date: '2025-06-27',
+    risk: 'r3',
+    organization: 'Mi Argentina (Gobierno nacional)',
+    outlet: 'La Voz',
+  },
+  {
+    id: 'informe-medico-2025-04-04',
+    date: '2025-04-04',
+    risk: 'r4',
+    organization: 'Informe Médico',
+    outlet: 'Clarín',
+  },
+  {
+    id: 'hospital-el-cruce-2025-01-17',
+    date: '2025-01-17',
+    risk: 'r4',
+    organization: 'Hospital El Cruce',
+    outlet: 'Databreaches',
+  },
+  {
+    id: 'ocasa-2024-07-26',
+    date: '2024-07-26',
+    risk: 'r3',
+    organization: 'Ocasa',
+    outlet: 'iProUP',
+  },
+  {
+    id: 'ansv-dnrpa-2024-04-16',
+    date: '2024-04-16',
+    risk: 'r3',
+    organization: 'ANSV (DNRPA)',
+    outlet: 'Ministerio Público Fiscal (UFECI)',
+  },
+  {
+    id: 'poder-judicial-del-chubut-2024-02-04',
+    date: '2024-02-04',
+    risk: 'r2',
+    organization: 'Poder Judicial del Chubut',
+    outlet: 'El Chubut',
+  },
+  {
+    id: 'poder-judicial-de-cordoba-2024-01-23',
+    date: '2024-01-23',
+    risk: 'r2',
+    organization: 'Poder Judicial de Córdoba',
+    outlet: 'Justicia Córdoba',
+  },
+  {
+    id: 'ministerio-de-las-mujeres-generos-y-diversidad-2023-08-12',
+    date: '2023-08-12',
+    risk: 'r2',
+    organization: 'Ministerio de las Mujeres, Géneros y Diversidad',
+    outlet: 'La Nación',
+  },
+  {
+    id: 'cnv-comision-nacional-de-valores-2023-06-07',
+    date: '2023-06-07',
+    risk: 'r3',
+    organization: 'CNV (Comisión Nacional de Valores)',
+    outlet: 'CNV',
+  },
+  {
+    id: 'hospital-castro-rendon-2023-06-07',
+    date: '2023-06-07',
+    risk: 'r4',
+    organization: 'Hospital Castro Rendón',
+    outlet: 'Diario Río Negro',
+  },
+  {
+    id: 'poder-judicial-de-san-juan-2023-01-03',
+    date: '2023-01-03',
+    risk: 'r2',
+    organization: 'Poder Judicial de San Juan',
+    outlet: 'Poder Judicial de San Juan',
+  },
+  {
+    id: 'aerolineas-argentinas-2022-10-20',
+    date: '2022-10-20',
+    risk: 'r3',
+    organization: 'Aerolíneas Argentinas',
+    outlet: 'Clarín',
+  },
+  {
+    id: 'poder-judicial-de-santa-cruz-2022-09-23',
+    date: '2022-09-23',
+    risk: 'r3',
+    organization: 'Poder Judicial de Santa Cruz',
+    outlet: 'El Nuevo Día',
+  },
+  {
+    id: 'suprema-corte-de-justicia-de-buenos-aires-2022-07-21',
+    date: '2022-07-21',
+    risk: 'r3',
+    organization: 'Suprema Corte de Justicia de Buenos Aires',
+    outlet: 'Clarín',
+  },
+  {
+    id: 'hospital-garrahan-2022-07-14',
+    date: '2022-07-14',
+    risk: 'r4',
+    organization: 'Hospital Garrahan',
+    outlet: 'iProUP',
+  },
+  {
+    id: 'osde-2022-06-27',
+    date: '2022-06-27',
+    risk: 'r4',
+    organization: 'OSDE',
+    outlet: 'Ministerio Público Fiscal',
+  },
+  {
+    id: 'renaper-2021-10-12',
+    date: '2021-10-12',
+    risk: 'r3',
+    organization: 'RENAPER',
+    outlet: 'RENAPER',
+  },
+  {
+    id: 'ministerio-de-salud-de-san-juan-2020-07-28',
+    date: '2020-07-28',
+    risk: 'r3',
+    organization: 'Ministerio de Salud de San Juan',
+    outlet: 'Argentina.gob.ar (AAIP)',
+  },
+  {
+    id: 'policia-federal-argentina-2019-08-12',
+    date: '2019-08-12',
+    risk: 'r2',
+    organization: 'Policía Federal Argentina',
+    outlet: 'Infobae',
+  },
+  {
+    id: 'organizacion-veraz-equifax-2017-09-13',
+    date: '2017-09-13',
+    risk: 'r3',
+    organization: 'Organización Veraz (Equifax)',
+    outlet: 'La Voz',
+  },
+] as const;
+
+function record(id: string) {
+  const found = INCIDENTS.find((incident) => incident.id === id);
+  assert.ok(found, `falta la ficha ${id}`);
+  return found;
+}
+
+function minimal(overrides: Partial<Snapshot['incidents'][number]> = {}) {
+  return {
+    schemaVersion: SCHEMA_VERSION,
+    generatedAt: '2026-12-23T00:00:00+00:00',
+    incidents: [
+      {
+        id: 'caso-2026-01-01',
+        date: '2026-01-01',
+        organization: 'Caso',
+        sector: 'salud',
+        exposedSummary: 'Algo quedó expuesto',
+        risk: 'r3',
+        verification: 'org-confirmed',
+        peopleAffected: null,
+        sources: [
+          {
+            outlet: 'Medio',
+            title: 'Nota',
+            url: 'https://medio.example/nota',
+            publishedOn: '2026-01-02',
+          },
+        ],
+        ...overrides,
+      },
+    ],
+  } satisfies Snapshot;
+}
+
+const CATEGORIES: Record<string, readonly DataCategory[]> = {
+  'caso-2026-01-01': ['national-id'],
+};
+
+const TITLES: Record<string, string> = {
+  'caso-2026-01-01': 'Un titular breve',
+};
+
+describe('the published dataset', () => {
+  it('holds exactly the approved cases, newest first', () => {
+    assert.deepEqual(
+      INCIDENTS.map((incident) => incident.id),
+      APPROVED.map((approved) => approved.id),
+    );
+  });
+
+  it('keeps the date, the organization and the risk level the review approved', () => {
+    for (const approved of APPROVED) {
+      const incident = record(approved.id);
+      assert.equal(incident.date, approved.date);
+      assert.equal(incident.organization, approved.organization);
+      assert.equal(incident.risk, approved.risk);
+    }
+  });
+
+  it('publishes only cases the panel may publish, and names the ones no organization confirmed', () => {
+    // Since the editorial change of 2026-12-25 a case the organization never
+    // confirmed is publishable, so the verification state is no longer the same
+    // on every record. Each exception is listed here on purpose: publishing a
+    // case nobody confirmed has to be a deliberate edit, never a silent one,
+    // and whoever adds a record has to say in this list which kind it is.
+    //
+    // `verified` means we established the facts without the organization —
+    // both entries are AAIP resolutions, where the regulator sanctioned the
+    // organization instead of the organization admitting anything. `reported`
+    // `reported`, `in-review` and `denied` are the cases of the new rule, and
+    // each one of them carries the prominent notice on its page (see
+    // `unconfirmedNotice`). `denied` is the strongest of the three: the
+    // organization answered and said the case did not happen, and the record
+    // stays published with that denial in sight.
+    const exceptions: Record<string, string> = {
+      'ministerio-de-salud-de-san-juan-2020-07-28': 'verified',
+      'policia-federal-argentina-2019-08-12': 'verified',
+      'hospital-espanol-de-mendoza-2026-12-21': 'denied',
+      'banco-san-juan-2026-12-04': 'reported',
+      'telmex-argentina-2026-12-04': 'reported',
+      'universidad-nacional-de-cordoba-y-universidad-tecnologica-nacional-2026-10-15': 'reported',
+      'gobierno-del-chaco-ecom-chaco-2026-11-11': 'in-review',
+      'banco-de-la-nacion-argentina-sucursal-catamarca-2026-12-02': 'in-review',
+      'arca-anses-y-otros-organismos-2026-05-06': 'reported',
+      'fuerza-aerea-argentina-2026-02-09': 'denied',
+      'work-management-2025-12-18': 'denied',
+      'ministerio-de-educacion-de-la-nacion-2025-07-21': 'reported',
+      'colegio-de-medicos-de-santiago-del-estero-2025-07-14': 'reported',
+      'informe-medico-2025-04-04': 'reported',
+      'hospital-el-cruce-2025-01-17': 'reported',
+      'ocasa-2024-07-26': 'denied',
+    };
+
+    for (const incident of INCIDENTS) {
+      assert.equal(incident.verification, exceptions[incident.id] ?? 'org-confirmed', incident.id);
+    }
+  });
+
+  it('never states a number of people affected', () => {
+    // The panel has no column for it and no figure was confirmed, so the site
+    // says "sin dato" instead of a plausible number.
+    for (const incident of INCIDENTS) {
+      assert.equal(incident.peopleAffected, null, incident.id);
+    }
+  });
+
+  it('links a real public source, with outlet and date, for every case', () => {
+    for (const approved of APPROVED) {
+      const incident = record(approved.id);
+      assert.ok(incident.sources.length >= 1, `sin fuentes: ${incident.id}`);
+      assert.equal(incident.sources[0]?.outlet, approved.outlet);
+      for (const source of incident.sources) {
+        assert.match(source.url, /^https:\/\//);
+        assert.match(source.publishedOn, /^\d{4}-\d{2}-\d{2}$/);
+        assert.notEqual(source.title.trim(), '');
+      }
+    }
+  });
+
+  it('keeps the case date apart from the date of the note', () => {
+    // OSDE acknowledged the case in June 2022; the UFECI filing we cite is from
+    // August. Both dates are published, and neither overwrites the other.
+    const osde = record('osde-2022-06-27');
+    assert.equal(osde.date, '2022-06-27');
+    assert.equal(osde.sources[0]?.publishedOn, '2022-08-12');
+  });
+
+  it('does not attribute health data to IOMA', () => {
+    // The obra social stated that sensitive personal data was not breached, so
+    // the affiliation rolls are recorded without a health category.
+    const ioma = record('ioma-2026-03-30');
+    assert.ok(!ioma.dataCategories.includes('health'));
+    assert.equal(ioma.risk, 'r3');
+  });
+
+  it('derives every risk level from the categories on the record', () => {
+    for (const incident of INCIDENTS) {
+      assert.equal(incident.risk, deriveRisk(incident.dataCategories), incident.id);
+    }
+  });
+
+  it('carries no synthetic record and no example wording', () => {
+    for (const incident of INCIDENTS) {
+      assert.notEqual(incident.synthetic, true, incident.id);
+      const text = `${incident.organization} ${incident.exposedSummary}`;
+      assert.doesNotMatch(text, /ejemplo|sintétic/i, incident.id);
+    }
+    assert.doesNotMatch(DATA_SOURCE_SHORT, /ejemplo/i);
+  });
+
+  it('has a data-category entry for each published record and no leftovers', () => {
+    const published = new Set(INCIDENTS.map((incident) => incident.id));
+    assert.deepEqual([...Object.keys(DATA_CATEGORIES)].sort(), [...published].sort());
+  });
+
+  it('publishes the sources exactly as the panel linked them', () => {
+    // These are the notes the review verified, by URL. A different link is a
+    // different source and has to go through the panel, not through this repo.
+    const mi = record('mi-argentina-gobierno-nacional-2025-06-27');
+    assert.equal(
+      mi.sources[0]?.url,
+      'https://www.lavoz.com.ar/sucesos/hackearon-las-cuentas-de-casi-13000-usuarios-de-la-plataforma-mi-argentina_0_iN4KpRDvpJ.html',
+    );
+    assert.equal(
+      record('osep-mendoza-2026-04-05').sources[0]?.title,
+      'Un ciberataque masivo permitió el robo de 56 millones de datos y perjudicó a la DGE y a OSEP',
+    );
+    assert.equal(
+      record('pami-inssjp-2026-05-21').sources[0]?.url,
+      'https://chequeado.com/investigaciones/pami-expone-datos-medicos-y-documentos-sensibles-de-sus-afiliados-en-su-sitio-web',
+    );
+  });
+
+  it('carries the full approved summary of every case', () => {
+    // The panel exports a paragraph, and the site keeps it whole: the detail
+    // page prints it, and nothing truncates it to fit a heading.
+    for (const incident of INCIDENTS) {
+      assert.ok(
+        incident.exposedSummary.length > 150,
+        `el resumen de ${incident.id} quedó corto: ${incident.exposedSummary.length}`,
+      );
+      assert.match(incident.exposedSummary, /\.$/, incident.id);
+    }
+  });
+
+  it('never names the editor who approved a case', () => {
+    const text = JSON.stringify(INCIDENTS);
+    assert.ok(!text.includes('reviewedBy'));
+    assert.ok(!text.includes('pablo'));
+  });
+
+  it('exposes when the snapshot was exported', () => {
+    assert.match(REGISTER_GENERATED_AT, /^\d{4}-\d{2}-\d{2}T/);
+    assert.equal(snapshot.schemaVersion, SCHEMA_VERSION);
+  });
+
+  it('can print the export stamp as the review date of the header', () => {
+    // The header shows this instant, not the date of the newest case, so the
+    // date helpers have to swallow a full ISO stamp and keep its UTC day.
+    assert.equal(
+      formatLongDate(REGISTER_GENERATED_AT),
+      formatLongDate(REGISTER_GENERATED_AT.slice(0, 10)),
+    );
+    assert.doesNotMatch(formatLongDate(REGISTER_GENERATED_AT), /Invalid/);
+  });
+
+  it('was reviewed no earlier than the newest case it publishes', () => {
+    const newest = INCIDENTS.map((incident) => incident.date).sort().at(-1)!;
+    assert.ok(
+      REGISTER_GENERATED_AT.slice(0, 10) >= newest,
+      `el registro dice que se revisó el ${REGISTER_GENERATED_AT} pero publica un caso del ${newest}`,
+    );
+  });
+});
+
+describe('the editorial headlines', () => {
+  it('gives every published record a short headline', () => {
+    for (const incident of INCIDENTS) {
+      assert.notEqual(incident.headline.trim(), '', incident.id);
+      assert.ok(
+        incident.headline.length <= HEADLINE_MAX,
+        `titular largo en ${incident.id}: ${incident.headline.length}`,
+      );
+    }
+  });
+
+  it('keeps the headline apart from the exported summary', () => {
+    // If a headline were ever just the paragraph, the heading would be a
+    // paragraph again, which is the thing this layer exists to avoid.
+    for (const incident of INCIDENTS) {
+      assert.notEqual(incident.headline, incident.exposedSummary, incident.id);
+      assert.ok(incident.exposedSummary.length > incident.headline.length, incident.id);
+    }
+  });
+
+  it('states no figure in a headline', () => {
+    // `peopleAffected` is null for every record; a count in the heading would
+    // be the only number on the page with nothing behind it.
+    for (const incident of INCIDENTS) {
+      assert.doesNotMatch(incident.headline, /\d/, incident.id);
+    }
+  });
+
+  it('has an entry for each published record and no leftovers', () => {
+    const published = new Set(INCIDENTS.map((incident) => incident.id));
+    assert.deepEqual([...Object.keys(HEADLINES)].sort(), [...published].sort());
+  });
+});
+
+describe('the snapshot file', () => {
+  it('counts what it carries', () => {
+    assert.equal(
+      (snapshot as Snapshot & { incidentCount: number }).incidentCount,
+      snapshot.incidents.length,
+    );
+  });
+
+  it('carries no internal field of the panel', () => {
+    const text = readFileSync('src/data/public-register.json', 'utf8');
+    // `in-review` is deliberately not on this list any more: since 2026-12-25
+    // it is also a published verification state, so finding it in the file
+    // proves nothing. The internal *incident* state is what may not travel, and
+    // `"state"` and `"draft"` are what would give it away.
+    for (const marker of [
+      'password',
+      'created_by',
+      '"state"',
+      '"draft"',
+      'reviewedBy',
+      'reviewedAt',
+    ]) {
+      assert.ok(!text.includes(marker), `el snapshot menciona ${marker}`);
+    }
+  });
+});
+
+describe('the loader', () => {
+  it('accepts a snapshot whose risk matches its categories', () => {
+    const built = buildRegister(minimal(), CATEGORIES, TITLES);
+    assert.equal(built.length, 1);
+    assert.deepEqual(built[0]?.dataCategories, ['national-id']);
+  });
+
+  it('refuses a schema version it does not know', () => {
+    const future = { ...minimal(), schemaVersion: SCHEMA_VERSION + 1 };
+    assert.throws(() => buildRegister(future, CATEGORIES, TITLES), /esquema/);
+  });
+
+  it('refuses a record with no categories assessed', () => {
+    assert.throws(() => buildRegister(minimal(), {}, TITLES), /no tiene categorías/);
+  });
+
+  it('refuses categories that disagree with the approved risk', () => {
+    // 'health' would make it r4; the review said r3.
+    assert.throws(
+      () => buildRegister(minimal(), { 'caso-2026-01-01': ['health'] }, TITLES),
+      /revisado como r3/,
+    );
+  });
+
+  it('refuses a duplicated id', () => {
+    const twice = minimal();
+    const doubled: Snapshot = {
+      ...twice,
+      incidents: [...twice.incidents, ...twice.incidents],
+    };
+    assert.throws(() => buildRegister(doubled, CATEGORIES, TITLES), /repetido/);
+  });
+
+  it('refuses a record with no headline', () => {
+    assert.throws(() => buildRegister(minimal(), CATEGORIES, {}), /titular breve/);
+  });
+
+  it('refuses an empty headline', () => {
+    assert.throws(
+      () => buildRegister(minimal(), CATEGORIES, { 'caso-2026-01-01': '   ' }),
+      /titular vacío/,
+    );
+  });
+
+  it('refuses a headline that would not fit a heading', () => {
+    const long = 'a'.repeat(HEADLINE_MAX + 1);
+    assert.throws(
+      () => buildRegister(minimal(), CATEGORIES, { 'caso-2026-01-01': long }),
+      /máximo es 90/,
+    );
+  });
+
+  it('refuses a malformed date', () => {
+    assert.throws(
+      () => buildRegister(minimal({ date: '21/05/2026' }), CATEGORIES, TITLES),
+      /fecha inválida/,
+    );
+  });
+
+  it('refuses a source that is not a public link', () => {
+    const insecure = minimal({
+      sources: [
+        {
+          outlet: 'Medio',
+          title: 'Nota',
+          url: 'http://medio.example/nota',
+          publishedOn: '2026-01-02',
+        },
+      ],
+    });
+    assert.throws(() => buildRegister(insecure, CATEGORIES, TITLES), /enlace público/);
+  });
+
+  it('refuses a source with no outlet', () => {
+    const anonymous = minimal({
+      sources: [
+        {
+          outlet: '  ',
+          title: 'Nota',
+          url: 'https://medio.example/nota',
+          publishedOn: '2026-01-02',
+        },
+      ],
+    });
+    assert.throws(() => buildRegister(anonymous, CATEGORIES, TITLES), /medio o título/);
+  });
+});
+
+describe('the verification vocabulary the chips print', () => {
+  // The chip is the only thing the listing says about verification, so its
+  // wording is part of the editorial rule, not decoration. Since 2026-12-25 the
+  // register publishes unconfirmed cases, and a reader scanning the cards has
+  // to be able to tell one apart without opening it.
+  it('never says only «Reportado» on a card', () => {
+    assert.equal(VERIFICATION_SHORT_LABEL.reported, 'Sin confirmar');
+    assert.equal(VERIFICATION_SHORT_LABEL.unconfirmed, 'Sin confirmar');
+  });
+
+  it('keeps a confirmed case reading as confirmed', () => {
+    assert.equal(VERIFICATION_SHORT_LABEL['org-confirmed'], 'Confirmado');
+    // `verified` has no short form: the full label is already short and it is
+    // the one state the site must not blur into the others.
+    assert.equal(VERIFICATION_SHORT_LABEL.verified, undefined);
+    assert.equal(VERIFICATION_LABEL.verified, 'Verificado');
+  });
+
+  it('lists exactly the two states that count as confirmed', () => {
+    assert.deepEqual([...CONFIRMED_VERIFICATIONS], ['verified', 'org-confirmed']);
+  });
+
+  it('gives a full, unambiguous label to every state', () => {
+    for (const state of VERIFICATION_ORDER) {
+      assert.notEqual(VERIFICATION_LABEL[state].trim(), '');
+      const short = VERIFICATION_SHORT_LABEL[state];
+      // A short form may be shorter, never a different claim.
+      if (short !== undefined) assert.notEqual(short.trim(), '');
+    }
+  });
+});
+
+describe('the synthetic fixtures', () => {
+  it('are imported by tests only', () => {
+    const offenders: string[] = [];
+    const walk = (dir: string): void => {
+      for (const entry of readdirSync(dir)) {
+        const path = join(dir, entry);
+        if (statSync(path).isDirectory()) {
+          walk(path);
+          continue;
+        }
+        if (!/\.(ts|astro|mjs)$/.test(entry)) continue;
+        const text = readFileSync(path, 'utf8');
+        // Naming the file in a comment is fine; importing it is not.
+        if (/^\s*import[^\n]*synthetic-incidents/m.test(text)) offenders.push(path);
+      }
+    };
+    walk('src');
+    assert.deepEqual(offenders, []);
+  });
+});

@@ -1,0 +1,381 @@
+---
+/**
+ * Public methodology page.
+ *
+ * It describes what the code actually does today, not what is planned. The risk
+ * table is generated from `RISK_RULES`, the same constant `deriveRisk()` reads,
+ * so the published rule and the implemented rule cannot drift apart. The
+ * verification list is generated from `VERIFICATION_LABEL`.
+ *
+ * Sources for the prose, kept in the repository: `docs/project.md`,
+ * `docs/triage.md`, `docs/ingestion.md`, `docs/public-home.md`. Where a thing
+ * is not connected yet — the report form, the classifier — the page says so
+ * instead of describing an intention in the present tense.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import RiskChip from '../components/RiskChip.astro';
+import VerificationChip from '../components/VerificationChip.astro';
+
+import { INCIDENTS } from '../data/incidents.ts';
+import {
+  countBefore,
+  homeStats,
+  SEARCH_START_YEAR,
+} from '../lib/stats.ts';
+import {
+  CATEGORY_LABEL,
+  RISK_LABEL,
+  RISK_RULES,
+  VERIFICATION_ORDER,
+} from '../lib/taxonomy.ts';
+import { formatCount } from '../lib/format.ts';
+
+const stats = homeStats(INCIDENTS);
+// Cases older than the active search: published and counted, but not an even
+// sample of their years. The copy below says so instead of claiming coverage.
+const earlier = countBefore(INCIDENTS, SEARCH_START_YEAR);
+
+/** What each verification state means, in the words the page uses. */
+const VERIFICATION_MEANING: Record<string, string> = {
+  'org-confirmed':
+    'La organización alcanzada reconoció públicamente la exposición, o nos lo confirmó por escrito.',
+  verified:
+    'Lo comprobamos con una fuente primaria propia: un aviso oficial, un expediente, una notificación a las personas afectadas.',
+  'in-review':
+    'Mandamos la consulta y estamos trabajando en el caso. Todavía no hay respuesta.',
+  reported:
+    'Alguien lo reportó o lo publicó un medio, y nosotros no pudimos comprobarlo todavía. No es una afirmación nuestra.',
+  unconfirmed:
+    'Lo intentamos y no pudimos confirmarlo. Queda en el registro con esa marca, porque borrarlo escondería que la consulta se hizo.',
+  denied:
+    'La organización lo desmintió. Dejamos la ficha, con el desmentido a la vista.',
+};
+
+const SECTIONS = [
+  { id: 'que-entra', label: 'Qué entra' },
+  { id: 'fuentes', label: 'De dónde salen' },
+  { id: 'riesgo', label: 'Cómo estimamos el riesgo' },
+  { id: 'verificacion', label: 'Cómo verificamos' },
+  { id: 'dos-ejes', label: 'Por qué van separados' },
+  { id: 'maquinas', label: 'Qué hacen las máquinas' },
+  { id: 'no-publicamos', label: 'Qué no publicamos' },
+  { id: 'limites', label: 'Límites' },
+  { id: 'correcciones', label: 'Errores y correcciones' },
+];
+---
+
+<BaseLayout
+  title="Metodología — filtraciones.ar"
+  description="Qué entra al registro, de dónde salen los casos, cómo estimamos el riesgo, cómo verificamos y qué no publicamos nunca."
+>
+  <h1 class="pagina__t">Cómo trabajamos</h1>
+  <p class="pagina__bajada">
+    Este registro dice cosas sobre organizaciones reales y sobre datos de gente
+    real. Por eso el método está escrito acá, completo, y las reglas que se
+    pueden programar están programadas, no dejadas al criterio de quien carga la
+    ficha.
+  </p>
+
+  <nav class="indice" aria-label="Secciones de la metodología">
+    <h2>En esta página</h2>
+    <ul>
+      {SECTIONS.map((item) => <li><a href={`#${item.id}`}>{item.label}</a></li>)}
+    </ul>
+  </nav>
+
+  {/* ------------------------------------------------------ qué entra */}
+  <section class="bloque" aria-labelledby="que-entra">
+    <h2 class="bloque__t" id="que-entra">Qué entra en el registro</h2>
+    <p class="texto">
+      Entra un caso cuando hay <b>datos personales de gente en Argentina
+      expuestos</b>. Esa es toda la regla de admisión.
+    </p>
+    <p class="texto">
+      No entra un ciberataque que dejó un servicio caído sin exponer datos
+      personales, aunque haya sido grave y aunque haya salido en los diarios.
+      Esos casos los seguimos en un panel interno y no se publican acá.
+    </p>
+    <p class="texto">
+      <b>Sí entra un caso que la organización no confirmó</b>, siempre que haya
+      al menos una fuente pública que lo documente. Lo publicamos con un cartel
+      bien visible arriba de la ficha que dice que la organización no lo
+      confirmó, y no lo afirmamos como un hecho probado. Cambiamos esta regla el
+      25 de diciembre de 2026: esperar una confirmación que muchas veces no llega
+      nunca dejaba el registro vacío o tarde, y el silencio de una organización
+      terminaba decidiendo qué se puede saber. Lo que no entra es una denuncia
+      suelta, sin ninguna fuente pública detrás.
+    </p>
+    <p class="texto">
+      Un <b>reporte</b> (algo que alguien nos contó) y una <b>ficha</b> (algo que
+      publicamos) son dos cosas distintas y se guardan por separado. Lo que ves
+      en el sitio son fichas. Los reportes viven en una revisión privada que no
+      forma parte de este sitio web.
+    </p>
+    <p class="texto">
+      La fecha de una ficha es la del caso según la revisión. No es la de la nota
+      que citamos: una nota publicada semanas después conserva su propia fecha, y
+      las dos quedan a la vista en la ficha. Tampoco es necesariamente el día en
+      que ocurrió la exposición, que muchas veces no se conoce.
+    </p>
+    <p class="texto">
+      Una ficha llega al sitio en un solo sentido: alguien la marca como revisada
+      en el panel interno, esa revisión se exporta a un archivo versionado en el
+      repositorio del sitio y el sitio se compila con ese archivo. Lo que no está
+      revisado no se exporta, y la compilación falla si el nivel de riesgo de una
+      ficha no coincide con los datos que declara. El sitio publicado no consulta
+      ninguna base de datos: es HTML estático.
+    </p>
+  </section>
+
+  {/* -------------------------------------------------------- fuentes */}
+  <section class="bloque" aria-labelledby="fuentes">
+    <h2 class="bloque__t" id="fuentes">De dónde salen los casos</h2>
+    <p class="texto">
+      De tres lados: avisos y comunicados de las propias organizaciones y
+      organismos, notas de medios y de sitios especializados, y reportes que nos
+      manda la gente.
+    </p>
+    <p class="texto">
+      De las notas de medios guardamos <b>cuatro campos y nada más</b>: el medio,
+      el título, la dirección web y la fecha de publicación. No bajamos la página
+      de la nota, solo el listado; y el resumen que traen los listados lo leemos
+      y lo tiramos a propósito, porque el resumen de una nota sobre una
+      filtración es justo donde suelen aparecer datos de ejemplo sacados del
+      material filtrado. No hay ningún campo donde eso pudiera quedar guardado.
+    </p>
+    <p class="texto">
+      Cada referencia nueva abre un reporte <b>sin dueño, sin ficha y sin
+      riesgo</b>. Un recolector produce candidatos, nunca conclusiones. Si la
+      misma dirección web entra dos veces, la segunda no agrega nada: se compara
+      la dirección normalizada, así que <span class="mono">www.sitio.com/nota/</span>
+      {' '}y <span class="mono">sitio.com/nota?utm_source=x</span> son la misma.
+    </p>
+    <p class="texto">
+      Lo que un sitio no quiere que leamos, no lo leemos: si su{' '}
+      <span class="mono">robots.txt</span> prohíbe una dirección, no se pide
+      nunca; si no podemos leer ese archivo, tratamos al sitio como cerrado, no
+      como que dijo que sí. Y pedimos de a poco, respetando la pausa que el
+      propio sitio indique.
+    </p>
+  </section>
+
+  {/* --------------------------------------------------------- riesgo */}
+  <section class="bloque" aria-labelledby="riesgo">
+    <h2 class="bloque__t" id="riesgo">Cómo estimamos el riesgo</h2>
+    <p class="texto">
+      El riesgo sale de <b>qué tipo de datos quedaron expuestos</b>, por una
+      regla fija. Nadie escribe el nivel a mano: se carga la lista de categorías
+      y el programa deriva el nivel. El nivel es el primero de esta tabla que la
+      ficha toque, leyendo de arriba hacia abajo.
+    </p>
+    <div class="tabla-ancha">
+      <table class="tabla-datos" role="table">
+        <caption role="caption">
+          Regla de derivación del riesgo, tal como está en el código del sitio
+        </caption>
+        <thead role="rowgroup">
+          <tr role="row">
+            <th scope="col" role="columnheader">Nivel</th>
+            <th scope="col" role="columnheader">Si la ficha incluye alguno de estos datos</th>
+          </tr>
+        </thead>
+        <tbody role="rowgroup">
+          {
+            RISK_RULES.map(([level, categories]) => (
+              <tr role="row">
+                <th scope="row" role="rowheader">
+                  <RiskChip risk={level} />
+                  <span class="sr-only">{RISK_LABEL[level]}</span>
+                </th>
+                <td role="cell" data-rot="Datos">
+                  {categories.map((category) => CATEGORY_LABEL[category]).join(' · ')}
+                </td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+    <p class="texto">
+      Dos consecuencias que conviene tener claras. Una: el riesgo es nuestro, no
+      es una calificación oficial de nadie. Dos: una ficha sin ninguna categoría
+      cargada <b>no es de riesgo bajo</b>, es un error de carga, y el programa
+      devuelve "sin determinar" en vez de inventar un nivel.
+    </p>
+    <p class="texto">
+      Y el nivel no mide cuánta gente quedó alcanzada ni cuánto dinero costó:
+      mide qué tan sensible es lo que se expuso.
+    </p>
+  </section>
+
+  {/* --------------------------------------------------- verificación */}
+  <section class="bloque" aria-labelledby="verificacion">
+    <h2 class="bloque__t" id="verificacion">Cómo verificamos</h2>
+    <p class="texto">
+      Cada ficha dice en qué punto está la comprobación, con estas palabras y no
+      otras.
+    </p>
+    <ul class="estados">
+      {
+        VERIFICATION_ORDER.map((state) => (
+          <li>
+            <VerificationChip state={state} />
+            <p>{VERIFICATION_MEANING[state]}</p>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="texto">
+      <b>El estado de verificación no decide si publicamos.</b> Publicamos
+      también las fichas que la organización no confirmó, y en esos casos la
+      ficha abre con un cartel que lo dice con todas las letras, arriba del
+      resumen: no alcanza con la etiqueta de acá al costado. Los dos únicos
+      estados que no llevan ese cartel son <b>verificado</b> por nosotros y{' '}
+      <b>confirmado por la organización</b>.
+      Para publicar una ficha sí hace falta, siempre, una fecha, un nivel de
+      riesgo y al menos una fuente pública enlazada.
+    </p>
+    <p class="texto">
+      Una ficha se mueve entre estados cuando aparece una fuente nueva, y el
+      cambio queda registrado con fecha y con quién lo hizo. Nadie publica solo:
+      quien colabora puede preparar una ficha, pero marcarla como revisada es
+      cosa de una editora o un editor, y ese permiso se controla en el servidor,
+      no en el navegador.
+    </p>
+  </section>
+
+  {/* -------------------------------------------------------- dos ejes */}
+  <section class="bloque" aria-labelledby="dos-ejes">
+    <h2 class="bloque__t" id="dos-ejes">Por qué riesgo y verificación van separados</h2>
+    <p class="texto">
+      Porque responden preguntas distintas. El riesgo dice <b>qué tan sensible es
+      lo que se expuso</b>. La verificación dice <b>cuánto pudimos comprobar
+      nosotros</b>. Juntarlos en un solo semáforo haría que un caso gravísimo del
+      que todavía no sabemos nada se vea igual que un caso leve comprobado, o
+      peor: haría que una denuncia sin confirmar parezca un hecho.
+    </p>
+    <p class="texto">
+      En la pantalla la separación también es visual, a propósito. El{' '}
+      <b>color es siempre riesgo</b> y nunca significa otra cosa. La
+      verificación no usa color: usa el tipo de borde y un símbolo, y sobre todo
+      usa la palabra escrita. Así la distinción sigue funcionando impresa en
+      blanco y negro, y para quien no distingue algunos colores.
+    </p>
+  </section>
+
+  {/* ------------------------------------------------------- máquinas */}
+  <section class="bloque" aria-labelledby="maquinas">
+    <h2 class="bloque__t" id="maquinas">Qué hacen las máquinas y qué no</h2>
+    <p class="texto">
+      Hoy, en este sitio, un programa hace tres cosas: junta referencias de
+      notas de los listados públicos de los medios, descarta las repetidas y
+      deriva el nivel de riesgo a partir de las categorías de datos cargadas.
+      Nada más.
+    </p>
+    <p class="texto">
+      <b>No hay ninguna inteligencia artificial funcionando en este registro.</b>
+      {' '}Está escrita la interfaz para conectar un clasificador más adelante y
+      está apagada: no hay credenciales, no hay llamada de red y cualquier
+      intento de usarla falla a propósito. Cuando se conecte, lo vamos a decir
+      acá y va a tener estos límites, que ya están escritos en el código:
+    </p>
+    <ul class="lista">
+      <li>
+        El modelo ve los mismos cuatro campos públicos que guardamos de una nota:
+        medio, título, dirección y fecha. Nada más.
+      </li>
+      <li>
+        Puede sugerir una señal para la bandeja y una explicación corta. No puede
+        crear una ficha, no puede cambiar un riesgo y no puede marcar nada como
+        verificado.
+      </li>
+      <li>
+        Una sugerencia es una pista, nunca una decisión: un reporte sugerido
+        entra igual como <b>Nueva</b> y lo mira una persona.
+      </li>
+      <li>
+        Lo que la máquina sugiera va a verse separado de lo que verificó una
+        persona, con esa etiqueta a la vista.
+      </li>
+    </ul>
+  </section>
+
+  {/* --------------------------------------------------- no publicamos */}
+  <section class="bloque" aria-labelledby="no-publicamos">
+    <h2 class="bloque__t" id="no-publicamos">Qué no publicamos nunca</h2>
+    <ul class="lista lista--fuerte">
+      <li>
+        <b>Los datos filtrados.</b> Ni una muestra, ni un ejemplo, ni una
+        captura, ni un enlace a donde estén. No los guardamos en ninguna base
+        nuestra.
+      </li>
+      <li>
+        <b>Contraseñas o credenciales</b>, ni siquiera tapadas o en pedazos.
+      </li>
+      <li>
+        <b>Nombres de personas alcanzadas.</b> El registro habla de
+        organizaciones y de categorías de datos, nunca de víctimas con nombre y
+        apellido.
+      </li>
+      <li>
+        <b>Dónde conseguir el material.</b> No damos direcciones de foros, de
+        mercados ni de repositorios.
+      </li>
+    </ul>
+    <p class="texto">
+      Si nos escribís para reportar un caso, no nos mandes los datos filtrados.
+      Alcanza con contar qué pasó y dónde está publicado. El formulario de
+      reporte todavía no está en línea; cuando lo esté, lo que llegue entra a la
+      revisión privada y no se publica hasta tener una ficha propia.
+    </p>
+  </section>
+
+  {/* -------------------------------------------------------- límites */}
+  <section class="bloque" aria-labelledby="limites">
+    <h2 class="bloque__t" id="limites">Lo que este registro no puede decirte</h2>
+    <p class="texto">
+      Estas son las fichas que <b>nosotros</b> pudimos documentar, no todas las
+      filtraciones que hubo. Un sector con pocas fichas puede ser un sector
+      tranquilo o uno que avisa poco, y desde afuera las dos cosas se ven igual.
+    </p>
+    <p class="texto">
+      Lo mismo con el paso del tiempo: que un año tenga más fichas que el
+      anterior no prueba que haya habido más filtraciones. Puede ser que
+      miremos más, que se publique más o que las dos cosas. Y los casos más
+      viejos están peor cubiertos que los recientes: la búsqueda activa arranca
+      en {SEARCH_START_YEAR}, y lo anterior a ese año son fichas sueltas que
+      revisamos de a una, no un barrido parejo.
+    </p>
+    <p class="texto">
+      Las cifras de personas alcanzadas son un piso, no un total: solo las
+      informan algunas fichas, y cuando no hay cifra no ponemos cero, ponemos
+      "sin dato".{' '}
+      <a href="/estadisticas#personas-t">Las estadísticas lo muestran en detalle</a>.
+    </p>
+  </section>
+
+  {/* -------------------------------------------------- correcciones */}
+  <section class="bloque" aria-labelledby="correcciones">
+    <h2 class="bloque__t" id="correcciones">Si nos equivocamos</h2>
+    <p class="texto">
+      Nos vamos a equivocar. Cuando pase, corregimos la ficha y dejamos dicho qué
+      cambió y cuándo; no la borramos en silencio. Si una organización desmiente
+      un caso, el desmentido va en la ficha, a la vista, y el estado pasa a{' '}
+      <b>Desmentido</b> en vez de desaparecer.
+    </p>
+    <p class="texto">
+      Si sos parte de una organización que figura acá y algo está mal, escribinos
+      y lo revisamos. Para pedir una corrección no hace falta mandar los datos
+      filtrados, y preferimos que no lo hagas.
+    </p>
+  </section>
+
+  <p class="alcance">
+    <b>Al día de hoy.</b> El registro tiene {formatCount(stats.incidentCount)}{' '}
+    fichas publicadas sobre {formatCount(stats.organizationCount)} organizaciones.
+    La búsqueda activa cubre desde {SEARCH_START_YEAR} hasta hoy
+    {earlier > 0 ? `, y ${formatCount(earlier)} de esas fichas son de casos anteriores que revisamos uno por uno` : ''}.{' '}
+    <a href="/estadisticas">Mirá las estadísticas</a> o{' '}
+    <a href="/#listado">el listado completo</a>.
+  </p>
+</BaseLayout>

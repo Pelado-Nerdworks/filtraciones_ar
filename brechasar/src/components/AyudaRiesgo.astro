@@ -1,0 +1,20 @@
+---
+// Resume los niveles de /criterios/#riesgo: si cambian allí, actualizalos acá.
+// El texto sale de RISK_RULE, que es la regla que aplica el registro.
+import { RIESGOS, RISK_LABEL, RISK_RULE, nivelRiesgo } from '../lib/registro.ts'
+---
+
+<div id="ayuda-riesgo" popover role="dialog" aria-label="Qué significa el riesgo">
+  <p>
+    Es nuestra estimación del daño que la brecha puede causar a una persona, según el tipo de datos
+    expuestos. No es una valoración oficial.
+  </p>
+  <ul class="niveles">
+    {RIESGOS.map((riesgo) => (
+      <li class={'level' + nivelRiesgo(riesgo)}>
+        <strong>{RISK_LABEL[riesgo]}.</strong> {RISK_RULE[riesgo]}
+      </li>
+    ))}
+  </ul>
+  <a href="/criterios/#riesgo">Cómo estimamos el riesgo</a>
+</div>

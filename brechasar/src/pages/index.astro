@@ -1,0 +1,73 @@
+---
+/**
+ * La portada: la huella, los casos más graves, las últimas brechas con buscador,
+ * las guías y las cifras. Estructura y estilos adaptados de la portada de
+ * brechas.es (MIT); los datos salen del registro.
+ */
+import Layout from '../components/Layout.astro'
+import '../styles/registro.css'
+import '../styles/portada.css'
+import AyudaRiesgo from '../components/AyudaRiesgo.astro'
+import Buscador from '../components/Buscador.astro'
+import Cifras from '../components/Cifras.astro'
+import Filas from '../components/Filas.astro'
+import Graves from '../components/Graves.astro'
+import Guias from '../components/Guias.astro'
+import Huella from '../components/Huella.astro'
+import Icon from '../components/Icon.astro'
+import { BRECHAS, anios, cobertura, fecha, masGraves, sectores } from '../lib/registro.ts'
+import { resumen } from '../lib/estadisticas.ts'
+import { guiaPath } from '../lib/guias.ts'
+import { TAGLINE, conMarca } from '../lib/seo.ts'
+
+const ultimas = BRECHAS.slice(0, 10)
+const graves = masGraves(BRECHAS, 4)
+const { brechas, organizaciones } = resumen()
+const { ultima } = cobertura()
+---
+
+<Layout
+  title={conMarca('Registro de brechas de seguridad en Argentina')}
+  description={`Consultá ${brechas} brechas de seguridad y exposiciones de datos personales de ${organizaciones} organizaciones en Argentina. Buscá una organización o un tipo de dato y mirá qué se expuso, con qué riesgo y qué pudimos verificar.`}
+  modified={ultima}
+>
+  <section class="intro">
+    <Huella />
+    <h1>
+      brechasar.com{' '}
+      <span>{TAGLINE}</span>
+    </h1>
+  </section>
+  <Graves brechas={graves} />
+  <section aria-label="Últimas brechas" id="registro">
+    <Buscador anios={anios()} sectores={sectores()} total={ultimas.length} />
+    {/* El buscador de la portada lleva al listado con la consulta puesta. Un
+        número de documento no viaja en esa URL: se explica acá mismo. */}
+    <div class="vacio" data-aviso-id hidden>
+      <p class="titular">No buscamos por número de DNI, CUIL ni CUIT</p>
+      <p>
+        Este sitio no guarda datos filtrados ni identificadores de personas, así que no puede decirte si
+        un número puntual apareció en una filtración.
+      </p>
+      <p>
+        Lo que sí podés ver es qué hacer si se filtró tu <a href={guiaPath('dni')}>DNI</a> o tu{' '}
+        <a href={guiaPath('cuil-o-cuit')}>CUIL o CUIT</a>, y qué casos publicados expusieron esos datos.
+      </p>
+    </div>
+    <Filas brechas={ultimas} />
+    <AyudaRiesgo />
+    <a class="todas action" href="/brechas/">
+      Ver las {brechas} brechas <Icon name="arrow" size={17} />
+    </a>
+    <p class="note">
+      Estos son los casos que pudimos documentar. No podemos garantizar que sean todos los que existen.
+      La fecha es la del caso según la revisión, no la de la nota que lo cuenta. Última actualización del
+      registro: <time datetime={ultima}>{fecha(ultima)}</time>.{' '}
+      <a href="/criterios/">Cómo verificamos los casos</a> ·{' '}
+      <a href="/criterios/#riesgo">Cómo estimamos el riesgo</a>
+    </p>
+  </section>
+  <Guias />
+  <Cifras />
+</Layout>
+<script src="../scripts/portada.ts"></script>

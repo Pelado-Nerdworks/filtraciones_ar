@@ -1,0 +1,29 @@
+---
+/**
+ * Barras de una cifra por fila, como las de /estadisticas/ en brechas.es
+ * (adaptado de su Barras.astro, MIT). El porcentaje se calcula sobre el total
+ * que recibe, no sobre la suma de las filas: las categorías de datos se solapan.
+ */
+import type { Conteo } from '../lib/estadisticas.ts'
+
+interface Props {
+  datos: readonly Conteo[]
+  total: number
+}
+const { datos, total } = Astro.props
+const maximo = Math.max(1, ...datos.map((d) => d.total))
+const minimo = Number((maximo * 0.012).toFixed(2))
+const porcentaje = (valor: number) =>
+  total > 0 ? Math.round((valor / total) * 100) + ' %' : '—'
+---
+
+<ul class="barras">
+  {datos.map((d) => (
+    <li class:list={[d.nivel !== undefined && 'level' + d.nivel]}>
+      <span>{d.etiqueta}</span>
+      <progress aria-hidden="true" max={maximo} value={d.total > 0 ? Math.max(d.total, minimo) : 0}></progress>
+      <b>{d.total}</b>
+      <small>{porcentaje(d.total)}</small>
+    </li>
+  ))}
+</ul>

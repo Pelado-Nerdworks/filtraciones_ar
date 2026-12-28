@@ -1,0 +1,45 @@
+---
+import { trazosHuella } from '../data/iconos'
+
+// La misma huella que public/huella.svg, en línea para poder animar sus trazos: al pasar el
+// ratón, sus anillos se separan del núcleo (estilos en global.css). Si cambias el logo, cambia
+// los dos. Paleta argentina: anillos celestes, líneas interiores blancas y un sol dorado en el
+// núcleo; el celeste del atributo es solo el valor por defecto, global.css lo reemplaza por
+// --huella.
+//
+// El dibujo va dentro de una placa: un cuadrado de esquinas redondeadas que en tema claro se
+// pinta celeste honda —el fondo oscuro que las líneas blancas necesitan para verse sobre papel— y
+// en tema oscuro queda transparente, así que el dibujo se ve igual que siempre. Por eso el marco
+// es cuadrado y trae aire alrededor del dibujo, y por eso los tamaños que se piden son un 29%
+// mayores que el dibujo que se ve.
+//
+// La placa es hermana del grupo, no parte de él: así la filigrana del pie, que reusa el grupo con
+// `use`, no se la lleva puesta, y la sombra —un filtro sobre la placa— nunca toca los trazos (un
+// filtro sobre los trazos rompe el dibujado de la portada).
+interface Props {
+  width?: number
+  height?: number
+  id?: string
+}
+const { width = 80, height = 80, id } = Astro.props
+---
+
+<svg
+  class="huella"
+  {width}
+  {height}
+  viewBox="-6 -4 84 84"
+  aria-hidden="true"
+  fill="none"
+  stroke="#1f6fb2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  stroke-width="3.6"
+>
+  <rect class="placa" x="-6" y="-4" width="84" height="84" rx="21" />
+  <g {id} transform="translate(36 38) scale(0.9) translate(-36 -38) rotate(22 36 38)">
+    {trazosHuella.map(({ d, sol, linea, ancho }) => (
+      <path pathLength="1" class:list={[sol && 'sol', linea && 'linea']} stroke-width={ancho} {d} />
+    ))}
+  </g>
+</svg>

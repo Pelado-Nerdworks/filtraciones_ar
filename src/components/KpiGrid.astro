@@ -1,0 +1,46 @@
+---
+import type { HomeStats } from '../lib/stats.ts';
+import { SEARCH_START_YEAR } from '../lib/stats.ts';
+import { formatApproxPeople, formatCount } from '../lib/format.ts';
+
+interface Props {
+  stats: HomeStats;
+}
+
+const { stats } = Astro.props;
+---
+
+<section class="kpis" aria-label="Resumen del registro">
+  <div class="kpi">
+    <b>{formatCount(stats.incidentCount)}</b>
+    <span>filtraciones registradas</span>
+    {/* The year the sweep starts, not the oldest case: earlier reviewed
+        cases are in the count, and `/#datos` explains the difference. */}
+    <em>búsqueda activa desde {SEARCH_START_YEAR}</em>
+  </div>
+  <div class="kpi">
+    <b>{formatCount(stats.organizationCount)}</b>
+    <span>organizaciones alcanzadas</span>
+    <em>{formatCount(stats.repeatOrganizationCount)} con más de un caso</em>
+  </div>
+  <div class="kpi">
+    {
+      stats.peopleAffectedLowerBound === null ? (
+        <>
+          <b>sin dato</b>
+          <span>personas potencialmente alcanzadas</span>
+          <em>ninguna de las filtraciones informó una cifra</em>
+        </>
+      ) : (
+        <>
+          <b>~{formatApproxPeople(stats.peopleAffectedLowerBound)}</b>
+          <span>personas potencialmente alcanzadas</span>
+          <em>
+            mínimo informado, suma de {formatCount(stats.peopleAffectedFrom)} de{' '}
+            {formatCount(stats.incidentCount)} filtraciones
+          </em>
+        </>
+      )
+    }
+  </div>
+</section>

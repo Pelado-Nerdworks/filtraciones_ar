@@ -1,0 +1,187 @@
+/* Lo propio de brechasar.com, sobre los estilos de brechas.es: el monograma que
+   reemplaza a los logos, las fichas de datos expuestos y la verificación, que es
+   un dato de este registro que el original no tiene. Usa sus mismas variables. */
+
+.monograma {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--tam, 28px);
+  height: var(--tam, 28px);
+  border: 1px solid var(--borde);
+  border-radius: 7px;
+  background: var(--relieve);
+  color: var(--gris);
+  font: 600 calc(var(--tam, 28px) * 0.4) / 1 var(--sans);
+  letter-spacing: 0;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.chip-dato,
+a.chip-dato {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 8px;
+  border: 1px solid var(--borde);
+  border-radius: 99px;
+  color: var(--muted);
+  font-size: 12px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+a.chip-dato:hover {
+  color: var(--red);
+  border-color: var(--borde-fuerte);
+}
+.titular-fila {
+  display: block;
+}
+.row .data .chips,
+.row .data .verificacion {
+  margin-top: 6px;
+}
+.verificacion {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.verificacion.compacta {
+  font-size: 12px;
+}
+.verificacion.v-org-confirmed,
+.verificacion.v-verified {
+  color: light-dark(#3c7a4f, #7bbb8d);
+}
+/* El desmentido es lo primero que hay que leer del caso, así que se dibuja como
+   una pastilla llena de tinta sobre papel: 17,56:1 en claro y 16,91:1 en oscuro,
+   muy por encima del 4,5:1 que pide la norma y del gris de antes, que daba
+   3,22:1 y se leía como una nota al pie. Neutro a propósito: ninguno de los
+   colores de riesgo, porque esto no es una magnitud. */
+.verificacion.v-denied {
+  padding: 2px 9px;
+  border-radius: 99px;
+  background: var(--ink);
+  color: var(--papel);
+  font-weight: 600;
+}
+.verificacion.v-unconfirmed {
+  color: var(--gris);
+}
+/* Riesgo potencial: las mismas barras, en un gris neutro que da 5,38:1 sobre
+   blanco y 6,6:1 sobre el papel oscuro, los dos muy arriba del 3:1 que pide un
+   elemento gráfico. Nunca --red: el rojo afirma que el caso pasó. Solo cambia
+   --c, así que los tintes de level1–3 se recalculan sobre el gris y el nivel se
+   sigue distinguiendo igual. */
+/* El texto solo para lectores de pantalla va en posición absoluta: sin un ancla
+   aquí, su posición estática la resuelve el documento y la tira horizontal, que
+   se desplaza sola, terminaba estirando el ancho de la página en móvil. */
+.risk.risk-pot {
+  --c: light-dark(#6a6a6e, #9a968f);
+  color: var(--gris);
+  position: relative;
+}
+.grave .verificacion {
+  margin-top: 8px;
+}
+/* Estado vacío del listado: el genérico y el de quien escribió un número. */
+.vacio {
+  padding: 32px 0 8px;
+  border-bottom: 1px solid var(--line);
+}
+.vacio .titular {
+  font: 500 22px/1.2 var(--serif);
+  letter-spacing: -0.03em;
+  margin-bottom: 10px;
+}
+.vacio p + p {
+  margin-top: 10px;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+.vacio a {
+  color: var(--ink);
+}
+/* Ficha: el resumen aprobado, las fuentes y los datos expuestos. */
+.ficha-datos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.ficha-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.sources {
+  padding-left: 0;
+  list-style: none;
+}
+.sources li {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 10px;
+}
+.sources .medio {
+  color: var(--muted);
+  font-size: 13px;
+  display: block;
+}
+.aviso {
+  margin: 28px 0 0;
+  padding: 16px 18px;
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  background: var(--tenue);
+  color: var(--gris);
+  font-size: 14px;
+  text-wrap: pretty;
+}
+/* Listado de guías y de criterios: mismas tarjetas que la portada. */
+.indice-guias {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 14px;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.indice-guias a {
+  display: block;
+  height: 100%;
+  padding: 18px;
+  border: 1px solid var(--borde);
+  border-radius: 12px;
+  text-decoration: none;
+}
+.indice-guias a:hover {
+  border-color: var(--borde-fuerte);
+  background: var(--tenue);
+}
+.indice-guias strong {
+  display: block;
+  font: 500 19px/1.2 var(--serif);
+  letter-spacing: -0.03em;
+  margin-bottom: 6px;
+}
+.indice-guias span {
+  color: var(--muted);
+  font-size: 14px;
+}
+.cuenta {
+  color: var(--muted);
+  font-size: 13px;
+}
+.todas {
+  margin-top: 24px;
+}

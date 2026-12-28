@@ -1,0 +1,565 @@
+---
+/**
+ * Public page that explains how to connect Claude, ChatGPT or another MCP
+ * client to the read-only register endpoint at https://filtraciones.ar/mcp.
+ *
+ * The page is static: the prompt, the addresses and the program snippets are
+ * in the HTML, and the copy buttons are a progressive enhancement. Reference
+ * for the layout and wording: brechas.es/conectar (MIT, midudev), adapted to
+ * filtraciones.ar and to the Argentine edition of the register.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const address = 'https://filtraciones.ar/mcp';
+const prompt = `Conectate a filtraciones.ar, el registro público de filtraciones de datos en Argentina, para que pueda preguntarte por ellas.
+
+Es un servidor MCP remoto:
+- Nombre: filtraciones-ar
+- Dirección: ${address}
+- Tipo: HTTP (Streamable HTTP), sin cuenta ni contraseña
+
+Si podés agregarlo vos, hacelo para todos mis proyectos y decime si tengo que reiniciar algo. Si no podés, explicame paso a paso cómo agregarlo en esta aplicación. Las instrucciones están en https://filtraciones.ar/conectar/
+
+Cuando me respondas con datos del registro, enlazá la ficha de cada caso y decí siempre el estado de verificación (por ejemplo, si la organización no confirmó el caso o lo desmintió). El riesgo y la verificación son ejes separados.`;
+
+const cursorConfig = JSON.stringify(
+  { mcpServers: { 'filtraciones-ar': { url: address } } },
+  null,
+  2,
+);
+const vscodeConfig = JSON.stringify(
+  { servers: { 'filtraciones-ar': { type: 'http', url: address } } },
+  null,
+  2,
+);
+
+const programs = [
+  {
+    id: 'claude-code',
+    mark: 'CC',
+    name: 'Claude Code',
+    where: 'En la terminal:',
+    code: `claude mcp add --transport http filtraciones-ar ${address}`,
+  },
+  {
+    id: 'codex',
+    mark: 'CX',
+    name: 'Codex',
+    where: 'En la terminal:',
+    code: `codex mcp add filtraciones-ar --url ${address}`,
+  },
+  {
+    id: 'cursor',
+    mark: 'Cu',
+    name: 'Cursor',
+    where: 'En el archivo ~/.cursor/mcp.json:',
+    code: cursorConfig,
+  },
+  {
+    id: 'vscode',
+    mark: 'VS',
+    name: 'VS Code',
+    where: 'En el archivo .vscode/mcp.json de la carpeta de tu proyecto:',
+    code: vscodeConfig,
+  },
+];
+---
+
+<BaseLayout
+  title="Conectá tu IA al registro de filtraciones — filtraciones.ar"
+  description="Conectá Claude, ChatGPT u otro asistente a filtraciones.ar y preguntale por las filtraciones de datos en Argentina. Es gratis y no necesitás cuenta."
+>
+  <article class="conectar">
+    <p class="conectar__miga"><a href="/">Inicio</a> / Conectar tu IA</p>
+    <h1 class="pagina__t">Preguntale al registro desde tu IA</h1>
+    <p class="pagina__bajada">
+      Conectá Claude, ChatGPT u otro asistente y preguntale con tus palabras. Es
+      gratis, no necesitás cuenta en filtraciones.ar y solo sirve para consultar.
+    </p>
+
+    <section class="cprompt" aria-labelledby="prompt-titulo">
+      <h2 id="prompt-titulo">Copiá, pegá y listo</h2>
+      <p class="cprompt__intro">
+        Pegá este prompt en tu asistente. Claude Code, Codex y Cursor pueden
+        conectarse solos. Claude y ChatGPT te van a decir qué botón tocar.
+        También lo tenés abajo, paso a paso.
+      </p>
+      <pre id="prompt" class="cprompt__texto" tabindex="0">{prompt}</pre>
+      <button class="cbtn cbtn--primario" type="button" data-copy="prompt" hidden>
+        Copiar el prompt
+      </button>
+    </section>
+
+    <section class="casistente" aria-labelledby="claude">
+      <h2 id="claude"><span class="casistente__marca" aria-hidden="true">Cl</span> En Claude</h2>
+      <ol class="cpasos">
+        <li>
+          <h3>Abrí tus conectores</h3>
+          <p>
+            Entrá en <a
+              href="https://claude.ai/customize/connectors"
+              rel="noopener noreferrer">claude.ai/customize/connectors</a
+            >. Pulsá <strong>+ Add</strong> y después <strong>Add custom connector</strong>.
+          </p>
+        </li>
+        <li>
+          <h3>Pegá la dirección</h3>
+          <div class="cdireccion">
+            <code id="direccion-claude">{address}</code>
+            <button
+              class="cbtn cbtn--secundario"
+              type="button"
+              data-copy="direccion-claude"
+              aria-label="Copiar la dirección para Claude"
+              hidden
+            >
+              Copiar
+            </button>
+          </div>
+          <p>
+            Pulsá <strong>Continue</strong>, elegí <strong>No sign-in</strong> como forma de
+            acceso y terminá con <strong>Add</strong>.
+          </p>
+        </li>
+        <li>
+          <h3>Activalo en la conversación</h3>
+          <p>
+            Pulsá el botón <strong>+</strong> del chat, abrí <strong>Connectors</strong> y
+            encendé <strong>filtraciones-ar</strong>.
+          </p>
+        </li>
+      </ol>
+      <p class="cnota">
+        La cuenta gratuita admite un solo conector propio. En las de empresa lo agrega
+        quien las administra. Puede que veas los nombres en español. Son los
+        {' '}
+        <a
+          href="https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp"
+          rel="noopener noreferrer">pasos de Anthropic</a
+        >.
+      </p>
+    </section>
+
+    <section class="casistente" aria-labelledby="chatgpt">
+      <h2 id="chatgpt"><span class="casistente__marca" aria-hidden="true">GP</span> En ChatGPT</h2>
+      <ol class="cpasos">
+        <li>
+          <h3>Abrí los plugins en la web</h3>
+          <p>
+            Entrá en <a href="https://chatgpt.com/plugins" rel="noopener noreferrer"
+              >chatgpt.com/plugins</a
+            >, pulsá <strong>+</strong> y elegí <strong>Add custom MCP server</strong>.
+          </p>
+        </li>
+        <li>
+          <h3>Pegá la dirección</h3>
+          <div class="cdireccion">
+            <code id="direccion-chatgpt">{address}</code>
+            <button
+              class="cbtn cbtn--secundario"
+              type="button"
+              data-copy="direccion-chatgpt"
+              aria-label="Copiar la dirección para ChatGPT"
+              hidden
+            >
+              Copiar
+            </button>
+          </div>
+          <p>
+            Poné <strong>filtraciones.ar</strong> como nombre, pegá la dirección en
+            <strong>Server URL</strong> y elegí <strong>No authentication</strong>. Aceptá el
+            aviso y pulsá <strong>Create as a plugin</strong>.
+          </p>
+        </li>
+        <li>
+          <h3>Instalalo y usalo</h3>
+          <p>
+            Instalalo desde tus plugins. En una conversación nueva, escribí <strong>@</strong> y
+            elegilo.
+          </p>
+        </li>
+      </ol>
+      <p class="cnota">
+        Si no te aparece la opción, puede que tu plan o tu empresa no la permitan. Son los
+        {' '}
+        <a href="https://developers.openai.com/plugins/quickstart" rel="noopener noreferrer"
+          >pasos de OpenAI</a
+        >.
+      </p>
+    </section>
+
+    <h2 class="conectar__h2" id="programar">Si programás</h2>
+    <p class="conectar__parrafo">
+      Estos clientes pueden agregar el servidor con un comando o un archivo de
+      configuración. El endpoint no pide cuenta ni contraseña.
+    </p>
+    {
+      programs.map(({ id, mark, name, where, code }) => (
+        <details class="cprograma">
+          <summary>
+            <span class="cprograma__marca" aria-hidden="true">{mark}</span> {name}
+          </summary>
+          <p>{where}</p>
+          <pre id={id} tabindex="0">{code}</pre>
+          <button
+            class="cbtn cbtn--secundario"
+            type="button"
+            data-copy={id}
+            aria-label={`Copiar para ${name}`}
+            hidden
+          >
+            Copiar
+          </button>
+        </details>
+      ))
+    }
+    <details class="cprograma">
+      <summary>
+        <span class="cprograma__marca" aria-hidden="true">{'{ }'}</span> Otro programa
+      </summary>
+      <p>
+        Buscá dónde se agrega un servidor MCP remoto. Es de tipo HTTP, a veces llamado
+        <strong>Streamable HTTP</strong>, y no lleva contraseña. La dirección es
+        <code>{address}</code>.
+      </p>
+    </details>
+
+    <h2 class="conectar__h2" id="preguntas">Qué podés preguntarle</h2>
+    <ul class="cpreguntas">
+      <li>«¿Qué filtraciones de datos hay registradas en hospitales o instituciones de salud?»</li>
+      <li>«¿Cuántas filtraciones de riesgo muy alto se registraron en 2026?»</li>
+      <li>«¿Qué pasó con el Hospital Español de Mendoza y qué dicen las fuentes?»</li>
+      <li>«¿Qué casos fueron desmentidos por la organización?»</li>
+    </ul>
+    <p class="conectar__parrafo">
+      El asistente tiene tres herramientas: <code>search_incidents</code> busca por
+      organización, sector, riesgo, verificación, fecha o tipo de dato expuesto;{' '}
+      <code>get_incident</code> trae la ficha completa con sus fuentes públicas; y{' '}
+      <code>register_stats</code> devuelve los totales por riesgo, verificación, sector,
+      categoría y año, calculados desde el mismo registro que muestra la web.
+    </p>
+    <p class="conectar__parrafo">
+      En las búsquedas amplias recibís hasta diez resúmenes, con el enlace a cada ficha y
+      el total de coincidencias. No hay paginación: si necesitás más detalle, pedí una
+      organización concreta o la ficha por su identificador. El texto completo y las
+      fuentes salen en <code>get_incident</code>.
+    </p>
+
+    <h2 class="conectar__h2" id="cuidado">Antes de fiarte de la respuesta</h2>
+    <ul class="ccuidado">
+      <li>
+        <strong>Abrí la ficha.</strong> Tu asistente puede equivocarse o dejarse algo.
+        Comprobalo en el enlace antes de citarlo.
+      </li>
+      <li>
+        <strong>El registro es parcial.</strong> Que una organización no aparezca no
+        significa que nunca haya sufrido una filtración. El riesgo es una
+        {' '}
+        <a href="/metodologia#riesgo">estimación nuestra</a>.
+      </li>
+      <li>
+        <strong>Mirá la verificación.</strong> El riesgo y la verificación son ejes
+        separados. Si un caso está <em>reportado</em>, <em>en verificación</em>,{' '}
+        <em>sin confirmar</em> o <em>desmentido</em>, la ficha y la respuesta traen un
+        aviso que hay que leer y repetir. Que la organización no haya confirmado un caso
+        no significa que no haya pasado, y que lo haya desmentido no lo convierte en
+        confirmado.
+      </li>
+      <li>
+        <strong>Cuidá lo que escribís.</strong> La conversación la procesa la empresa de
+        tu asistente, con sus propias normas. No pongas ahí tus datos personales. A
+        nosotros solo nos llega la búsqueda y no la guardamos.
+      </li>
+      <li>
+        <strong>Es para consultar, no para copiar el registro.</strong> Cada búsqueda
+        devuelve hasta diez casos y no hay paginación. Si querés ver todo, entrá al
+        {' '}
+        <a href="/#listado">listado completo</a>.
+      </li>
+    </ul>
+  </article>
+</BaseLayout>
+
+<script src="../scripts/conectar.ts"></script>
+
+<style>
+  .conectar {
+    max-width: 820px;
+  }
+  .conectar__miga {
+    margin: 0 0 10px;
+    font-size: 12.5px;
+    color: var(--suave);
+  }
+  .conectar__miga a {
+    color: var(--suave);
+  }
+  .conectar__h2 {
+    margin: 44px 0 10px;
+    font-size: 22px;
+  }
+  .conectar__parrafo {
+    max-width: 70ch;
+    color: #33363b;
+    font-size: 14.5px;
+  }
+  .cprompt {
+    margin-top: 28px;
+    padding: 24px 26px;
+    border: 1px solid var(--linea);
+    border-radius: 6px;
+    background: var(--alto);
+  }
+  .cprompt h2 {
+    margin: 0 0 8px;
+    font-size: 21px;
+  }
+  .cprompt__intro {
+    margin: 0;
+    max-width: 68ch;
+    color: #33363b;
+    font-size: 14px;
+  }
+  .cprompt__texto {
+    margin: 16px 0 14px;
+    padding: 16px 18px;
+    border: 1px solid #d8d5ce;
+    border-radius: 5px;
+    background: var(--papel);
+    font: 400 13.5px/1.6 var(--sans);
+    color: var(--tinta);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    user-select: all;
+  }
+  .cbtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    padding: 7px 14px;
+    border-radius: 4px;
+    border: 1px solid transparent;
+    font: 600 13px/1.2 var(--sans);
+    cursor: pointer;
+    transition:
+      background-color 0.16s var(--ease),
+      border-color 0.16s var(--ease);
+  }
+  .cbtn[hidden] {
+    display: none;
+  }
+  .cbtn--primario {
+    background: var(--archivo);
+    color: #fff;
+  }
+  .cbtn--primario:hover {
+    background: #123a68;
+  }
+  .cbtn--primario[data-copied='true'] {
+    background: var(--r1);
+  }
+  .cbtn--secundario {
+    background: var(--alto);
+    border-color: #c9c6be;
+    color: var(--tinta);
+  }
+  .cbtn--secundario:hover {
+    border-color: var(--archivo);
+    color: var(--archivo);
+  }
+  .cbtn--secundario[data-copied='true'] {
+    border-color: var(--r1);
+    color: var(--r1);
+  }
+  .casistente {
+    margin-top: 38px;
+  }
+  .casistente h2 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
+    font-size: 21px;
+  }
+  .casistente__marca,
+  .cprograma__marca {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--tinta);
+    color: #fff;
+    font: 600 12px/1 var(--mono);
+    letter-spacing: -0.02em;
+  }
+  .cpasos {
+    margin: 4px 0 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: paso;
+  }
+  .cpasos > li {
+    position: relative;
+    margin: 0;
+    padding: 18px 0 0 50px;
+    counter-increment: paso;
+  }
+  .cpasos > li::before {
+    content: counter(paso);
+    position: absolute;
+    top: 18px;
+    left: 0;
+    width: 34px;
+    color: var(--archivo);
+    font: 600 15px/1.4 var(--mono);
+    text-align: center;
+  }
+  .cpasos > li:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 44px;
+    bottom: -12px;
+    left: 17px;
+    border-left: 1px solid var(--linea);
+  }
+  .cpasos h3 {
+    margin: 0 0 4px;
+    font-family: var(--sans);
+    font-size: 14.5px;
+    font-weight: 650;
+  }
+  .cpasos p {
+    margin: 0;
+    color: #33363b;
+    font-size: 14px;
+  }
+  .cdireccion {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 9px 0 10px;
+  }
+  .cdireccion code {
+    flex: 1 1 240px;
+    min-height: 38px;
+    padding: 8px 12px;
+    border: 1px solid #d8d5ce;
+    border-radius: 4px;
+    background: var(--alto);
+    font: 400 13.5px/1.5 var(--mono);
+    overflow-wrap: anywhere;
+    user-select: all;
+  }
+  .cnota {
+    margin: 14px 0 0 50px;
+    max-width: 68ch;
+    color: var(--suave);
+    font-size: 13px;
+  }
+  .cprograma {
+    border-bottom: 1px solid var(--linea);
+  }
+  #programar + .conectar__parrafo + .cprograma {
+    border-top: 1px solid var(--linea);
+  }
+  .cprograma summary {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 11px 0;
+    font-size: 14.5px;
+    font-weight: 600;
+    list-style: none;
+    cursor: pointer;
+  }
+  .cprograma summary::-webkit-details-marker {
+    display: none;
+  }
+  .cprograma summary::after {
+    content: '+';
+    margin-left: auto;
+    color: var(--suave);
+    font: 400 18px/1 var(--mono);
+  }
+  .cprograma[open] summary::after {
+    content: '−';
+  }
+  .cprograma__marca {
+    width: 28px;
+    height: 28px;
+    background: #e9e6df;
+    color: var(--tinta);
+    font-size: 10.5px;
+  }
+  .cprograma p {
+    margin: 0 0 8px 39px;
+    color: #33363b;
+    font-size: 13.5px;
+  }
+  .cprograma pre {
+    margin: 0 0 10px 39px;
+    padding: 12px 14px;
+    border: 1px solid #d8d5ce;
+    border-radius: 4px;
+    background: var(--papel);
+    font: 400 13px/1.55 var(--mono);
+    overflow-x: auto;
+    white-space: pre;
+    user-select: all;
+  }
+  .cprograma .cbtn {
+    margin: 0 0 14px 39px;
+  }
+  .cpreguntas,
+  .ccuidado {
+    max-width: 70ch;
+    margin: 8px 0 14px;
+    padding-left: 1.2rem;
+    color: #33363b;
+    font-size: 14px;
+  }
+  .cpreguntas li,
+  .ccuidado li {
+    margin-bottom: 7px;
+  }
+  .ccuidado strong {
+    color: var(--tinta);
+  }
+  code {
+    font-family: var(--mono);
+    font-size: 0.9em;
+    background: #efede7;
+    padding: 1px 4px;
+    border-radius: 3px;
+  }
+  pre code {
+    background: transparent;
+    padding: 0;
+  }
+  @media (max-width: 600px) {
+    .cprompt {
+      padding: 18px 16px;
+    }
+    .cpasos > li {
+      padding-left: 42px;
+    }
+    .cpasos > li::before {
+      width: 28px;
+    }
+    .cpasos > li:not(:last-child)::after {
+      left: 14px;
+    }
+    .cnota {
+      margin-left: 42px;
+    }
+    .cprograma p,
+    .cprograma pre,
+    .cprograma .cbtn {
+      margin-left: 0;
+    }
+  }
+</style>

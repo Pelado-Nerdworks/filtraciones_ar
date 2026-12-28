@@ -1,0 +1,66 @@
+---
+import Logo from './Logo.astro';
+import { REPORT_ADDRESS } from '../lib/report-mailto.ts';
+
+const COLUMNS = [
+  {
+    title: 'El registro',
+    links: [
+      { href: '/#listado', label: 'Todas las filtraciones' },
+      { href: '/#buscador-org', label: 'Organizaciones' },
+      { href: '/#datos', label: 'Cobertura y fuente' },
+      { href: '/conectar', label: 'Conectar tu IA' },
+    ],
+  },
+  {
+    title: 'Cómo trabajamos',
+    links: [
+      { href: '/metodologia', label: 'Metodología' },
+      { href: '/estadisticas', label: 'Estadísticas' },
+    ],
+  },
+  {
+    title: 'Participar',
+    links: [
+      { href: '/#reportar', label: 'Reportar un caso' },
+    ],
+  },
+];
+---
+
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <div class="site-footer__marca">
+      <Logo as="span" size={26} decorative />
+      <p class="bajada" style="max-width:320px">
+        Registro público de filtraciones de datos personales que afectan a gente
+        en Argentina. Cada ficha pasa por una revisión y cita su fuente pública.
+      </p>
+      <p class="site-footer__credito">
+        Creado por{' '}
+        <a href="https://www.peladonerd.com/" rel="noopener">
+          Pablo Fredrikson (Pelado Nerd)
+        </a>
+        . Contacto:{' '}
+        <a href={`mailto:${REPORT_ADDRESS}`}>{REPORT_ADDRESS}</a>.
+      </p>
+    </div>
+
+    <div class="site-footer__cols">
+      {
+        COLUMNS.map((column) => (
+          <nav aria-label={column.title}>
+            <h2>{column.title}</h2>
+            <ul>
+              {column.links.map((link) => (
+                <li>
+                  <a href={link.href}>{link.label}</a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))
+      }
+    </div>
+  </div>
+</footer>

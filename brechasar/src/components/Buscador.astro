@@ -1,0 +1,140 @@
+---
+/**
+ * Buscador y filtros del registro, con la barra de brechas.es (adaptado de su
+ * Buscador.astro, MIT).
+ *
+ * Es un formulario GET de verdad: sin JavaScript, buscar o cambiar un filtro
+ * recarga `/brechas/` con la consulta puesta y el listado llega filtrado desde
+ * el servidor estático. Con JavaScript, `scripts/registro.ts` filtra las filas
+ * ya pintadas y escribe el mismo estado en la URL, así que la vista se comparte.
+ */
+import Icon from './Icon.astro'
+import {
+  RIESGOS,
+  RISK_LABEL,
+  SECTOR_LABEL,
+  VERIFICATION_GROUPS,
+  nivelRiesgo,
+} from '../lib/registro.ts'
+import { consulta } from '../lib/filtros.ts'
+import type { Filtros, Orden } from '../lib/filtros.ts'
+import type { Sector } from '../lib/registro.ts'
+
+interface Props {
+  anios: readonly number[]
+  sectores: readonly Sector[]
+  filtros?: Filtros
+  /** Cuántos casos se están mostrando, para el texto de al lado del orden. */
+  total: number
+}
+const { anios, sectores, filtros = {}, total } = Astro.props
+const { q = '', anio = '', estado = '', riesgo = '', sector = '', orden } = filtros
+const activo = (valor: Orden) =>
+  (orden ?? 'reciente') === valor ? 'orden activo' : 'orden'
+const enlaceOrden = (valor: Orden) => '/brechas/' + consulta({ ...filtros, orden: valor })
+/** El orden elegido se anuncia, no solo se pinta. */
+const marcado = (valor: Orden) => ((orden ?? 'reciente') === valor ? 'true' : undefined)
+---
+
+<form id="buscador" action="/brechas/">
+  <div class="toolbar">
+    <nav aria-label="Orden del listado">
+      <a
+        class={activo('reciente')}
+        href={enlaceOrden('reciente')}
+        data-orden="reciente"
+        aria-current={marcado('reciente')}
+      >
+        Más recientes
+      </a>
+      <a
+        class={activo('mayor-riesgo')}
+        href={enlaceOrden('mayor-riesgo')}
+        data-orden="mayor-riesgo"
+        aria-current={marcado('mayor-riesgo')}
+      >
+        Mayor riesgo
+      </a>
+    </nav>
+    <div class="tools">
+      <span class="cuenta" data-cuenta>{total} {total === 1 ? 'brecha' : 'brechas'}</span>
+    </div>
+  </div>
+  <div class="search">
+    <label for="buscar">
+      <span class="sr">Buscar</span>
+      <Icon name="marcador" size={20} />
+    </label>
+    <input
+      id="buscar"
+      name="q"
+      type="search"
+      value={q}
+      maxlength="100"
+      placeholder="Buscá una organización o un tipo de dato…"
+      aria-keyshortcuts="/"
+      enterkeyhint="search"
+      autocomplete="off"
+    />
+    <kbd aria-hidden="true">/</kbd>
+    <button type="button" id="borrar" aria-label="Borrar búsqueda">
+      <Icon name="close" />
+    </button>
+  </div>
+  <div id="filtros">
+    <div class="campos">
+      <div class="selects">
+        <label>
+          <Icon name="calendar" />
+          <select id="year" name="anio" aria-label="Año">
+            <option value="">Todos los años</option>
+            {anios.map((año) => (
+              <option value={String(año)} selected={String(año) === anio}>{año}</option>
+            ))}
+          </select>
+          <Icon name="chevron" size={16} />
+        </label>
+        {/* La verificación va antes que el riesgo, igual que en cada fila:
+            es lo que decide cómo se lee el nivel que viene al lado. */}
+        <label>
+          <Icon name="comprobado" />
+          <select id="estado" name="estado" aria-label="Estado de verificación">
+            <option value="">Todos los estados</option>
+            {VERIFICATION_GROUPS.map((grupo) => (
+              <option value={grupo.value} selected={grupo.value === estado}>
+                {grupo.label}
+              </option>
+            ))}
+          </select>
+          <Icon name="chevron" size={16} />
+        </label>
+        <label>
+          <Icon name="risk" />
+          <select id="risk" name="riesgo" aria-label="Riesgo">
+            <option value="">Todos los riesgos</option>
+            {RIESGOS.map((valor) => (
+              <option class={'level' + nivelRiesgo(valor)} value={valor} selected={valor === riesgo}>
+                {RISK_LABEL[valor]}
+              </option>
+            ))}
+          </select>
+          <Icon name="chevron" size={16} />
+        </label>
+        <label>
+          <Icon name="sector" />
+          <select id="sector" name="sector" aria-label="Sector">
+            <option value="">Todos los sectores</option>
+            {sectores.map((valor) => (
+              <option value={valor} selected={valor === sector}>{SECTOR_LABEL[valor]}</option>
+            ))}
+          </select>
+          <Icon name="chevron" size={16} />
+        </label>
+      </div>
+      <button type="button" class="reset" id="limpiar">Limpiar filtros</button>
+      <noscript>
+        <button type="submit" class="reset">Aplicar</button>
+      </noscript>
+    </div>
+  </div>
+</form>

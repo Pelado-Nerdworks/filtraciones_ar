@@ -1,0 +1,37 @@
+---
+/**
+ * Página no encontrada. Lleva a las secciones que sí existen, sin inventar una
+ * búsqueda que este sitio no puede hacer.
+ */
+import Layout from '../components/Layout.astro'
+import '../styles/articulo.css'
+import { conMarca } from '../lib/seo.ts'
+import { BRECHAS } from '../lib/registro.ts'
+---
+
+<Layout
+  title={conMarca('Página no encontrada')}
+  description="La página que buscabas no existe en brechasar.com."
+  noindex
+>
+  <article>
+    <h1>Esta página no existe</h1>
+    <p>
+      Puede que el enlace esté viejo o que la dirección tenga un error. Lo que hay es esto:
+    </p>
+    <ul>
+      <li>
+        <a href="/brechas/">Las {BRECHAS.length} brechas registradas</a>, con buscador y filtros.
+      </li>
+      <li>
+        <a href="/guias/">Las guías por tipo de dato</a>, si se filtró algo tuyo.
+      </li>
+      <li>
+        <a href="/estadisticas/">Las estadísticas del registro</a>.
+      </li>
+      <li>
+        <a href="/criterios/">Cómo trabajamos, qué publicamos y qué no</a>.
+      </li>
+    </ul>
+  </article>
+</Layout>

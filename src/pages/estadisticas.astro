@@ -1,0 +1,374 @@
+---
+/**
+ * Public statistics page.
+ *
+ * Every figure on it is computed at build time from the same
+ * `data/incidents.ts` the home page uses, through `lib/public-stats.ts`. No
+ * number is typed by hand, so the page can never disagree with the register.
+ * Sector, risk and verification each partition the register and add up to the
+ * same total; the data-category cut overlaps and says so in its own words.
+ */
+import type { VerificationState } from '../types/incident.ts';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import DistributionBars from '../components/DistributionBars.astro';
+
+import { DATA_SOURCE_SHORT, INCIDENTS } from '../data/incidents.ts';
+import {
+  assertUniqueIds,
+  countBefore,
+  countByYear,
+  coverageOf,
+  homeStats,
+  SEARCH_START_YEAR,
+} from '../lib/stats.ts';
+import {
+  countByCategory,
+  countByRisk,
+  countBySector,
+  countByVerification,
+  peopleFigures,
+  repeatOrganizations,
+  riskByYear,
+  share,
+} from '../lib/public-stats.ts';
+import { RISK_LABEL } from '../lib/taxonomy.ts';
+import {
+  formatApproxPeople,
+  formatCount,
+  formatLongDate,
+  formatShortDate,
+} from '../lib/format.ts';
+
+// Same guard as the home page: a duplicate id fails the build instead of
+// quietly inflating every figure below.
+assertUniqueIds(INCIDENTS);
+
+const coverage = coverageOf(INCIDENTS);
+const stats = homeStats(INCIDENTS);
+const total = stats.incidentCount;
+
+const years = countByYear(INCIDENTS, coverage.lastYear);
+const sectors = countBySector(INCIDENTS);
+const risks = countByRisk(INCIDENTS);
+const verifications = countByVerification(INCIDENTS);
+const categories = countByCategory(INCIDENTS);
+const perYear = riskByYear(INCIDENTS, coverage.lastYear);
+const repeats = repeatOrganizations(INCIDENTS);
+const people = peopleFigures(INCIDENTS);
+
+const countOf = (state: VerificationState): number =>
+  verifications.find((row) => row.key === state)?.count ?? 0;
+const confirmedByOrg = countOf('org-confirmed');
+const confirmedByUs = countOf('verified');
+const confirmed = confirmedByOrg + confirmedByUs;
+const severe = risks.find((row) => row.key === 'r4')?.count ?? 0;
+// The span of the active search, not of the oldest case: the tables below keep
+// every published year, the headline figure only claims what was swept evenly.
+const searchSpan = Math.max(1, coverage.lastYear - SEARCH_START_YEAR + 1);
+const earlier = countBefore(INCIDENTS, SEARCH_START_YEAR);
+---
+
+<BaseLayout
+  title="Estadísticas — filtraciones.ar"
+  description="Cuántas filtraciones registramos, de qué sectores, con qué riesgo y cuánto pudimos verificar. Todas las cifras salen del mismo registro."
+>
+  <p class="aviso-datos" role="note">
+    <b>Son las fichas que documentamos.</b> Los porcentajes de abajo describen
+    este registro, no el país: un sector puede pesar mucho acá simplemente
+    porque sus casos se hicieron públicos.
+  </p>
+
+  <h1 class="pagina__t">Estadísticas del registro</h1>
+  <p class="pagina__bajada">
+    Todo lo que sigue sale de las {formatCount(total)} fichas publicadas, contando
+    cada filtración una sola vez. No es un panorama de las filtraciones que hubo
+    en Argentina: es el recuento de las que pudimos documentar.
+  </p>
+
+  <section class="kpis" aria-label="Resumen">
+    <div class="kpi">
+      <b>{formatCount(total)}</b>
+      <span>filtraciones registradas</span>
+      <em>
+        búsqueda activa de {formatCount(searchSpan)} años, desde{' '}
+        {SEARCH_START_YEAR}
+        {earlier > 0 ? `, más ${formatCount(earlier)} fichas anteriores` : ''}
+      </em>
+    </div>
+    <div class="kpi">
+      <b>{formatCount(confirmed)}</b>
+      <span>con la exposición comprobada</span>
+      <em>
+        {share(confirmed, total).toLocaleString('es-AR')} % del registro:
+        verificadas por nosotros o reconocidas por la organización
+      </em>
+    </div>
+    <div class="kpi">
+      <b>{formatCount(severe)}</b>
+      <span>de riesgo muy alto</span>
+      <em>
+        {share(severe, total).toLocaleString('es-AR')} %: salud o tarjeta de pago
+      </em>
+    </div>
+  </section>
+
+  {/* ------------------------------------------------------------ año */}
+  <section class="bloque" aria-labelledby="anio-t">
+    <h2 class="bloque__t" id="anio-t">Cuántas por año</h2>
+    <p class="bloque__n">
+      Que un año tenga más fichas no quiere decir que haya habido más
+      filtraciones: también quiere decir que miramos más y que más casos se
+      hicieron públicos. Los años anteriores a {SEARCH_START_YEAR} están acá
+      porque sus fichas están publicadas, pero no se buscaron con el mismo
+      barrido que los posteriores, así que no se comparan de igual a igual. La
+      fecha es la del aviso o la de la publicación que citamos, no la del día en
+      que ocurrió la exposición.
+    </p>
+    <DistributionBars
+      label="Filtraciones registradas por año"
+      rows={years.map((bucket) => ({
+        key: bucket.year,
+        label: String(bucket.year),
+        count: bucket.count,
+        share: share(bucket.count, total),
+      }))}
+    />
+  </section>
+
+  {/* --------------------------------------------------------- sector */}
+  <section class="bloque" aria-labelledby="sector-t">
+    <h2 class="bloque__t" id="sector-t">Por sector</h2>
+    <p class="bloque__n">
+      El sector es el de la organización alcanzada, no el de quien haya hecho el
+      ataque. Los sectores sin ninguna ficha no aparecen en la lista.
+    </p>
+    <DistributionBars label="Filtraciones por sector" rows={sectors} />
+    <p class="bloque__pie">
+      Las {formatCount(total)} fichas se reparten entre estos{' '}
+      {formatCount(sectors.length)} sectores, una sola vez cada una.
+    </p>
+  </section>
+
+  {/* --------------------------------------------------------- riesgo */}
+  <section class="bloque" aria-labelledby="riesgo-t">
+    <h2 class="bloque__t" id="riesgo-t">Por nivel de riesgo</h2>
+    <p class="bloque__n">
+      El riesgo sale de una regla fija sobre qué datos quedaron expuestos; no lo
+      escribe nadie a mano. Es una estimación nuestra, no una calificación
+      oficial, y es independiente de cuánto pudimos verificar.
+    </p>
+    <DistributionBars
+      label="Filtraciones por nivel de riesgo"
+      rows={risks}
+      kind="risk"
+    />
+    <p class="bloque__pie"><a href="/metodologia#riesgo">Cómo se deriva cada nivel</a>.</p>
+  </section>
+
+  {/* --------------------------------------------- riesgo por año */}
+  <section class="bloque" aria-labelledby="riesgo-anio-t">
+    <h2 class="bloque__t" id="riesgo-anio-t">Riesgo año por año</h2>
+    <p class="bloque__n">
+      La misma cuenta cruzada con el año. Cada fila suma el total de ese año y
+      la columna de totales suma el registro entero.
+    </p>
+    <div class="tabla-ancha">
+      <table class="tabla-datos" role="table">
+        <caption role="caption">
+          Filtraciones por año y nivel de riesgo
+        </caption>
+        <thead role="rowgroup">
+          <tr role="row">
+            <th scope="col" role="columnheader">Año</th>
+            {
+              risks.map((row) => (
+                <th scope="col" role="columnheader" class="num">{RISK_LABEL[row.key]}</th>
+              ))
+            }
+            <th scope="col" role="columnheader" class="num">Total</th>
+          </tr>
+        </thead>
+        <tbody role="rowgroup">
+          {
+            perYear.map((row) => (
+              <tr role="row">
+                <th scope="row" role="rowheader">{row.year}</th>
+                {risks.map((risk) => (
+                  <td role="cell" class="num" data-rot={RISK_LABEL[risk.key]}>
+                    {formatCount(row.byRisk[risk.key])}
+                  </td>
+                ))}
+                <td role="cell" class="num num--fuerte" data-rot="Total">
+                  {formatCount(row.total)}
+                </td>
+              </tr>
+            ))
+          }
+          <tr role="row">
+            <th scope="row" role="rowheader">Total</th>
+            {
+              risks.map((risk) => (
+                <td role="cell" class="num num--fuerte" data-rot={RISK_LABEL[risk.key]}>
+                  {formatCount(risk.count)}
+                </td>
+              ))
+            }
+            <td role="cell" class="num num--fuerte" data-rot="Total">
+              {formatCount(total)}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  {/* --------------------------------------------------- verificación */}
+  <section class="bloque" aria-labelledby="verif-t">
+    <h2 class="bloque__t" id="verif-t">Cuánto pudimos verificar</h2>
+    <p class="bloque__n">
+      Esto es otra cosa que el riesgo. Dice qué pudimos comprobar nosotros, no
+      qué tan grave es el caso: una filtración de riesgo muy alto puede estar
+      todavía sin confirmar, y la ficha lo dice así.
+    </p>
+    <DistributionBars
+      label="Filtraciones por estado de verificación"
+      rows={verifications}
+      kind="verification"
+    />
+    <p class="bloque__pie">
+      {formatCount(confirmed)} de {formatCount(total)} fichas están comprobadas:{' '}
+      {formatCount(confirmedByOrg)} las reconoció la organización alcanzada y{' '}
+      {formatCount(confirmedByUs)} las verificamos con una fuente propia.{' '}
+      {
+        /* Said only when there is something to say it about: today every
+           published ficha is confirmed, and «las demás» would be nobody. */
+        confirmed < total
+          ? `Las otras ${formatCount(total - confirmed)} también se publican, con fuentes públicas, y cada una abre con un cartel que avisa que la organización no confirmó el caso. `
+          : 'Una ficha que la organización no confirmó también se publica, con fuentes públicas, y abre con un cartel que lo avisa. '
+      }
+      <a href="/metodologia#verificacion">Qué significa cada estado</a>.
+    </p>
+  </section>
+
+  {/* ------------------------------------------------------ categorías */}
+  <section class="bloque" aria-labelledby="cat-t">
+    <h2 class="bloque__t" id="cat-t">Qué datos quedaron expuestos</h2>
+    <p class="bloque__n">
+      <b>Esta lista se superpone.</b> Una misma filtración puede exponer DNI y
+      domicilio a la vez, así que cuenta en las dos filas y la columna no suma{' '}
+      {formatCount(total)}. El porcentaje dice qué parte del registro tocó esa
+      categoría.
+    </p>
+    <DistributionBars
+      label="Categorías de datos expuestos, en cuántas filtraciones"
+      rows={categories}
+    />
+  </section>
+
+  {/* ------------------------------------------------ organizaciones */}
+  <section class="bloque" aria-labelledby="org-t">
+    <h2 class="bloque__t" id="org-t">Organizaciones</h2>
+    <p class="bloque__n">
+      {formatCount(stats.organizationCount)} organizaciones distintas aparecen en
+      las {formatCount(total)} fichas.{' '}
+      {
+        repeats.length === 0
+          ? 'Ninguna aparece más de una vez.'
+          : `${formatCount(repeats.length)} aparecen más de una vez, y por eso el registro nunca cuenta organizaciones cuando habla de filtraciones.`
+      }
+    </p>
+    {
+      repeats.length > 0 && (
+        <div class="tabla-ancha">
+          <table class="tabla-datos" role="table">
+            <caption role="caption">
+              Organizaciones con más de una ficha
+            </caption>
+            <thead role="rowgroup">
+              <tr role="row">
+                <th scope="col" role="columnheader">Organización</th>
+                <th scope="col" role="columnheader" class="num">Fichas</th>
+                <th scope="col" role="columnheader">Última</th>
+              </tr>
+            </thead>
+            <tbody role="rowgroup">
+              {repeats.map((row) => (
+                <tr role="row">
+                  <th scope="row" role="rowheader">{row.organization}</th>
+                  <td role="cell" class="num" data-rot="Fichas">
+                    {formatCount(row.count)}
+                  </td>
+                  <td role="cell" class="fecha" data-rot="Última">
+                    <time datetime={row.lastDate}>
+                      {formatShortDate(row.lastDate)}
+                    </time>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )
+    }
+  </section>
+
+  {/* ---------------------------------------------------- personas */}
+  <section class="bloque" aria-labelledby="personas-t">
+    <h2 class="bloque__t" id="personas-t">Personas alcanzadas</h2>
+    {
+      people.withFigure === 0 ? (
+        <p class="bloque__n">
+          Ninguna de las {formatCount(total)} fichas informó una cifra de
+          personas alcanzadas, así que no hay nada que sumar. No la estimamos.
+        </p>
+      ) : (
+        <>
+          <p class="bloque__n">
+            Solo {formatCount(people.withFigure)} de las {formatCount(total)}{' '}
+            fichas informan cuánta gente quedó alcanzada. Las otras{' '}
+            {formatCount(people.withoutFigure)} no traen ninguna cifra y no la
+            inventamos: no cuentan como cero, cuentan como "sin dato".
+          </p>
+          <ul class="datos-sueltos">
+            <li>
+              <b>~{formatApproxPeople(people.lowerBound)}</b>
+              <span>
+                personas, sumando las {formatCount(people.withFigure)} fichas con
+                cifra. Es un piso, no un total: la cifra real es mayor.
+              </span>
+            </li>
+            <li>
+              <b>{formatApproxPeople(people.largest ?? 0)}</b>
+              <span>es la cifra más grande informada por una sola ficha.</span>
+            </li>
+            <li>
+              <b>{formatCount(people.withoutFigure)}</b>
+              <span>
+                fichas sin cifra, el{' '}
+                {share(people.withoutFigure, total).toLocaleString('es-AR')} % del
+                registro.
+              </span>
+            </li>
+          </ul>
+        </>
+      )
+    }
+  </section>
+
+  <p class="alcance" id="datos">
+    <b>Período y fuente.</b> La búsqueda activa arranca en {SEARCH_START_YEAR}
+    {
+      coverage.lastDate
+        ? ` y llega hasta el ${formatLongDate(coverage.lastDate)}, fecha de la ficha más reciente.`
+        : '.'
+    }
+    {
+      earlier > 0 && coverage.firstDate
+        ? ` Las fichas anteriores siguen publicadas y contadas acá: la más vieja es del ${formatLongDate(coverage.firstDate)}.`
+        : ''
+    }
+    {' '}Fuente de los números: {DATA_SOURCE_SHORT}. Se recalculan en cada
+    compilación del sitio a partir del mismo archivo que alimenta el listado, así
+    que no pueden quedar desfasados.
+  </p>
+</BaseLayout>

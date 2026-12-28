@@ -1,0 +1,37 @@
+---
+/**
+ * «¿Se filtraron tus datos?» en la portada: una tarjeta por guía, con los
+ * estilos de brechas.es (portada-ayuda.css, MIT).
+ *
+ * El título y el texto salen de la guía del registro; lo único que hace acá es
+ * cortar la primera frase de «qué es este dato» para que entre en la tarjeta.
+ */
+import '../styles/portada-ayuda.css'
+import Icon from './Icon.astro'
+import { GUIAS, guiaPath } from '../lib/guias.ts'
+
+const primeraFrase = (texto: string) => {
+  const corte = texto.indexOf('. ')
+  return corte === -1 ? texto : texto.slice(0, corte + 1)
+}
+---
+
+<section class="tus-datos" aria-labelledby="tus-datos" id="guias">
+  <h2 id="tus-datos">¿Se filtraron tus datos?</h2>
+  <p>
+    Elegí qué dato salió y te contamos qué puede pasar y qué podés hacer. No buscamos números de DNI ni
+    de CUIT: este sitio no guarda datos filtrados ni identificadores de personas.
+  </p>
+  <ul class="paginas">
+    {GUIAS.map((guia) => (
+      <li>
+        <a href={guiaPath(guia.slug)}>
+          <strong>
+            {guia.heading} <Icon name="arrow" size={17} />
+          </strong>
+          <span>{primeraFrase(guia.what)}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</section>

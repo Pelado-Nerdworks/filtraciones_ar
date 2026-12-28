@@ -1,0 +1,39 @@
+---
+/**
+ * Las cifras del registro en la portada, con el bloque de claves de brechas.es
+ * (cifras.css, MIT). Todas se cuentan sobre el registro: no hay ningún número
+ * escrito a mano y no estimamos nada.
+ */
+import '../styles/cifras.css'
+import Icon from './Icon.astro'
+import { fecha } from '../lib/registro.ts'
+import { resumen } from '../lib/estadisticas.ts'
+
+const { brechas, organizaciones, sectores, anios, primera, ultima } = resumen()
+const claves: [valor: string, titulo: string, nota: string][] = [
+  [String(brechas), 'brechas documentadas', 'Cada una con su resumen y sus fuentes públicas.'],
+  [String(organizaciones), 'organizaciones', 'Empresas y organismos alcanzados por algún caso.'],
+  [String(sectores), 'sectores', 'Salud, finanzas, gobierno, comercio y demás.'],
+  [String(anios), anios === 1 ? 'año con casos' : 'años con casos', `Del ${fecha(primera)} al ${fecha(ultima)}.`],
+]
+---
+
+<section class="cifras" aria-labelledby="cifras-portada">
+  <h2 id="cifras-portada">El registro en números</h2>
+  <dl class="claves">
+    {claves.map(([valor, titulo, nota]) => (
+      <div>
+        <dt>{titulo}</dt>
+        <dd>
+          <b>{valor}</b>
+          <small>{nota}</small>
+        </dd>
+      </div>
+    ))}
+  </dl>
+  <p class="mas">
+    <a href="/estadisticas/">
+      Ver todas las estadísticas <Icon name="arrow" size={17} />
+    </a>
+  </p>
+</section>

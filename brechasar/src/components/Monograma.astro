@@ -1,0 +1,14 @@
+---
+// brechas.es muestra el logo de cada empresa. Nosotros no tenemos esos archivos y no
+// vamos a enlazar los de nadie, así que en su lugar va un monograma con las iniciales
+// del nombre que publica el registro.
+import { monograma } from '../lib/registro.ts'
+
+interface Props {
+  organizacion: string
+  size?: number
+}
+const { organizacion, size = 28 } = Astro.props
+---
+
+<span class="monograma" aria-hidden="true" style={`--tam: ${size}px`}>{monograma(organizacion)}</span>

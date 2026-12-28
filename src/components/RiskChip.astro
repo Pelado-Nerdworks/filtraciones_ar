@@ -1,0 +1,34 @@
+---
+/**
+ * The published risk level.
+ *
+ * Two tones, decided by `lib/taxonomy.ts` from the verification state and never
+ * by the caller's taste: `confirmado` is the coloured badge of the register,
+ * `potencial` is a neutral outline for a case nobody confirmed. The level
+ * printed is the same in both; what changes is whether the page is allowed to
+ * state it as a fact, and the screen-reader prefix says which one it is.
+ */
+import type { RiskLevel } from '../types/incident.ts';
+import type { RiskDisplay } from '../lib/taxonomy.ts';
+import { RISK_LABEL } from '../lib/taxonomy.ts';
+
+interface Props {
+  risk: RiskLevel;
+  /** `oculto` is handled by the caller: this component never renders nothing. */
+  tone?: Exclude<RiskDisplay, 'oculto'>;
+}
+
+const { risk, tone = 'confirmado' } = Astro.props;
+---
+
+<span
+  class:list={[
+    'chip',
+    'chip--riesgo',
+    tone === 'potencial' ? 'chip--riesgo-pot' : `chip--${risk}`,
+  ]}
+>
+  <span class="sr-only">
+    {tone === 'potencial' ? 'Riesgo potencial:' : 'Riesgo:'}&nbsp;
+  </span>{RISK_LABEL[risk]}
+</span>

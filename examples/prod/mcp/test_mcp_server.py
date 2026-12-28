@@ -1,0 +1,247 @@
+"""Unit tests for the public MCP Lambda (stdlib only, no AWS calls)."""
+
+from __future__ import annotations
+
+import json
+import os
+import sys
+import unittest
+
+sys.path.insert(0, os.path.dirname(__file__))
+import mcp_server as server  # noqa: E402
+
+
+def post(payload, headers=None, raw_body=None, method="POST"):
+    body = raw_body if raw_body is not None else json.dumps(payload)
+    event = {
+        "requestContext": {"http": {"method": method}},
+        "headers": {"content-type": "application/json", **(headers or {})},
+        "body": body,
+        "isBase64Encoded": False,
+    }
+    return server.handler(event, None)
+
+
+def parse(response):
+    body = response["body"]
+    return json.loads(body) if body else None
+
+
+def call_tool(name, arguments=None, headers=None):
+    message = {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "tools/call",
+        "params": {"name": name, "arguments": arguments or {}},
+    }
+    response = post(message, headers=headers)
+    return response, parse(response)
+
+
+class ProtocolTests(unittest.TestCase):
+    def test_initialize_negotiates_previous_version(self):
+        response = post(
+            {
+                "jsonrpc": "2.0",
+                "id": 1,
+                "method": "initialize",
+                "params": {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "test"}},
+            }
+        )
+        self.assertEqual(response["statusCode"], 200)
+        result = parse(response)["result"]
+        self.assertEqual(result["protocolVersion"], "2025-06-18")
+        self.assertEqual(result["serverInfo"]["name"], "filtraciones-ar")
+        self.assertEqual(result["capabilities"], {"tools": {}})
+
+    def test_tools_list_previous_version(self):
+        response = post({"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}})
+        tools = parse(response)["result"]["tools"]
+        self.assertEqual(
+            [tool["name"] for tool in tools],
+            ["search_incidents", "get_incident", "register_stats"],
+        )
+        for tool in tools:
+            self.assertTrue(tool["annotations"]["readOnlyHint"])
+
+    def test_current_protocol_discover(self):
+        headers = {
+            "mcp-protocol-version": server.CURRENT,
+            "mcp-method": "server/discover",
+        }
+        message = {
+            "jsonrpc": "2.0",
+            "id": 3,
+            "method": "server/discover",
+            "params": {
+                "_meta": {
+                    "io.modelcontextprotocol/protocolVersion": server.CURRENT,
+                    "io.modelcontextprotocol/clientCapabilities": {},
+                }
+            },
+        }
+        response = post(message, headers=headers)
+        self.assertEqual(response["statusCode"], 200)
+        result = parse(response)["result"]
+        self.assertEqual(result["resultType"], "complete")
+        self.assertEqual(result["supportedVersions"], [server.CURRENT])
+        self.assertEqual(
+            result["_meta"]["io.modelcontextprotocol/serverInfo"]["name"],
+            "filtraciones-ar",
+        )
+
+    def test_current_protocol_rejects_header_mismatch(self):
+        headers = {
+            "mcp-protocol-version": server.CURRENT,
+        }
+        message = {
+            "jsonrpc": "2.0",
+            "id": 4,
+            "method": "tools/list",
+            "params": {
+                "_meta": {
+                    "io.modelcontextprotocol/protocolVersion": server.CURRENT,
+                    "io.modelcontextprotocol/clientCapabilities": {},
+                }
+            },
+        }
+        response = post(message, headers=headers)
+        self.assertEqual(response["statusCode"], 400)
+        self.assertEqual(parse(response)["error"]["code"], -32020)
+
+    def test_notification_returns_202(self):
+        response = post({"jsonrpc": "2.0", "method": "notifications/initialized"})
+        self.assertEqual(response["statusCode"], 202)
+        self.assertEqual(response["body"], "")
+
+    def test_invalid_json_and_large_body(self):
+        invalid = post(None, raw_body="{nope")
+        self.assertEqual(invalid["statusCode"], 400)
+        self.assertEqual(parse(invalid)["error"]["code"], -32700)
+        huge = post(None, raw_body=json.dumps({"x": "a" * 70_000}))
+        self.assertEqual(huge["statusCode"], 413)
+
+    def test_batch_old_version_only(self):
+        batch = [
+            {"jsonrpc": "2.0", "id": 1, "method": "ping"},
+            {"jsonrpc": "2.0", "id": 2, "method": "tools/list"},
+        ]
+        old = post(batch)
+        self.assertEqual(old["statusCode"], 200)
+        self.assertEqual(len(parse(old)), 2)
+        new = post(batch, headers={"mcp-protocol-version": "2025-06-18"})
+        self.assertEqual(new["statusCode"], 400)
+
+    def test_get_html_redirects_to_connect_page(self):
+        response = server.handler(
+            {
+                "requestContext": {"http": {"method": "GET"}},
+                "headers": {"accept": "text/html,application/xhtml+xml"},
+                "body": "",
+            },
+            None,
+        )
+        self.assertEqual(response["statusCode"], 303)
+        self.assertEqual(response["headers"]["Location"], "/conectar/")
+
+    def test_other_get_is_405_and_options_is_204(self):
+        get = server.handler(
+            {"requestContext": {"http": {"method": "GET"}}, "headers": {}, "body": ""},
+            None,
+        )
+        self.assertEqual(get["statusCode"], 405)
+        options = server.handler(
+            {"requestContext": {"http": {"method": "OPTIONS"}}, "headers": {}, "body": ""},
+            None,
+        )
+        self.assertEqual(options["statusCode"], 204)
+        self.assertEqual(options["headers"]["Access-Control-Allow-Origin"], "*")
+
+
+class ToolTests(unittest.TestCase):
+    def test_search_returns_total_and_respects_limit(self):
+        response, data = call_tool("search_incidents", {})
+        self.assertEqual(response["statusCode"], 200)
+        result = data["result"]["structuredContent"]
+        self.assertEqual(result["total"], 38)
+        self.assertEqual(len(result["incidents"]), 5)
+        dates = [item["date"] for item in result["incidents"]]
+        self.assertEqual(dates, sorted(dates, reverse=True))
+        self.assertNotIn("sources", result["incidents"][0])
+        self.assertGreater(result["incidents"][0]["sourceCount"], 0)
+
+    def test_search_filters_and_accent_folding(self):
+        _, data = call_tool("search_incidents", {"organization": "hospital espanol"})
+        result = data["result"]["structuredContent"]
+        self.assertEqual(result["total"], 1)
+        case = result["incidents"][0]
+        self.assertEqual(case["id"], "hospital-espanol-de-mendoza-2026-12-21")
+        self.assertEqual(case["verification"], "denied")
+        self.assertEqual(case["verificationNotice"]["statement"], "La organización desmintió este caso.")
+        self.assertIn("url", case)
+        self.assertTrue(case["url"].startswith("https://filtraciones.ar/filtracion/"))
+
+    def test_search_by_sector_and_risk_and_dates(self):
+        _, data = call_tool("search_incidents", {"sector": "salud", "risk": "r4", "limit": 10})
+        result = data["result"]["structuredContent"]
+        self.assertGreater(result["total"], 0)
+        for item in result["incidents"]:
+            self.assertEqual(item["sector"], "salud")
+            self.assertEqual(item["risk"], "r4")
+        _, dated = call_tool("search_incidents", {"dateFrom": "2026-01-01", "dateTo": "2026-12-31"})
+        for item in dated["result"]["structuredContent"]["incidents"]:
+            self.assertTrue("2026-01-01" <= item["date"] <= "2026-12-31")
+
+    def test_search_by_exposed_data(self):
+        _, data = call_tool("search_incidents", {"exposedData": "DNI", "limit": 10})
+        result = data["result"]["structuredContent"]
+        self.assertGreater(result["total"], 0)
+        for item in result["incidents"]:
+            haystack = (item["summary"] + " " + " ".join(item["exposedData"])).lower()
+            self.assertIn("dni", haystack)
+
+    def test_search_rejects_bad_arguments_as_tool_errors(self):
+        _, data = call_tool("search_incidents", {"limit": 11})
+        self.assertTrue(data["result"]["isError"])
+        _, data = call_tool("search_incidents", {"offset": 5})
+        self.assertTrue(data["result"]["isError"])
+        _, data = call_tool("search_incidents", {"dateFrom": "2026-02-30"})
+        self.assertTrue(data["result"]["isError"])
+        _, data = call_tool("search_incidents", {"risk": "r9"})
+        self.assertTrue(data["result"]["isError"])
+
+    def test_get_incident_returns_sources_and_unknown_is_tool_error(self):
+        _, data = call_tool("get_incident", {"id": "ioma-2026-03-30"})
+        result = data["result"]["structuredContent"]
+        self.assertEqual(result["id"], "ioma-2026-03-30")
+        self.assertGreater(len(result["sources"]), 0)
+        self.assertIn("url", result["sources"][0])
+        _, missing = call_tool("get_incident", {"id": "no-existe"})
+        self.assertTrue(missing["result"]["isError"])
+        self.assertIn("Case not found", missing["result"]["content"][0]["text"])
+
+    def test_stats_add_up(self):
+        _, data = call_tool("register_stats")
+        stats = data["result"]["structuredContent"]
+        self.assertEqual(stats["incidentCount"], 38)
+        self.assertEqual(sum(row["count"] for row in stats["byRisk"]), 38)
+        self.assertEqual(sum(row["count"] for row in stats["byVerification"]), 38)
+        self.assertEqual(sum(row["count"] for row in stats["bySector"]), 38)
+        self.assertEqual(sum(row["total"] for row in stats["byYear"]), 38)
+        self.assertEqual(stats["period"]["from"], "2017-09-13")
+        self.assertEqual(stats["period"]["to"], "2026-12-21")
+
+    def test_unknown_tool_is_protocol_error(self):
+        response, data = call_tool("delete_everything", {})
+        self.assertEqual(response["statusCode"], 200)
+        self.assertEqual(data["error"]["code"], -32602)
+
+    def test_cors_headers_on_post(self):
+        response, _ = call_tool("register_stats")
+        self.assertEqual(response["headers"]["Access-Control-Allow-Origin"], "*")
+        self.assertEqual(response["headers"]["Cache-Control"], "no-store")
+        self.assertEqual(response["headers"]["Content-Type"], "application/json; charset=utf-8")
+
+
+if __name__ == "__main__":
+    unittest.main()

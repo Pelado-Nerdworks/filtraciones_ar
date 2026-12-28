@@ -1,0 +1,55 @@
+---
+/**
+ * El índice de guías: las ocho del registro, con cuántas brechas publicadas
+ * expusieron cada dato.
+ */
+import Layout from '../../components/Layout.astro'
+import '../../styles/articulo.css'
+import '../../styles/portada-ayuda.css'
+import Icon from '../../components/Icon.astro'
+import { BRECHAS } from '../../lib/registro.ts'
+import { AVISO_SIN_CONSULTA, GUIAS, casosDeGuia, guiaPath } from '../../lib/guias.ts'
+import { conMarca } from '../../lib/seo.ts'
+---
+
+<Layout
+  title={conMarca('Guías: qué hacer si se filtró un dato tuyo')}
+  description="Ocho guías por tipo de dato: qué es, qué puede pasar si queda expuesto y qué podés hacer, con las brechas del registro que lo expusieron."
+>
+  <article>
+    <a class="back" href="/">
+      <Icon name="back" />
+      Portada
+    </a>
+    <h1>¿Se filtraron tus datos?</h1>
+    <p>
+      Elegí el dato que salió y te contamos qué es, qué puede pasar y qué podés hacer. Son ocho guías,
+      una por cada tipo de dato que aparece en el registro.
+    </p>
+    <p class="aviso">{AVISO_SIN_CONSULTA}</p>
+    <ul class="paginas">
+      {GUIAS.map((guia) => {
+        const casos = casosDeGuia(guia, BRECHAS).length
+        return (
+          <li>
+            <a href={guiaPath(guia.slug)}>
+              <strong>
+                {guia.heading} <Icon name="arrow" size={17} />
+              </strong>
+              <span>{guia.description}</span>
+              <span>
+                {casos === 0
+                  ? 'Sin brechas publicadas con este dato'
+                  : `${casos} ${casos === 1 ? 'brecha publicada' : 'brechas publicadas'}`}
+              </span>
+            </a>
+          </li>
+        )
+      })}
+    </ul>
+    <p class="note">
+      Es información general, no asesoramiento legal. <a href="/criterios/">Cómo trabajamos</a> y{' '}
+      <a href="/brechas/">todas las brechas registradas</a>.
+    </p>
+  </article>
+</Layout>

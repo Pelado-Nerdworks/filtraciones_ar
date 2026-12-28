@@ -1,0 +1,198 @@
+---
+/**
+ * Public home page.
+ *
+ * Everything on it is derived from `data/incidents.ts` at build time: the chart,
+ * the KPI row, the latest cards and the listing all come from the same array —
+ * the snapshot exported from the reviewed incidents of the private panel — and
+ * count each incident exactly once.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SearchBox from '../components/SearchBox.astro';
+import HistoryChart from '../components/HistoryChart.astro';
+import KpiGrid from '../components/KpiGrid.astro';
+import IncidentCard from '../components/IncidentCard.astro';
+import FilterBar from '../components/FilterBar.astro';
+import IncidentTable from '../components/IncidentTable.astro';
+import MethodBoxes from '../components/MethodBoxes.astro';
+import SelfCheckGuides from '../components/SelfCheckGuides.astro';
+
+import { DATA_SOURCE_SHORT, INCIDENTS } from '../data/incidents.ts';
+import {
+  assertUniqueIds,
+  availableYears,
+  countBefore,
+  countByMonthFrom,
+  coverageOf,
+  homeStats,
+  lastMonthOf,
+  SEARCH_START_MONTH,
+  SEARCH_START_YEAR,
+  sortByDateDesc,
+} from '../lib/stats.ts';
+import { formatCount, formatLongDate } from '../lib/format.ts';
+import { REPORT_ADDRESS } from '../lib/report-mailto.ts';
+
+// Fail the build rather than publish double-counted figures.
+assertUniqueIds(INCIDENTS);
+
+const coverage = coverageOf(INCIDENTS);
+const stats = homeStats(INCIDENTS);
+// The chart covers the months of the active search, from January of its first
+// year to the month of the most recent case; the earlier reviewed cases are
+// counted beside it instead of being dropped. The axis ends at the register and
+// not at today's date, so two builds of the same snapshot draw the same chart.
+const buckets = countByMonthFrom(
+  INCIDENTS,
+  SEARCH_START_MONTH,
+  lastMonthOf(INCIDENTS) ?? SEARCH_START_MONTH,
+);
+const earlier = countBefore(INCIDENTS, SEARCH_START_YEAR);
+const years = availableYears(INCIDENTS);
+const ordered = sortByDateDesc(INCIDENTS);
+const latest = ordered.slice(0, 4);
+---
+
+<BaseLayout
+  title="filtraciones.ar — registro público de filtraciones de datos en Argentina"
+  description="Registro público de filtraciones de datos personales que afectan a gente en Argentina. Riesgo y verificación se informan por separado."
+  logoIsHeading
+>
+  <SearchBox />
+
+  <HistoryChart buckets={buckets} earlier={earlier} />
+
+  <KpiGrid stats={stats} />
+
+  <section aria-labelledby="ultimas-t">
+    <h2 class="seccion" id="ultimas-t" style="margin:34px 0 0">
+      Últimas registradas
+    </h2>
+    <ul class="fichas">
+      {latest.map((incident) => <IncidentCard incident={incident} />)}
+    </ul>
+  </section>
+
+  <section aria-labelledby="listado-t" id="listado">
+    <h2 class="sr-only" id="listado-t">Listado completo</h2>
+
+    <FilterBar years={years} />
+
+    <IncidentTable incidents={ordered} />
+
+    {/* Announced on every filter change, so the count is not only visual. */}
+    <p class="tabla-pie" data-result-count aria-live="polite" role="status">
+      Mostrando las {formatCount(stats.incidentCount)} filtraciones del registro.
+    </p>
+  </section>
+
+  <MethodBoxes />
+
+  <p class="alcance" id="datos">
+    <b>Período que cubre.</b> La búsqueda activa arranca en {SEARCH_START_YEAR}:
+    desde ese año revisamos las fuentes de forma sistemática
+    {
+      coverage.lastDate
+        ? `, hasta el ${formatLongDate(coverage.lastDate)}, fecha del caso más reciente.`
+        : '.'
+    }
+    {
+      earlier > 0 && coverage.firstDate && (
+        <>
+          {' '}El registro conserva además {formatCount(earlier)}{' '}
+          {earlier === 1 ? 'caso anterior' : 'casos anteriores'} que ya pasaron
+          por la misma revisión y siguen publicados, el más viejo del{' '}
+          {formatLongDate(coverage.firstDate)}; de esos años no afirmamos una
+          cobertura pareja.
+        </>
+      )
+    }
+    {' '}Fuente de los números: {DATA_SOURCE_SHORT}.
+  </p>
+
+  <SelfCheckGuides />
+
+  <section class="reportar" aria-labelledby="reportar-t" id="reportar">
+    <h2 class="seccion" id="reportar-t" style="margin:34px 0 0">
+      Reportar un caso
+    </h2>
+
+    <p class="reportar__n">
+      Los reportes entran a una revisión privada y no se publican hasta que
+      tengan una ficha propia, con su fuente pública. <b>Nunca pidas ni envíes
+      los datos filtrados</b>: alcanza con contar qué pasó y dónde está
+      publicado.
+    </p>
+
+    <p class="reportar__n">
+      El botón abre un borrador en tu programa de correo con lo que escribas
+      acá; desde el sitio no se envía nada. Si preferís escribir vos, la
+      dirección es{' '}
+      <a href={`mailto:${REPORT_ADDRESS}`}>{REPORT_ADDRESS}</a>.
+    </p>
+
+    {/* This is deliberately not a native <form>. Without JavaScript a native
+        submission would default to GET and put the report in the URL. The
+        button below only runs the mailto builder; the address above remains
+        the no-JavaScript path, and nothing typed here can reach the server. */}
+    <div class="reportar__form" data-report-form role="group" aria-label="Datos del reporte">
+      <p class="reportar__campo">
+        <label for="reportar-organizacion">Organización</label>
+        <input
+          id="reportar-organizacion"
+          name="organizacion"
+          type="text"
+          autocomplete="off"
+          maxlength="120"
+          placeholder="De quién son los datos"
+        />
+      </p>
+
+      <p class="reportar__campo">
+        <label for="reportar-que-paso">Qué pasó</label>
+        <textarea
+          id="reportar-que-paso"
+          name="que-paso"
+          rows="4"
+          maxlength="1000"
+          placeholder="Qué se expuso, sin pegar los datos"
+        ></textarea>
+      </p>
+
+      <p class="reportar__campo">
+        <label for="reportar-donde">Dónde está publicado</label>
+        <textarea
+          id="reportar-donde"
+          name="donde"
+          rows="2"
+          maxlength="500"
+          placeholder="La nota, el comunicado o el posteo que lo cuenta"
+        ></textarea>
+      </p>
+
+      <p class="reportar__campo">
+        <label for="reportar-fuente">
+          Fuente <span class="reportar__opcional">(opcional)</span>
+        </label>
+        <input
+          id="reportar-fuente"
+          name="fuente"
+          type="text"
+          autocomplete="off"
+          maxlength="400"
+          placeholder="Otro link o referencia"
+        />
+      </p>
+
+      <p class="reportar__acciones">
+        <button class="reportar__boton" type="button" data-report-submit>Preparar el correo</button>
+      </p>
+
+      <p class="reportar__estado" data-report-status aria-live="polite" role="status" hidden>
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<script src="../scripts/home-filters.ts"></script>
+<script src="../scripts/report-form.ts"></script>

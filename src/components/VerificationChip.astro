@@ -1,0 +1,25 @@
+---
+import type { VerificationState } from '../types/incident.ts';
+import {
+  VERIFICATION_GLYPH,
+  VERIFICATION_LABEL,
+  VERIFICATION_SHORT_LABEL,
+} from '../lib/taxonomy.ts';
+
+interface Props {
+  state: VerificationState;
+  /** Shorter wording for dense card footers. */
+  short?: boolean;
+}
+
+const { state, short = false } = Astro.props;
+
+const label =
+  (short ? VERIFICATION_SHORT_LABEL[state] : undefined) ??
+  VERIFICATION_LABEL[state];
+---
+
+<span class:list={['chip', 'chip--ver', `chip--${state}`]}>
+  <span aria-hidden="true">{VERIFICATION_GLYPH[state]}</span>
+  <span class="sr-only">Verificación:&nbsp;</span>{label}
+</span>

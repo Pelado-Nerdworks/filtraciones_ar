@@ -1,0 +1,387 @@
+---
+/**
+ * Public detail page of one incident, one static page per record.
+ *
+ * It follows the approved ficha mockup: organization line, headline, the
+ * two-axis status strip, "qué se sabe" / "qué falta confirmar" / "qué podés
+ * hacer", sources, and the side panel with the raw fields.
+ *
+ * Two deliberate departures from the mockup, both for honesty: the sections it
+ * fills with a rich timeline, a quote from the organization and a change log do
+ * not exist in the current records, so this page says what it does have (one
+ * dated entry: the date the record enters the register) and names the gap
+ * instead of showing invented entries. Nothing on the page is typed per record;
+ * everything is derived in `lib/incident-detail.ts`.
+ */
+import type { GetStaticPaths } from 'astro';
+
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import RiskChip from '../../components/RiskChip.astro';
+import VerificationChip from '../../components/VerificationChip.astro';
+
+import { INCIDENTS } from '../../data/incidents.ts';
+import { assertUniqueIds } from '../../lib/stats.ts';
+import {
+  CATEGORY_LABEL,
+  SECTOR_LABEL,
+  VERIFICATION_RULE,
+  riskDisplay,
+} from '../../lib/taxonomy.ts';
+import { formatCount, formatLongDate } from '../../lib/format.ts';
+import { guideForCategory, guidePath } from '../../lib/guides.ts';
+import {
+  adviceSteps,
+  knownFacts,
+  openQuestions,
+  organizationLink,
+  potentialRiskNote,
+  previewSentence,
+  standfirst,
+  unconfirmedNotice,
+  withPreviewPrefix,
+} from '../../lib/incident-detail.ts';
+
+export const getStaticPaths = (() => {
+  assertUniqueIds(INCIDENTS);
+  return INCIDENTS.map((incident) => ({
+    params: { id: incident.id },
+    props: { incident },
+  }));
+}) satisfies GetStaticPaths;
+
+const { incident } = Astro.props;
+
+const facts = knownFacts(incident);
+const open = openQuestions(incident);
+const steps = adviceSteps(incident);
+/**
+ * The exposed data, each kind with its guide when there is one. `profile` has
+ * no guide, so it stays plain text instead of pointing at a page about
+ * something else.
+ */
+const exposedData = incident.dataCategories.map((category) => {
+  const guide = guideForCategory(category);
+  return {
+    label: CATEGORY_LABEL[category],
+    href: guide === undefined ? null : guidePath(guide.slug),
+  };
+});
+const organization = organizationLink(incident, INCIDENTS);
+const verificationRule = VERIFICATION_RULE[incident.verification];
+/**
+ * Printed under the heading when the organization did not confirm the case, and
+ * `null` when it did. Plain markup and plain CSS: it is in the HTML the host
+ * serves, so it cannot fail to appear.
+ */
+const notice = unconfirmedNotice(incident);
+/**
+ * How the risk may be printed here. On a ficha a denial keeps the level —
+ * there is room for the condition it depends on — but it drops to secondary:
+ * neutral chip, relabelled `dt` and the sentence below it.
+ */
+const risk = riskDisplay(incident.verification, 'ficha');
+const riskNote = potentialRiskNote(incident);
+/** What the shared title and description must lead with, if anything. */
+const shared = previewSentence(incident);
+---
+
+<BaseLayout
+  title={withPreviewPrefix(
+    incident,
+    `${incident.headline} — ${incident.organization} — filtraciones.ar`,
+  )}
+  description={`${shared === null ? '' : `${shared} `}Ficha del registro: ${incident.headline.toLocaleLowerCase('es-AR')} en ${incident.organization}. Riesgo y verificación se informan por separado.`}
+>
+  <Breadcrumb
+    crumbs={[
+      { label: 'Inicio', href: '/' },
+      { label: 'Filtraciones', href: '/#listado', isListing: true },
+      { label: incident.organization },
+    ]}
+  />
+
+  <article class="f-art" aria-labelledby="ficha-t">
+    <p class="f-org">
+      <a class="org-link" href={organization.href}>{incident.organization}</a>
+      <span class="sector">{SECTOR_LABEL[incident.sector]}</span>
+    </p>
+
+    <h1 id="ficha-t">{incident.headline}</h1>
+
+    {
+      notice !== null && (
+        <aside class="aviso-sc" role="note" aria-labelledby="aviso-sc-t">
+          <p class="aviso-sc__t" id="aviso-sc-t">
+            <span class="aviso-sc__g" aria-hidden="true">!</span>
+            {notice.statement}
+          </p>
+          <p class="aviso-sc__d">
+            {notice.detail}{' '}
+            <a href="/metodologia#verificacion">Cómo verificamos</a>.
+          </p>
+        </aside>
+      )
+    }
+
+    {/* The approved summary, verbatim. The heading above is the short
+        editorial title; this is the paragraph the review wrote. */}
+    <p class="f-resumen">{incident.exposedSummary}</p>
+
+    <p class="f-entrada">{standfirst(incident)}</p>
+
+    <h2 class="sr-only" id="estado-t">Estado de la ficha</h2>
+    <dl class="estado" aria-labelledby="estado-t">
+      {/* Verification first: it is the gate, and the level below only means
+          something once the gate is settled. */}
+      <div class="e-item">
+        <dt>Verificación</dt>
+        <dd>
+          <VerificationChip state={incident.verification} />
+          <a class="e-ayuda" href="/metodologia#verificacion">Cómo verificamos</a>
+        </dd>
+      </div>
+      <div class="e-item">
+        <dt class:list={[risk === 'potencial' && 'e-dt--largo']}>
+          {
+            risk === 'potencial'
+              ? 'Riesgo potencial si el caso se confirmara'
+              : 'Riesgo estimado'
+          }
+        </dt>
+        <dd>
+          <RiskChip risk={incident.risk} tone={risk} />
+          <a class="e-ayuda" href="/metodologia#riesgo">Cómo lo estimamos</a>
+          {riskNote !== null && <span class="e-nota">{riskNote}</span>}
+        </dd>
+      </div>
+      <div class="e-item">
+        <dt>Fecha del caso</dt>
+        <dd>
+          <time datetime={incident.date}>{formatLongDate(incident.date)}</time>
+        </dd>
+      </div>
+    </dl>
+
+    <p class="aviso-ejes">
+      El riesgo dice cuánto puede dañar a una persona. La verificación dice qué
+      pudimos comprobar nosotros. Son dos cosas distintas y se leen por separado.
+    </p>
+
+    <div class="f-cols">
+      <div class="f-texto">
+        <h2 id="sabe-t">Qué se sabe</h2>
+        <ul class="lista-marca sabe" aria-labelledby="sabe-t">
+          {facts.map((fact) => <li>{fact}</li>)}
+        </ul>
+
+        <h2 id="falta-t">Qué falta confirmar</h2>
+        <ul class="lista-marca falta" aria-labelledby="falta-t">
+          {open.map((item) => <li>{item}</li>)}
+        </ul>
+        <p class="nota-falta">
+          Esta sección no se borra aunque quede corta. Si algún día no falta
+          nada, lo vamos a decir con todas las letras.
+        </p>
+
+        <h2 id="podes-t">Qué podés hacer</h2>
+        <p class="sub-h2">
+          Los pasos salen de los datos que quedaron expuestos en esta ficha, así
+          que no son los mismos en todos los casos.
+        </p>
+        <ol class="pasos">
+          {
+            steps.map((step) => (
+              <li>
+                <h3>{step.title}</h3>
+                <p>{step.body}</p>
+              </li>
+            ))
+          }
+        </ol>
+        <p class="nota-falta">
+          El texto de la Ley 25.326 está en el
+          <a href="https://www.argentina.gob.ar/normativa/nacional/ley-25326-64790" rel="noreferrer">
+            sitio oficial de normativa
+          </a>. No damos asesoramiento legal: esto es lo que la ley te reconoce,
+          no un consejo sobre tu caso.
+        </p>
+
+        <h2 id="crono-t">Cronología</h2>
+        <p class="sub-h2">
+          Una entrada por hecho con fecha, separando lo que dijo la organización
+          de lo que comprobamos nosotros.
+        </p>
+        <ol class="crono" aria-labelledby="crono-t">
+          <li>
+            <time datetime={incident.date}>{formatLongDate(incident.date)}</time>
+            <div>
+              <p>
+                Fecha del caso según la revisión. Las notas que lo documentan
+                están más abajo, cada una con su propia fecha.
+              </p>
+              <p class="quien">Hecho por nosotros</p>
+            </div>
+          </li>
+        </ol>
+        <p class="nota-falta">
+          Por ahora cada ficha entra con una sola fecha. La cronología completa
+          y el historial de cambios todavía no viajan en la exportación del
+          panel, así que no los mostramos.
+        </p>
+
+        <h2 id="fuentes-t">Fuentes</h2>
+        <p class="sub-h2">
+          Nunca enlazamos ni nombramos el lugar donde se publicó el material
+          filtrado: sería ayudar a difundir datos de personas.
+        </p>
+        <ol class="fuentes" aria-labelledby="fuentes-t">
+          {
+            incident.sources.map((source) => (
+              <li>
+                <p class="fu-t">
+                  <a href={source.url} rel="noreferrer">{source.title}</a>
+                </p>
+                <p class="fu-m">
+                  {source.outlet}
+                  {' · '}
+                  <time datetime={source.publishedOn}>
+                    {formatLongDate(source.publishedOn)}
+                  </time>
+                </p>
+              </li>
+            ))
+          }
+        </ol>
+        {
+          incident.sources.length === 0 && (
+            <p class="nota-falta">
+              Esta ficha todavía no tiene una fuente pública enlazada. Hasta que
+              la tenga, lo decimos acá en lugar de poner un enlace cualquiera.
+            </p>
+          )
+        }
+      </div>
+
+      <aside class="f-side" aria-labelledby="datos-t">
+        <h2 id="datos-t">Datos de la ficha</h2>
+        <dl class="side-dl" aria-labelledby="datos-t">
+          <div>
+            <dt>Organización</dt>
+            <dd>{incident.organization}</dd>
+          </div>
+          <div>
+            <dt>Sector</dt>
+            <dd>{SECTOR_LABEL[incident.sector]}</dd>
+          </div>
+          <div>
+            <dt>Fecha del caso</dt>
+            <dd>
+              <time datetime={incident.date}>{formatLongDate(incident.date)}</time>
+            </dd>
+          </div>
+          <div>
+            <dt>Verificación</dt>
+            <dd>
+              <VerificationChip state={incident.verification} />
+              {verificationRule && <span class="dd-nota">{verificationRule}</span>}
+            </dd>
+          </div>
+          <div>
+            <dt>
+              {
+                risk === 'potencial'
+                  ? 'Riesgo potencial si el caso se confirmara'
+                  : 'Riesgo estimado'
+              }
+            </dt>
+            <dd>
+              <RiskChip risk={incident.risk} tone={risk} />
+              {riskNote !== null && <span class="dd-nota">{riskNote}</span>}
+            </dd>
+          </div>
+          <div>
+            <dt>Personas alcanzadas</dt>
+            <dd>
+              {
+                incident.peopleAffected === null ? (
+                  <Fragment>
+                    Sin dato
+                    <span class="dd-nota">
+                      No hay cifra informada y no la estimamos.
+                    </span>
+                  </Fragment>
+                ) : (
+                  <Fragment>
+                    {formatCount(incident.peopleAffected)}
+                    <span class="dd-nota">
+                      Cifra informada, sin verificación independiente.
+                    </span>
+                  </Fragment>
+                )
+              }
+            </dd>
+          </div>
+          <div>
+            <dt>Datos expuestos</dt>
+            <dd>
+              {
+                exposedData.map((dato, index) => (
+                  <Fragment>
+                    {index === 0
+                      ? ''
+                      : index === exposedData.length - 1
+                        ? ' y '
+                        : ', '}
+                    {dato.href === null ? (
+                      dato.label
+                    ) : (
+                      <a href={dato.href}>{dato.label}</a>
+                    )}
+                  </Fragment>
+                ))
+              }
+              <span class="dd-nota">
+                Los datos con guía enlazan a qué podés hacer si se filtró ese
+                dato tuyo.
+              </span>
+            </dd>
+          </div>
+          <div>
+            <dt>Contraseñas</dt>
+            <dd>
+              {
+                incident.dataCategories.includes('password')
+                  ? 'Sí, según lo que registramos'
+                  : 'No, según lo que registramos'
+              }
+            </dd>
+          </div>
+          <div>
+            <dt>Identificador</dt>
+            <dd class="mono">{incident.id}</dd>
+          </div>
+        </dl>
+
+        <ul class="side-acc">
+          <li><a href="/metodologia#riesgo">Cómo estimamos el riesgo</a></li>
+          <li><a href="/metodologia#verificacion">Cómo verificamos</a></li>
+          <li><a href="/metodologia#correcciones">Avisarnos de un error</a></li>
+        </ul>
+
+        <p class="side-hist">
+          <a href={organization.href}>{organization.label}</a>
+        </p>
+      </aside>
+    </div>
+
+    <p class="volver-pie">
+      <a class="volver" href="/#listado" data-volver>
+        <span aria-hidden="true">←</span> Volver al listado
+      </a>
+      <span class="volver-nota" data-volver-nota hidden></span>
+    </p>
+  </article>
+</BaseLayout>
+
+<script src="../../scripts/detail-back.ts"></script>

@@ -1,0 +1,488 @@
+---
+/**
+ * How to connect an MCP client to the same reviewed register the site shows.
+ * Adapted from filtraciones.ar/conectar and brechas.es/conectar (MIT, midudev).
+ * The page is useful without JavaScript; copying is a progressive enhancement.
+ */
+import Layout from '../components/Layout.astro'
+import Icon from '../components/Icon.astro'
+import { conMarca, SITE_ORIGIN } from '../lib/seo.ts'
+
+const address = `${SITE_ORIGIN}/mcp`
+const prompt = `Conectate a brechasar.com, el registro público de brechas de seguridad y exposición de datos en Argentina, para que pueda preguntarte por ellas.
+
+Es un servidor MCP remoto:
+- Nombre: brechasar
+- Dirección: ${address}
+- Tipo: HTTP (Streamable HTTP), sin cuenta ni contraseña
+
+Si podés agregarlo vos, hacelo para todos mis proyectos y decime si tengo que reiniciar algo. Si no podés, explicame paso a paso cómo agregarlo en esta aplicación. Las instrucciones están en ${SITE_ORIGIN}/conectar/
+
+Cuando me respondas con datos del registro, enlazá la ficha de cada caso y decí siempre el estado de verificación (por ejemplo, si la organización no confirmó el caso o lo desmintió). El riesgo y la verificación son ejes separados.`
+
+const cursorConfig = JSON.stringify({ mcpServers: { brechasar: { url: address } } }, null, 2)
+const vscodeConfig = JSON.stringify(
+  { servers: { brechasar: { type: 'http', url: address } } },
+  null,
+  2,
+)
+const programs = [
+  {
+    id: 'claude-code',
+    mark: 'CC',
+    name: 'Claude Code',
+    where: 'En la terminal:',
+    code: `claude mcp add --transport http brechasar ${address}`,
+  },
+  {
+    id: 'codex',
+    mark: 'CX',
+    name: 'Codex',
+    where: 'En la terminal:',
+    code: `codex mcp add brechasar --url ${address}`,
+  },
+  {
+    id: 'cursor',
+    mark: 'Cu',
+    name: 'Cursor',
+    where: 'En el archivo ~/.cursor/mcp.json:',
+    code: cursorConfig,
+  },
+  {
+    id: 'vscode',
+    mark: 'VS',
+    name: 'VS Code',
+    where: 'En el archivo .vscode/mcp.json de la carpeta de tu proyecto:',
+    code: vscodeConfig,
+  },
+]
+---
+
+<Layout
+  title={conMarca('Conectá tu IA al registro')}
+  description="Conectá Claude, ChatGPT u otro asistente a brechasar.com y preguntale por las brechas de datos en Argentina. Es gratis y no necesitás cuenta."
+>
+  <article class="conectar">
+    <a class="back" href="/">
+      <Icon name="back" />
+      Portada
+    </a>
+    <h1>Preguntale al registro desde tu IA</h1>
+    <p class="bajada">
+      Conectá Claude, ChatGPT u otro asistente y preguntale con tus palabras. Es gratis, no necesitás
+      cuenta en brechasar.com y solo sirve para consultar.
+    </p>
+
+    <section class="panel prompt" aria-labelledby="prompt-titulo">
+      <h2 id="prompt-titulo">Copiá, pegá y listo</h2>
+      <p>
+        Pegá este prompt en tu asistente. Claude Code, Codex y Cursor pueden conectarse solos. Claude y
+        ChatGPT te van a decir qué botón tocar. También lo tenés abajo, paso a paso.
+      </p>
+      <pre id="prompt" class="copiable" tabindex="0">{prompt}</pre>
+      <button class="boton primario" type="button" data-copy="prompt" hidden>Copiar el prompt</button>
+    </section>
+
+    <section class="asistente" aria-labelledby="claude">
+      <h2 id="claude"><span class="marca" aria-hidden="true">Cl</span> En Claude</h2>
+      <ol class="pasos">
+        <li>
+          <h3>Abrí tus conectores</h3>
+          <p>
+            Entrá en <a href="https://claude.ai/customize/connectors" rel="noopener noreferrer"
+              >claude.ai/customize/connectors</a
+            >. Pulsá <strong>+ Add</strong> y después <strong>Add custom connector</strong>.
+          </p>
+        </li>
+        <li>
+          <h3>Pegá la dirección</h3>
+          <div class="direccion">
+            <code id="direccion-claude">{address}</code>
+            <button
+              class="boton secundario"
+              type="button"
+              data-copy="direccion-claude"
+              aria-label="Copiar la dirección para Claude"
+              hidden>Copiar</button
+            >
+          </div>
+          <p>
+            Pulsá <strong>Continue</strong>, elegí <strong>No sign-in</strong> como forma de acceso y
+            terminá con <strong>Add</strong>.
+          </p>
+        </li>
+        <li>
+          <h3>Activalo en la conversación</h3>
+          <p>
+            Pulsá el botón <strong>+</strong> del chat, abrí <strong>Connectors</strong> y encendé
+            <strong>brechasar</strong>.
+          </p>
+        </li>
+      </ol>
+      <p class="nota">
+        La cuenta gratuita admite un solo conector propio. En las de empresa lo agrega quien las
+        administra. Puede que veas los nombres en español. Son los{' '}
+        <a
+          href="https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp"
+          rel="noopener noreferrer">pasos de Anthropic</a
+        >.
+      </p>
+    </section>
+
+    <section class="asistente" aria-labelledby="chatgpt">
+      <h2 id="chatgpt"><span class="marca" aria-hidden="true">GP</span> En ChatGPT</h2>
+      <ol class="pasos">
+        <li>
+          <h3>Abrí los plugins en la web</h3>
+          <p>
+            Entrá en <a href="https://chatgpt.com/plugins" rel="noopener noreferrer">chatgpt.com/plugins</a
+            >, pulsá <strong>+</strong> y elegí <strong>Add custom MCP server</strong>.
+          </p>
+        </li>
+        <li>
+          <h3>Pegá la dirección</h3>
+          <div class="direccion">
+            <code id="direccion-chatgpt">{address}</code>
+            <button
+              class="boton secundario"
+              type="button"
+              data-copy="direccion-chatgpt"
+              aria-label="Copiar la dirección para ChatGPT"
+              hidden>Copiar</button
+            >
+          </div>
+          <p>
+            Poné <strong>brechasar.com</strong> como nombre, pegá la dirección en <strong>Server URL</strong
+            > y elegí <strong>No authentication</strong>. Aceptá el aviso y pulsá <strong
+              >Create as a plugin</strong
+            >.
+          </p>
+        </li>
+        <li>
+          <h3>Instalalo y usalo</h3>
+          <p>
+            Instalalo desde tus plugins. En una conversación nueva, escribí <strong>@</strong> y elegilo.
+          </p>
+        </li>
+      </ol>
+      <p class="nota">
+        Si no te aparece la opción, puede que tu plan o tu empresa no la permitan. Son los{' '}
+        <a href="https://developers.openai.com/plugins/quickstart" rel="noopener noreferrer"
+          >pasos de OpenAI</a
+        >.
+      </p>
+    </section>
+
+    <h2 id="programar">Si programás</h2>
+    <p>
+      Estos clientes pueden agregar el servidor con un comando o un archivo de configuración. El
+      endpoint no pide cuenta ni contraseña.
+    </p>
+    {
+      programs.map(({ id, mark, name, where, code }) => (
+        <details class="programa">
+          <summary>
+            <span class="marca programa-marca" aria-hidden="true">{mark}</span> {name}
+          </summary>
+          <p>{where}</p>
+          <pre id={id} class="copiable" tabindex="0">{code}</pre>
+          <button
+            class="boton secundario"
+            type="button"
+            data-copy={id}
+            aria-label={`Copiar para ${name}`}
+            hidden>Copiar</button
+          >
+        </details>
+      ))
+    }
+    <details class="programa">
+      <summary><span class="marca programa-marca" aria-hidden="true">{'{ }'}</span> Otro programa</summary>
+      <p>
+        Buscá dónde se agrega un servidor MCP remoto. Es de tipo HTTP, a veces llamado
+        <strong>Streamable HTTP</strong>, y no lleva contraseña. La dirección es <code>{address}</code>.
+      </p>
+    </details>
+
+    <h2 id="preguntas">Qué podés preguntarle</h2>
+    <ul class="preguntas">
+      <li>«¿Qué brechas hay registradas en hospitales o instituciones de salud?»</li>
+      <li>«¿Cuántas brechas de riesgo muy alto se registraron en 2026?»</li>
+      <li>«¿Qué pasó con el Hospital Español de Mendoza y qué dicen las fuentes?»</li>
+      <li>«¿Qué casos fueron desmentidos por la organización?»</li>
+    </ul>
+    <p>
+      El asistente tiene tres herramientas: <code>search_incidents</code> busca por organización, sector,
+      riesgo, verificación, fecha o tipo de dato expuesto; <code>get_incident</code> trae la ficha completa
+      con sus fuentes públicas; y <code>register_stats</code> devuelve los totales por riesgo, verificación,
+      sector, categoría y año, calculados desde el mismo registro que muestra esta web.
+    </p>
+    <p>
+      En las búsquedas amplias recibís hasta diez resúmenes, con el enlace a cada ficha y el total de
+      coincidencias. No hay paginación: si necesitás más detalle, pedí una organización concreta o la ficha
+      por su identificador. El texto completo y las fuentes salen en <code>get_incident</code>.
+    </p>
+
+    <h2 id="cuidado">Antes de fiarte de la respuesta</h2>
+    <ul class="cuidado">
+      <li>
+        <strong>Abrí la ficha.</strong> Tu asistente puede equivocarse o dejarse algo. Comprobalo en el
+        enlace antes de citarlo.
+      </li>
+      <li>
+        <strong>El registro es parcial.</strong> Que una organización no aparezca no significa que nunca
+        haya sufrido una brecha. El riesgo es una <a href="/criterios/#riesgo">estimación nuestra</a>.
+      </li>
+      <li>
+        <strong>Mirá la verificación.</strong> El riesgo y la verificación son ejes separados. Si un caso
+        está <em>reportado</em>, <em>en verificación</em>, <em>sin confirmar</em> o <em>desmentido</em>, la
+        ficha y la respuesta traen un aviso que hay que leer y repetir. Que la organización no haya
+        confirmado un caso no significa que no haya pasado, y que lo haya desmentido no lo convierte en
+        confirmado.
+      </li>
+      <li>
+        <strong>Cuidá lo que escribís.</strong> La conversación la procesa la empresa de tu asistente, con
+        sus propias normas. No pongas ahí tus datos personales. A nosotros solo nos llega la búsqueda y no
+        guardamos su contenido.
+      </li>
+      <li>
+        <strong>Es para consultar, no para copiar el registro.</strong> Cada búsqueda devuelve hasta diez
+        casos y no hay paginación. Si querés ver todo, entrá al <a href="/brechas/">listado completo</a>.
+      </li>
+    </ul>
+    <p class="nota final">
+      Los datos y las estimaciones salen del registro público de <a href="https://filtraciones.ar/"
+        >filtraciones.ar</a
+      >, compartido por las dos ediciones.
+    </p>
+  </article>
+</Layout>
+
+<script src="../scripts/conectar.ts"></script>
+
+<style>
+  .conectar {
+    max-width: 780px;
+  }
+  .conectar > .back {
+    margin-bottom: 24px;
+  }
+  .conectar h1 {
+    margin: 0 0 12px;
+    font: 500 clamp(34px, 6vw, 48px)/1.08 var(--serif);
+    letter-spacing: -0.045em;
+  }
+  .conectar h2 {
+    margin: 38px 0 10px;
+    font: 500 25px/1.2 var(--serif);
+    letter-spacing: -0.03em;
+  }
+  .conectar h3 {
+    margin: 0 0 4px;
+    font-size: 15px;
+  }
+  .conectar p,
+  .conectar li {
+    text-wrap: pretty;
+  }
+  .bajada {
+    max-width: 64ch;
+    color: var(--muted);
+    font-size: 17px;
+  }
+  .panel {
+    padding: 22px;
+    border: 1px solid var(--borde);
+    border-radius: 12px;
+    background: var(--tenue);
+  }
+  .prompt {
+    margin-top: 28px;
+  }
+  .prompt h2 {
+    margin-top: 0;
+  }
+  .prompt p {
+    color: var(--gris);
+  }
+  .copiable {
+    margin: 14px 0 12px;
+    padding: 15px;
+    border: 1px solid var(--borde);
+    border-radius: 8px;
+    background: var(--papel);
+    color: var(--ink);
+    font: 13px/1.6 ui-monospace, SFMono-Regular, Consolas, monospace;
+    letter-spacing: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    user-select: all;
+  }
+  .boton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 38px;
+    padding: 8px 14px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 13px;
+  }
+  .primario {
+    background: var(--ink);
+    color: var(--papel);
+  }
+  .secundario {
+    border-color: var(--borde-fuerte);
+    background: var(--alza);
+    color: var(--ink);
+  }
+  .boton[data-copied='true'] {
+    border-color: var(--huella);
+    color: var(--huella);
+  }
+  .asistente {
+    margin-top: 34px;
+  }
+  .asistente h2 {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    margin-bottom: 4px;
+  }
+  .marca {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--papel);
+    font: 600 12px/1 var(--sans);
+    letter-spacing: 0;
+  }
+  .pasos {
+    margin: 4px 0 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: paso;
+  }
+  .pasos > li {
+    position: relative;
+    margin: 0;
+    padding: 18px 0 0 50px;
+    counter-increment: paso;
+  }
+  .pasos > li::before {
+    content: counter(paso);
+    position: absolute;
+    top: 18px;
+    left: 0;
+    width: 34px;
+    color: var(--huella);
+    font-weight: 600;
+    text-align: center;
+  }
+  .pasos > li:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 46px;
+    bottom: -12px;
+    left: 17px;
+    border-left: 1px solid var(--line);
+  }
+  .pasos p {
+    margin: 0;
+    color: var(--gris);
+  }
+  .direccion {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 9px 0 10px;
+  }
+  .direccion code {
+    flex: 1 1 250px;
+    padding: 9px 12px;
+    border: 1px solid var(--borde);
+    border-radius: 8px;
+    background: var(--tenue);
+    overflow-wrap: anywhere;
+    user-select: all;
+  }
+  .nota {
+    margin-left: 50px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .programa {
+    padding: 4px 0 12px;
+    border-bottom: 1px solid var(--line);
+  }
+  .programa summary {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 11px 0;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+  }
+  .programa summary::-webkit-details-marker {
+    display: none;
+  }
+  .programa summary::after {
+    content: '+';
+    margin-left: auto;
+    color: var(--muted);
+    font-size: 20px;
+  }
+  .programa[open] summary::after {
+    content: '−';
+  }
+  .programa-marca {
+    width: 28px;
+    height: 28px;
+    background: var(--relieve);
+    color: var(--ink);
+    font-size: 10px;
+  }
+  .programa p,
+  .programa pre,
+  .programa .boton {
+    margin-left: 39px;
+  }
+  .preguntas li,
+  .cuidado li {
+    margin-bottom: 8px;
+  }
+  .preguntas {
+    color: var(--gris);
+  }
+  .cuidado {
+    padding-left: 22px;
+  }
+  .cuidado li::marker {
+    color: var(--huella);
+  }
+  code {
+    overflow-wrap: anywhere;
+  }
+  .final {
+    margin: 28px 0 0;
+  }
+  @media (max-width: 560px) {
+    .panel {
+      padding: 17px;
+    }
+    .programa p,
+    .programa pre,
+    .programa .boton,
+    .nota {
+      margin-left: 0;
+    }
+  }
+</style>

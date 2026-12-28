@@ -1,0 +1,71 @@
+---
+/**
+ * El listado completo. Estructura y estilos adaptados del listado de brechas.es
+ * (MIT): misma barra, mismo retículo y la misma ayuda del riesgo.
+ *
+ * La página es estática: trae las filas de todo el registro y el filtrado ocurre
+ * en el navegador (`scripts/registro.ts`), que además lee la consulta de la URL.
+ * Sin JavaScript se ven todos los casos, que es la respuesta honesta cuando no
+ * se puede filtrar.
+ */
+import Layout from '../../components/Layout.astro'
+import '../../styles/registro.css'
+import AyudaRiesgo from '../../components/AyudaRiesgo.astro'
+import Buscador from '../../components/Buscador.astro'
+import Filas from '../../components/Filas.astro'
+import Icon from '../../components/Icon.astro'
+import { BRECHAS, anios, cobertura, fecha, sectores } from '../../lib/registro.ts'
+import { guiaPath } from '../../lib/guias.ts'
+import { conMarca } from '../../lib/seo.ts'
+
+const { ultima } = cobertura()
+---
+
+<Layout
+  title={conMarca('Todas las brechas registradas en Argentina')}
+  description={`Las ${BRECHAS.length} brechas de seguridad y exposiciones de datos personales que documentamos en Argentina. Filtrá por organización, tipo de dato, año, riesgo o sector.`}
+  modified={ultima}
+>
+  <section aria-labelledby="titulo" class="listado">
+    <a class="back" href="/">
+      <Icon name="back" />
+      Portada
+    </a>
+    <h1 id="titulo">Brechas registradas</h1>
+    <Buscador anios={anios()} sectores={sectores()} total={BRECHAS.length} />
+    <div id="resultados">
+      <Filas brechas={BRECHAS} />
+      <div class="vacio" data-empty hidden>
+        <p class="titular">No encontramos brechas con esos filtros</p>
+        <p>
+          Probá con otro año, otro estado de verificación, otro nivel de riesgo, otro sector, parte del
+          nombre de la organización o un tipo de dato (DNI, CUIT, contraseña…).
+        </p>
+        <p>
+          Que no esté acá no significa que no haya pasado: solo publicamos los casos que pudimos
+          documentar.
+        </p>
+      </div>
+      <div class="vacio" data-empty-id hidden>
+        <p class="titular">No buscamos por número de DNI, CUIL ni CUIT</p>
+        <p>
+          Este sitio no guarda datos filtrados ni identificadores de personas, así que no puede decirte si
+          un número puntual apareció en una filtración.
+        </p>
+        <p>
+          Lo que sí podés ver es qué hacer si se filtró tu <a href={guiaPath('dni')}>DNI</a> o tu{' '}
+          <a href={guiaPath('cuil-o-cuit')}>CUIL o CUIT</a>, y qué casos publicados expusieron esos datos.
+        </p>
+      </div>
+    </div>
+    <AyudaRiesgo />
+    <p class="note">
+      Estos son los casos que pudimos documentar. No podemos garantizar que sean todos los que existen. La
+      fecha es la del caso según la revisión, no la de la nota que lo cuenta. Última actualización del
+      registro: <time datetime={ultima}>{fecha(ultima)}</time>.{' '}
+      <a href="/criterios/">Cómo verificamos los casos</a> ·{' '}
+      <a href="/criterios/#riesgo">Cómo estimamos el riesgo</a>
+    </p>
+  </section>
+</Layout>
+<script src="../../scripts/registro.ts"></script>

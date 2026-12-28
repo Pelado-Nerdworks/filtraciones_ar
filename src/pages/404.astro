@@ -1,0 +1,29 @@
+---
+/**
+ * Not-found page. CloudFront serves this file for 403 and 404 alike, because a
+ * key missing from the private bucket comes back from S3 as 403; see
+ * `infrastructure/prod/site.tf`. It must stay a plain static page with no data
+ * of its own, so it can be served for any path.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+
+---
+
+<BaseLayout
+  title="No encontramos esa página — filtraciones.ar"
+  description="La dirección no existe o la ficha ya no está en el registro."
+  indexable={false}
+>
+  <h1 class="pagina__t">No encontramos esa página</h1>
+  <p class="pagina__bajada">
+    La dirección puede estar mal escrita, o la ficha que buscabas ya no está en
+    el registro. Nada se rompió de tu lado.
+  </p>
+
+  <ul>
+    <li><a href="/">Volver al registro</a></li>
+    <li><a href="/estadisticas">Ver las estadísticas</a></li>
+    <li><a href="/metodologia">Leer cómo trabajamos</a></li>
+  </ul>
+</BaseLayout>

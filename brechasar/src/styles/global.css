@@ -1,0 +1,853 @@
+@font-face {
+  font-family: RegistroSerif;
+  src: url('../fonts/RegistroSerif.woff2') format('woff2');
+  font-weight: 400 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: RegistroSerifFallback;
+  src: local('Georgia');
+  size-adjust: 91.08%;
+  ascent-override: 114.18%;
+  descent-override: 37.33%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: RegistroSans;
+  src: url('../fonts/RegistroSans.woff2') format('woff2');
+  font-weight: 400 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: RegistroSansFallback;
+  src: local('Arial');
+  size-adjust: 106.18%;
+  ascent-override: 91.36%;
+  descent-override: 22.6%;
+  line-gap-override: 0%;
+}
+/* Cada color lleva su versión clara y la oscura. El tema es el del sistema, salvo que se elija otro
+   en el menú: lo aplica src/data/tema.ts con data-tema. */
+:root {
+  color-scheme: light dark;
+  --ink: light-dark(#19191b, #f1efeb);
+  --muted: light-dark(#656569, #a5a19b);
+  --gris: light-dark(#55565b, #bcb8b1);
+  --line: light-dark(#e6e5e4, #2f2d2a);
+  --borde: light-dark(#dfdfde, #3a3733);
+  --borde-fuerte: light-dark(#c9c6c0, #4e4a44);
+  --red: light-dark(#c32a21, #ff7b6e);
+  /* Paleta argentina: celeste de la bandera, el blanco de la franja del medio y el dorado del
+     Sol de Mayo. Estos tonos son los del resto de la interfaz, donde sobre papel blanco el
+     celeste claro y el blanco puro no se verían; la huella no los usa: va sobre su propia placa
+     y ahí lleva los tres colores de la bandera en los dos temas (ver .huella). */
+  --huella: light-dark(#1f6fb2, #74acdf);
+  --linea: light-dark(#19191b, #ffffff);
+  --sol: light-dark(#c08a00, #f6b40e);
+  /* La placa de la huella: en tema claro, una pastilla celeste honda que le devuelve a las
+     líneas blancas el fondo oscuro que necesitan; en oscuro es transparente y el dibujo queda
+     suelto como siempre. */
+  --placa: light-dark(#15558b, transparent);
+  --placa-sombra: light-dark(#15558b38, transparent);
+  /* Fondos: la página, lo que flota sobre ella y tres tonos de relleno, de menos a más. */
+  --papel: light-dark(white, #0e0d0c);
+  --alza: light-dark(white, #1c1a18);
+  --tenue: light-dark(#fafaf9, #151412);
+  --relieve: light-dark(#f6f6f5, #161413);
+  --pulsado: light-dark(#f4f4f3, #2a2825);
+  --pista: light-dark(#e8e7e5, #302d2a);
+  --velo: light-dark(#19191b4d, #000000a6);
+  --serif: RegistroSerif, RegistroSerifFallback, Georgia, serif;
+  --sans: RegistroSans, RegistroSansFallback, Arial, sans-serif;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+[data-tema='claro'] {
+  color-scheme: light;
+}
+[data-tema='oscuro'] {
+  color-scheme: dark;
+}
+@media print {
+  :root {
+    color-scheme: light;
+  }
+}
+* {
+  box-sizing: border-box;
+}
+/* Muchos logos son oscuros sobre transparente: en el tema oscuro llevan siempre un fondo blanco. */
+img[src^='/logos/'],
+.logo-mia {
+  background-color: light-dark(transparent, white);
+}
+svg[stroke='#1f6fb2'] {
+  stroke: var(--huella);
+}
+[hidden] {
+  display: none !important;
+}
+/* Mantiene el icono de enlace externo en la línea de la última palabra (CSS puro sin SVG). */
+.externo {
+  white-space: nowrap;
+}
+.externo::after {
+  content: '';
+  display: inline-block;
+  width: 15px;
+  height: 15px;
+  vertical-align: -0.15em;
+  background: currentColor;
+  clip-path: polygon(
+    25% 22%,
+    78% 22%,
+    78% 75%,
+    70% 75%,
+    70% 35.5%,
+    28.5% 77%,
+    23% 71.5%,
+    64.5% 30%,
+    25% 30%
+  );
+}
+/* Iconos geométricos en CSS puro (flechas, gráfico, chevron y cierre). */
+.ic {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+.ic-14 {
+  width: 14px;
+  height: 14px;
+}
+.ic-16 {
+  width: 16px;
+  height: 16px;
+}
+.ic-17 {
+  width: 17px;
+  height: 17px;
+}
+.ic-arrow,
+.ic-back,
+.ic-down,
+.ic-up {
+  background: currentColor;
+  clip-path: polygon(
+    19% 46.5%,
+    67.5% 46.5%,
+    49% 28%,
+    54% 23%,
+    81% 50%,
+    54% 77%,
+    49% 72%,
+    67.5% 53.5%,
+    19% 53.5%
+  );
+}
+.ic-back {
+  rotate: 180deg;
+}
+.ic-down {
+  rotate: 90deg;
+}
+.ic-up {
+  rotate: -90deg;
+}
+.ic-chart {
+  background:
+    linear-gradient(currentColor, currentColor) left 17% bottom 16% / 10% 34% no-repeat,
+    linear-gradient(currentColor, currentColor) left 50% bottom 16% / 10% 68% no-repeat,
+    linear-gradient(currentColor, currentColor) left 83% bottom 16% / 10% 48% no-repeat;
+}
+body {
+  margin: 0;
+  min-height: 100svh;
+  color: var(--ink);
+  background: var(--papel);
+  font: 15px/1.5 var(--sans);
+  letter-spacing: -0.015em;
+  -webkit-font-smoothing: antialiased;
+}
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+button,
+input,
+textarea,
+select {
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  background: var(--papel);
+}
+button {
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+a:hover,
+button:hover {
+  color: var(--red);
+}
+:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 4px;
+}
+.sr,
+.skip:not(:focus) {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.frame {
+  max-width: 1000px;
+  width: calc(100% - 96px);
+  margin: auto;
+}
+.lateral,
+.action,
+.brand,
+.risk,
+.back {
+  display: flex;
+  align-items: center;
+}
+.lateral {
+  justify-content: space-between;
+  height: 68px;
+}
+/* Menú principal: cajón a la derecha en el móvil y columna fija a la izquierda en escritorio. */
+.abrir-menu,
+.cerrar-menu {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-right: -11px;
+  background: none;
+}
+.cerrar-menu {
+  position: absolute;
+  top: 12px;
+  right: 20px;
+}
+#menu {
+  inset: 0 0 0 auto;
+  width: min(300px, 86vw);
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 22px 14px calc(24px + env(safe-area-inset-bottom));
+  border: 0;
+  color: var(--ink);
+  background: var(--alza);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+#menu:popover-open {
+  display: flex;
+}
+#menu,
+#menu nav {
+  flex-direction: column;
+}
+#menu nav {
+  display: flex;
+}
+#menu nav p {
+  padding: 0 10px 6px;
+  color: var(--muted);
+  font-size: 13px;
+}
+#menu ul {
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+}
+#menu li a {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: 8px;
+  font-size: 16px;
+  text-decoration: none;
+}
+#menu li svg {
+  flex: none;
+}
+/* El detalle de cada icono va en gris y se enciende en celeste en la sección actual o al pasar el ratón. */
+.acento {
+  stroke: light-dark(#a3a19d, #7d7973);
+  transition: stroke 0.18s var(--ease-out);
+}
+#menu a[aria-current] .acento {
+  stroke: var(--huella);
+}
+#menu li a[aria-current] {
+  background: var(--pulsado);
+  font-weight: 600;
+}
+#menu :focus-visible {
+  outline-offset: -2px;
+}
+#instalar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 13px;
+  min-height: 44px;
+  margin: auto 0 14px;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: var(--pulsado);
+  font-size: 15px;
+  font-weight: 500;
+}
+#instalar-ayuda {
+  margin: 0 0 16px;
+  padding: 0 10px;
+  color: var(--muted);
+  font-size: 14px;
+  text-wrap: pretty;
+}
+/* Con el botón de instalar a la vista, es él quien baja hasta el final del menú. */
+#menu #instalar:not([hidden]) ~ #tema {
+  margin-top: 0;
+}
+/* Interruptor del modo oscuro: el botón se desliza bajo el sol o la luna. */
+#tema {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  width: 60px;
+  height: 32px;
+  margin: auto 0 0 10px;
+  padding: 0 8px;
+  border-radius: 99px;
+  background: var(--pista);
+  color: var(--muted);
+}
+#tema::before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: light-dark(white, #4a4640);
+  box-shadow: 0 1px 3px #19191b33;
+  transition: translate 0.28s var(--ease-out);
+}
+/* Amplía la zona que se puede pulsar. */
+#tema::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+}
+#tema svg {
+  position: relative;
+}
+#tema svg:first-child {
+  color: light-dark(var(--ink), var(--muted));
+}
+#tema svg:last-child {
+  color: light-dark(var(--muted), var(--ink));
+}
+[data-tema='oscuro'] #tema::before {
+  translate: 28px;
+}
+#menu #tema:focus-visible {
+  outline-offset: 3px;
+}
+/* El tema lo pone el script: sin él, manda el del sistema y el interruptor sobra. */
+:root:not([data-tema]) #tema {
+  display: none;
+}
+.al-dia {
+  padding: 16px 10px 0;
+  color: var(--muted);
+  font-size: 13px;
+  text-wrap: pretty;
+}
+@media (hover: hover) {
+  #menu li a:hover {
+    color: var(--ink);
+    background: var(--pulsado);
+  }
+  #menu a:hover .acento {
+    stroke: var(--huella);
+  }
+}
+@media (max-width: 1179px) {
+  html:has(#menu:popover-open) {
+    overflow: hidden;
+  }
+  #menu {
+    translate: 100%;
+    transition:
+      translate 0.3s var(--ease-out),
+      display 0.3s allow-discrete,
+      overlay 0.3s allow-discrete;
+  }
+  #menu:popover-open {
+    translate: 0;
+  }
+  #menu::backdrop {
+    background: var(--velo);
+  }
+  @starting-style {
+    #menu:popover-open {
+      translate: 100%;
+    }
+  }
+}
+/* Con la columna de 240 px, el contenido conserva el ancho para el que está pensado. */
+@media (min-width: 1180px) {
+  body {
+    padding-left: 240px;
+  }
+  .lateral {
+    position: fixed;
+    inset: 0 auto 0 0;
+    flex-direction: column;
+    align-items: stretch;
+    width: 240px;
+    height: auto;
+    margin: 0;
+    padding: 26px 12px 20px;
+    border-right: 1px solid var(--line);
+    background: var(--papel);
+    overflow-y: auto;
+  }
+  .lateral .brand {
+    margin: 0 10px 28px;
+  }
+  .abrir-menu,
+  .cerrar-menu {
+    display: none;
+  }
+  #menu {
+    position: static;
+    display: flex;
+    flex: 1 0 auto;
+    width: auto;
+    height: auto;
+    padding: 0;
+    background: none;
+    overflow: visible;
+  }
+  #menu li a {
+    min-height: 38px;
+    font-size: 15px;
+  }
+  main {
+    padding-top: 40px;
+  }
+}
+i {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 100%;
+  background: var(--huella);
+  flex-shrink: 0;
+}
+.action,
+.brand,
+.back,
+footer a {
+  text-decoration: none;
+}
+.action {
+  gap: 8px;
+  font-weight: 500;
+  min-height: 44px;
+}
+.brand {
+  font: 500 27px/1 var(--serif);
+  letter-spacing: -0.06em;
+  gap: 7px;
+}
+.back {
+  font: 400 14px/1.55 var(--sans);
+  letter-spacing: -0.015em;
+  color: var(--muted);
+  margin-bottom: 44px;
+  gap: 8px;
+  width: fit-content;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1,
+h2,
+h3 {
+  font-family: var(--serif);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 1.13;
+  text-wrap: balance;
+}
+textarea {
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+}
+.risk {
+  font-size: 14px;
+  gap: 9px;
+}
+/* Icono del riesgo: barras de intensidad en CSS puro (listas, criterios y <select>). */
+.risk::before,
+.niveles li::before,
+.nivel {
+  content: '';
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  /* Sin valor propio, cada barra usa el color del nivel. Declararlo aquí taparía el de .level1–3. */
+  background:
+    linear-gradient(var(--c), var(--c)) 0.5px 100% / 2.5px 4.5px no-repeat,
+    linear-gradient(var(--b2, var(--c)), var(--b2, var(--c))) 4px 100% / 2.5px 7px no-repeat,
+    linear-gradient(var(--b3, var(--c)), var(--b3, var(--c))) 7.5px 100% / 2.5px 9.5px no-repeat,
+    linear-gradient(var(--b4, var(--c)), var(--b4, var(--c))) 11px 100% / 2.5px 12px no-repeat;
+}
+.niveles li::before {
+  vertical-align: -1px;
+  margin-right: 7px;
+}
+/* El riesgo más alto sigue en rojo aunque la marca sea celeste: la escala tiene que leerse
+   de rojo a verde. */
+.level0 {
+  --c: var(--red);
+}
+.level1 {
+  --c: #f17f30;
+  --b4: color-mix(in srgb, var(--c) 25%, transparent);
+}
+.level2 {
+  --c: #deab15;
+  --b3: color-mix(in srgb, var(--c) 25%, transparent);
+  --b4: var(--b3);
+}
+.level3 {
+  --c: #4f9160;
+  --b2: color-mix(in srgb, var(--c) 25%, transparent);
+  --b3: var(--b2);
+  --b4: var(--b2);
+}
+.note {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 24px;
+  text-wrap: balance;
+}
+footer {
+  position: sticky;
+  top: 100svh;
+  margin-top: 96px;
+  overflow: hidden;
+  background: var(--relieve);
+  color: var(--muted);
+  font-size: 14px;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 320px;
+}
+footer > .marca-agua {
+  position: absolute;
+  top: -210px;
+  left: calc(50% - 860px);
+  width: 900px;
+  height: auto;
+  pointer-events: none;
+}
+footer .frame {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 72px 48px;
+  padding: 64px 0 36px;
+}
+/* La huella del logo (Huella.astro). Al pasar el ratón por ella o por su enlace, los anillos se
+   separan del núcleo hacia fuera: cada uno crece según su distancia al centro (--anillo: 0 el
+   núcleo, 5 el borde) y empieza un poco después que el anterior. Al salir vuelven más rápido, de
+   fuera hacia dentro. Son transiciones, así que entrar y salir deprisa no da saltos. --respira es
+   cuánto crece cada anillo: menos en el logo pequeño de la cabecera y el pie. */
+.huella {
+  --respira: 0.018;
+  /* Los tres colores de la bandera, idénticos en los dos temas: en claro el dibujo se apoya en la
+     placa celeste honda, donde las líneas interiores vuelven a ser blancas de verdad (7,8:1 de
+     contraste) en vez de tinta. */
+  --huella: #74acdf;
+  --linea: #ffffff;
+  --sol: #f6b40e;
+  flex: none;
+  overflow: visible;
+}
+/* La placa que lleva la huella dentro (Huella.astro). La sombra va acá, sobre la placa y nunca
+   sobre los trazos: un filtro sobre los trazos rompe el dibujado de la portada. */
+.placa {
+  fill: var(--placa);
+  stroke: none;
+  filter: drop-shadow(0 1px 5px var(--placa-sombra));
+}
+/* La huella gigante del pie es una filigrana: monocroma, en un tono apenas distinto del fondo,
+   nunca en los colores de la marca y sin placa en ningún tema. Lleva el tipo en el selector para
+   ganarle a `svg[stroke=...]`. */
+svg.marca-agua {
+  --linea: light-dark(#eeedeb, #201d1b);
+  --sol: var(--linea);
+  stroke: var(--linea);
+}
+.huella path {
+  transform-box: view-box;
+  transform-origin: 36px 38px;
+}
+/* De la huella, solo el disco del núcleo va dorado; las líneas de adentro son blancas en los dos
+   temas, porque en claro la placa les pone fondo. */
+.sol {
+  stroke: var(--sol);
+}
+.linea {
+  stroke: var(--linea);
+}
+.huella path:nth-child(1) {
+  --anillo: 5;
+}
+.huella path:nth-child(2) {
+  --anillo: 4;
+}
+.huella path:nth-child(3) {
+  --anillo: 3;
+}
+.huella path:nth-child(4),
+.huella path:nth-child(7) {
+  --anillo: 2;
+}
+.huella path:nth-child(5) {
+  --anillo: 1;
+}
+.huella path:nth-child(6),
+.huella path:nth-child(8) {
+  --anillo: 0;
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  .huella path {
+    transition: scale 0.35s cubic-bezier(0.23, 1, 0.32, 1) calc((5 - var(--anillo)) * 18ms);
+  }
+  .brand:hover .huella path,
+  .huella:hover path {
+    scale: calc(1 + var(--anillo) * var(--respira));
+    transition-duration: 0.5s;
+    transition-delay: calc(var(--anillo) * 28ms);
+  }
+}
+footer .brand {
+  width: fit-content;
+  color: var(--ink);
+}
+.lema p {
+  max-width: 15em;
+  margin-top: 16px;
+  font: 400 19px/1.4 var(--serif);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+footer nav {
+  display: flex;
+  gap: 64px;
+}
+footer h2 {
+  margin-bottom: 10px;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  letter-spacing: inherit;
+}
+footer ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+footer li a {
+  display: inline-flex;
+  padding: 5px 0;
+}
+footer a[aria-current] {
+  color: var(--ink);
+}
+footer a:hover {
+  color: var(--red);
+}
+.hermanos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 28px;
+  grid-column: 1 / -1;
+  margin-bottom: -40px;
+  padding-top: 24px;
+  border-top: 1px solid var(--borde);
+}
+.hermanos h2 {
+  margin: 0;
+}
+.hermanos ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 28px;
+}
+.hermanos li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.hermanos .bandera {
+  flex: none;
+  width: 18px;
+  height: 12px;
+  border-radius: 2px;
+  outline: 1px solid light-dark(#0002, #fff3);
+  outline-offset: -1px;
+}
+.credito {
+  grid-column: 1 / -1;
+  font-size: 13px;
+}
+.credito a {
+  color: var(--ink);
+  text-decoration: underline;
+}
+@media (max-width: 940px) {
+  .frame {
+    width: calc(100% - 56px);
+  }
+  footer .frame {
+    grid-template-columns: 1fr;
+    gap: 48px;
+  }
+  .risk {
+    font-size: 13px;
+  }
+}
+@media (max-width: 760px) {
+  .frame {
+    width: calc(100% - 40px);
+  }
+  .action {
+    gap: 5px;
+  }
+  .brand {
+    font-size: 22px;
+  }
+  .brand .huella {
+    width: 30px;
+    height: 30px;
+  }
+  .back {
+    margin-bottom: 30px;
+  }
+  .risk {
+    grid-area: 3/1/4/3;
+    font-size: 12px;
+    gap: 6px;
+  }
+  .risk::before {
+    width: 12px;
+    height: 12px;
+    background-size:
+      2px 4px,
+      2px 6px,
+      2px 8px,
+      2px 10px;
+    background-position:
+      0.5px 100%,
+      3.5px 100%,
+      6.5px 100%,
+      9.5px 100%;
+  }
+  footer > .marca-agua {
+    top: 60px;
+    left: auto;
+    right: -230px;
+    width: 560px;
+  }
+  footer .frame {
+    grid-template-columns: 1fr;
+    gap: 44px;
+    padding: 48px 0 28px;
+  }
+  footer nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px 24px;
+  }
+  footer li a {
+    padding: 8px 0;
+  }
+  .hermanos {
+    margin-bottom: -24px;
+  }
+}
+@media (max-width: 380px) {
+  .frame {
+    width: calc(100% - 28px);
+  }
+}
+/* Al cambiar de página, la cabecera se queda quieta y el logo de la fila viaja a la ficha. */
+@view-transition {
+  navigation: auto;
+}
+.lateral {
+  view-transition-name: cabecera;
+}
+article .meta img {
+  view-transition-name: logo;
+}
+::view-transition-group(*) {
+  animation-duration: 0.26s;
+  animation-timing-function: var(--ease-out);
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.16s;
+}
+/* Respuesta al pulsar: muy leve, porque se usan a menudo. */
+:is(#filtrar, #limpiar, #borrar, .back, #menu li a) {
+  transition: scale 0.16s var(--ease-out);
+}
+:is(#filtrar, #limpiar, #borrar, .back, #menu li a):active {
+  scale: 0.97;
+}
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+  * {
+    transition: none !important;
+  }
+  *,
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+.source,
+.source .externo {
+  display: inline-flex;
+  align-items: center;
+}

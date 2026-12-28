@@ -1,0 +1,65 @@
+---
+/**
+ * Year, verification-state and risk filters.
+ *
+ * Plain `<select>` elements, handled by `scripts/home-filters.ts`. The static
+ * build has no server to filter on, so with JavaScript off the whole bar is
+ * hidden (see SearchBox.astro) and the complete register stays listed.
+ */
+import type { RiskLevel } from '../types/incident.ts';
+import {
+  RISK_LABEL,
+  RISK_ORDER,
+  VERIFICATION_GROUPS,
+} from '../lib/taxonomy.ts';
+
+interface Props {
+  years: readonly number[];
+}
+
+const { years } = Astro.props;
+
+const risks = (Object.keys(RISK_LABEL) as RiskLevel[]).sort(
+  (a, b) => RISK_ORDER[b] - RISK_ORDER[a],
+);
+---
+
+<form class="filtros" data-filter-form aria-label="Filtrar el listado">
+  <p class="filtro">
+    <label for="filtro-anio">Año</label>
+    <select id="filtro-anio" name="anio" data-filter-year aria-controls="listado">
+      <option value="" selected>Todos</option>
+      {years.map((year) => <option value={String(year)}>{year}</option>)}
+    </select>
+  </p>
+
+  {/* Verification goes before risk here for the same reason it goes first in
+      every row: it decides how the risk beside it should be read. */}
+  <p class="filtro">
+    <label for="filtro-estado">Estado de verificación</label>
+    <select id="filtro-estado" name="estado" data-filter-state aria-controls="listado">
+      <option value="" selected>Todos</option>
+      {
+        VERIFICATION_GROUPS.map((group) => (
+          <option value={group.value}>{group.label}</option>
+        ))
+      }
+    </select>
+  </p>
+
+  <p class="filtro">
+    <label for="filtro-riesgo">Riesgo</label>
+    <select id="filtro-riesgo" name="riesgo" data-filter-risk aria-controls="listado">
+      <option value="" selected>Todos</option>
+      {
+        risks.map((risk) => (
+          <option value={risk}>{RISK_LABEL[risk]}</option>
+        ))
+      }
+    </select>
+  </p>
+
+  <button type="button" class="filtros__limpiar" data-filter-clear hidden>
+    Limpiar filtros
+  </button>
+</form>

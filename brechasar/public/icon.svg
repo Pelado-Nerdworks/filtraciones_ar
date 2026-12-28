@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-3 -3 38 38" fill="none" stroke="#74acdf" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+ <style>
+  /* La misma placa celeste honda que public/huella.svg: le da a las líneas blancas el fondo que
+     necesitan y, de paso, el icono no depende del color de la pestaña. */
+  .placa { fill: #15558b; stroke: none }
+  .linea { stroke: #ffffff }
+  .sol { stroke: #f6b40e }
+  @media (prefers-color-scheme: dark) {
+   .placa { fill: none }
+  }
+ </style>
+ <rect class="placa" x="-3" y="-3" width="38" height="38" rx="9.5"/>
+ <g transform="translate(16 16) scale(0.92) translate(-16 -16) rotate(22 16 16)">
+  <path d="M4 16v-2a12 12 0 0 1 24 0v3M5 24c2-3 3-6 3-10a8 8 0 0 1 16 0c0 5 1 8 2 10M16 29l1.5-4 1.5 4"/>
+  <path class="linea" d="M8 27c3-4 4-9 4-13a4 4 0 0 1 8 0c0 6 1 10 3 13M12 29c2.3-3.6 3.3-7 3.6-10.5"/>
+  <path class="sol" stroke-width="4.8" d="M16 13.95v0.1"/>
+ </g>
+</svg>

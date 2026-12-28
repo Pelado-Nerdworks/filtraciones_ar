@@ -1,0 +1,11 @@
+# filtraciones.ar — public register of data exposures.
+# Everything served here is published on purpose: reviewed cases, their public
+# sources, the statistics and the methodology. Nothing is crawl-restricted, and
+# the stylesheet and the images are explicitly open so a crawler can render the
+# pages the way a person sees them.
+# The private triage panel is not part of this site: it has no public URL.
+
+User-agent: *
+Allow: /
+
+Sitemap: https://filtraciones.ar/sitemap.xml

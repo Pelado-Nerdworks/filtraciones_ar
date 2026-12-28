@@ -1,0 +1,204 @@
+---
+/**
+ * La ficha de un caso, con el artículo de brechas.es (articulo.css y ayuda.css, MIT).
+ *
+ * Todo lo que dice sale del registro: la organización, el titular, el resumen
+ * aprobado, las categorías de datos, el riesgo, la verificación y las fuentes
+ * públicas. Los pasos de «qué podés hacer» son los de `incident-detail.ts`, los
+ * mismos que publica filtraciones.ar. Lo que no hay, no se inventa: si no hay
+ * cifra de personas afectadas, la ficha no la trae.
+ */
+import Layout from '../../components/Layout.astro'
+import '../../styles/articulo.css'
+import '../../styles/ayuda.css'
+import Externo from '../../components/Externo.astro'
+import Icon from '../../components/Icon.astro'
+import Monograma from '../../components/Monograma.astro'
+import Riesgo from '../../components/Riesgo.astro'
+import Verificacion from '../../components/Verificacion.astro'
+import {
+  BRECHAS,
+  CATEGORY_LABEL,
+  RISK_LABEL,
+  SECTOR_LABEL,
+  VERIFICATION_RULE,
+  anio,
+  brechaPath,
+  fecha,
+  riskDisplay,
+} from '../../lib/registro.ts'
+import {
+  adviceSteps,
+  potentialRiskNote,
+  unconfirmedNotice,
+} from '../../registro-ar/lib/incident-detail.ts'
+import { guiaDeCategoria, guiaPath } from '../../lib/guias.ts'
+import { descripcionBrecha, tituloBrecha } from '../../lib/textos.ts'
+import type { Incident } from '../../lib/registro.ts'
+
+export function getStaticPaths() {
+  return BRECHAS.map((brecha) => ({ params: { id: brecha.id }, props: { brecha } }))
+}
+
+interface Props {
+  brecha: Incident
+}
+const { brecha } = Astro.props
+const pasos = adviceSteps(brecha)
+/**
+ * El cartel de caso sin confirmar. Va arriba de todo, antes del resumen: la
+ * política es que un caso que la organización no confirmó se publica siempre
+ * con el aviso a la vista. Es el mismo texto que publica filtraciones.ar.
+ */
+const aviso = unconfirmedNotice(brecha)
+const regla = VERIFICATION_RULE[brecha.verification]
+/**
+ * Cómo se publica el nivel en esta página. En la ficha hay lugar para la
+ * condición, así que un caso desmentido conserva el nivel, pero como texto
+ * secundario y en gris: acá el nivel no afirma nada, dice qué pasaría si la
+ * exposición se confirmara.
+ */
+const tono = riskDisplay(brecha.verification, 'ficha')
+const notaRiesgo = potentialRiskNote(brecha)
+const mismaOrganizacion = BRECHAS.filter(
+  (otra) => otra.organization === brecha.organization && otra.id !== brecha.id,
+)
+---
+
+<Layout
+  title={tituloBrecha(brecha)}
+  description={descripcionBrecha(brecha)}
+  article={{
+    headline: brecha.headline,
+    published: brecha.date,
+    sources: brecha.sources.map((fuente) => fuente.url),
+  }}
+  modified={brecha.date}
+>
+  <article>
+    <a class="back" href="/brechas/">
+      <Icon name="back" />
+      Todas las brechas
+    </a>
+    <div class="meta ficha-meta">
+      <span class="organizacion">
+        <Monograma organizacion={brecha.organization} size={30} />
+        {brecha.organization}
+      </span>
+      <span>{SECTOR_LABEL[brecha.sector]}</span>
+      <span>
+        Caso del <time datetime={brecha.date}>{fecha(brecha.date)}</time>
+      </span>
+    </div>
+    <h1>{brecha.headline}</h1>
+    {aviso !== null && (
+      <aside class="aviso-sc" role="note" aria-labelledby="aviso-sc-t">
+        <p class="aviso-sc__t" id="aviso-sc-t">
+          <span class="aviso-sc__g" aria-hidden="true">!</span>
+          {aviso.statement}
+        </p>
+        <p class="aviso-sc__d">
+          {aviso.detail} <a href="/criterios/#verificacion">Cómo verificamos</a>.
+        </p>
+      </aside>
+    )}
+    <div class="rating">
+      Verificación <Verificacion estado={brecha.verification} />
+      <a href="/criterios/#verificacion">¿Qué significa?</a>
+    </div>
+    <div class="rating">
+      {tono === 'potencial' ? 'Riesgo potencial si el caso se confirmara' : 'Riesgo estimado'}{' '}
+      <Riesgo riesgo={brecha.risk} tono={tono} />
+      <a href="/criterios/#riesgo">¿Cómo lo estimamos?</a>
+      {notaRiesgo !== null && <span class="rating-nota">{notaRiesgo}</span>}
+    </div>
+    <h2>Qué pasó</h2>
+    <p>{brecha.exposedSummary}</p>
+    <h2>Qué datos quedaron expuestos</h2>
+    <p>
+      Según lo que documentamos, el caso alcanzó estos tipos de dato. El riesgo{' '}
+      {RISK_LABEL[brecha.risk].toLocaleLowerCase('es-AR')}{' '}
+      {tono === 'potencial' ? 'que tendría el caso sale de ellos' : 'sale de ellos'}, no de la
+      cantidad de gente.
+    </p>
+    <ul class="ficha-datos">
+      {brecha.dataCategories.map((categoria) => {
+        const guia = guiaDeCategoria(categoria)
+        return (
+          <li>
+            {guia ? (
+              <a class="chip-dato" href={guiaPath(guia.slug)}>{CATEGORY_LABEL[categoria]}</a>
+            ) : (
+              <span class="chip-dato">{CATEGORY_LABEL[categoria]}</span>
+            )}
+          </li>
+        )
+      })}
+    </ul>
+    {brecha.peopleAffected !== null && (
+      <p>
+        Personas alcanzadas según lo informado: {brecha.peopleAffected.toLocaleString('es-AR')}. Es un
+        piso, no un total: es la cifra que se informó.
+      </p>
+    )}
+    <h2>Qué pudimos verificar</h2>
+    <p>
+      Estado de verificación: <strong><Verificacion estado={brecha.verification} /></strong>{regla
+        ? `: ${regla}`
+        : '.'}{' '}
+      La verificación y el riesgo son dos cosas distintas: un caso de riesgo muy alto puede estar sin
+      confirmar, y lo decimos.
+    </p>
+    <h2>Qué podés hacer</h2>
+    <ol class="pasos">
+      {pasos.map((paso) => (
+        <li>
+          <h3>{paso.title}</h3>
+          <p>{paso.body}</p>
+        </li>
+      ))}
+    </ol>
+    <h2>Fuentes</h2>
+    {brecha.sources.length > 0 ? (
+      <ul class="sources">
+        {brecha.sources.map((fuente) => (
+          <li>
+            <Externo href={fuente.url}>{fuente.title}</Externo>
+            <span class="medio">
+              {fuente.outlet} · <time datetime={fuente.publishedOn}>{fecha(fuente.publishedOn)}</time>
+            </span>
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p>
+        Todavía no enlazamos una fuente pública para este caso. Preferimos decirlo antes que enlazar
+        cualquier cosa.
+      </p>
+    )}
+    {mismaOrganizacion.length > 0 && (
+      <>
+        <h2>Otros casos de {brecha.organization}</h2>
+        <ul>
+          {mismaOrganizacion.map((otra) => (
+            <li>
+              <a href={brechaPath(otra)}>{otra.headline}</a> · {fecha(otra.date)}
+            </li>
+          ))}
+        </ul>
+      </>
+    )}
+    <p class="aviso">
+      Este sitio no guarda los datos filtrados ni ningún identificador de las personas afectadas. Publica
+      el resumen del caso y las fuentes públicas que lo documentan, nunca el material ni una muestra de
+      él. <a href="/criterios/">Qué publicamos y qué no</a>.
+    </p>
+    <p class="note">
+      Ver <a href={`/brechas/?anio=${anio(brecha.date)}`}>brechas de {anio(brecha.date)}</a>,{' '}
+      <a href={`/brechas/?riesgo=${brecha.risk}`}>
+        brechas de riesgo {RISK_LABEL[brecha.risk].toLocaleLowerCase('es-AR')}
+      </a>{' '}
+      o <a href={`/brechas/?sector=${brecha.sector}`}>brechas del sector {SECTOR_LABEL[brecha.sector]}</a>.
+    </p>
+  </article>
+</Layout>

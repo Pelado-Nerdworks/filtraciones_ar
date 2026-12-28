@@ -1,0 +1,41 @@
+---
+import type { Incident } from '../types/incident.ts';
+import { detailPath } from '../lib/incident-detail.ts';
+import { formatShortDate } from '../lib/format.ts';
+import { riskDisplay } from '../lib/taxonomy.ts';
+import RiskChip from './RiskChip.astro';
+import VerificationChip from './VerificationChip.astro';
+
+interface Props {
+  incident: Incident;
+}
+
+const { incident } = Astro.props;
+
+/**
+ * Verification is printed first and the risk follows it, because the level only
+ * means something once the state is known. A denial drops the risk badge here
+ * altogether: a card has no room for the condition the level hangs on, and the
+ * ficha carries it in words instead.
+ */
+const risk = riskDisplay(incident.verification, 'listado');
+---
+
+<li class="ficha">
+  <h3 class="ficha__org">
+    <a class="ficha-link" href={detailPath(incident)} data-ficha>
+      {incident.organization}
+      <span class="sr-only">
+        {`, ficha del ${formatShortDate(incident.date)}`}
+      </span>
+    </a>
+  </h3>
+  <p class="ficha__datos">{incident.headline}</p>
+  <p class="ficha__pie">
+    <VerificationChip state={incident.verification} short />
+    {risk !== 'oculto' && <RiskChip risk={incident.risk} tone={risk} />}
+  </p>
+  <p class="ficha__f">
+    <time datetime={incident.date}>{formatShortDate(incident.date)}</time>
+  </p>
+</li>

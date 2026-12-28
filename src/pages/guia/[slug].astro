@@ -1,0 +1,136 @@
+---
+/**
+ * One static page per guide, under `/guia/<slug>/`.
+ *
+ * The page answers "se filtró mi <dato>, ¿y ahora?" with what the data is, what
+ * can happen and what a person can do. It is not a lookup, and it says so where
+ * the reader cannot miss it: the site stores no leaked record and no identifier
+ * of anybody affected, so it cannot tell whether one particular DNI, CUIT or
+ * address appears in a leak.
+ *
+ * Nothing on the page is typed per guide beyond `lib/guides.ts`. The list of
+ * cases is derived from the register, so a guide can only name what the register
+ * holds, and when it holds nothing the page says that instead of staying empty.
+ */
+import type { GetStaticPaths } from 'astro';
+
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import IncidentCard from '../../components/IncidentCard.astro';
+
+import { INCIDENTS } from '../../data/incidents.ts';
+import { AAIP_URL, GUIDES, casesForGuide } from '../../lib/guides.ts';
+import { formatCount } from '../../lib/format.ts';
+
+export const getStaticPaths = (() =>
+  GUIDES.map((guide) => ({
+    params: { slug: guide.slug },
+    props: { guide },
+  }))) satisfies GetStaticPaths;
+
+const { guide } = Astro.props;
+
+const cases = casesForGuide(guide, INCIDENTS);
+---
+
+<BaseLayout
+  title={guide.title}
+  description={guide.description}
+>
+  <Breadcrumb
+    crumbs={[
+      { label: 'Inicio', href: '/' },
+      { label: '¿Se filtraron tus datos?', href: '/#guias' },
+      { label: guide.label },
+    ]}
+  />
+
+  <article class="f-art" aria-labelledby="guia-t">
+    <h1 id="guia-t">{guide.heading}</h1>
+
+    {/* The limit of the site, stated before any advice. */}
+    <p class="aviso-ejes">
+      Esta página no averigua si tu dato está en una filtración. No guardamos
+      datos filtrados ni identificadores de personas: lo único que hacemos es
+      documentar casos publicados, con sus fuentes. Que un caso no figure acá no
+      significa que no haya pasado.
+    </p>
+
+    <div class="f-texto">
+      <h2 id="que-es-t">Qué es este dato</h2>
+      <p>{guide.what}</p>
+
+      <h2 id="pasa-t">Qué puede pasar si queda expuesto</h2>
+      <ul class="lista-marca falta" aria-labelledby="pasa-t">
+        {guide.risks.map((risk) => <li>{risk}</li>)}
+      </ul>
+
+      <h2 id="podes-t">Qué podés hacer</h2>
+      <p class="sub-h2">
+        Son pasos que podés dar vos. Ninguno garantiza un resultado: lo que
+        hacen es dejar constancia y cerrarle la puerta a lo que todavía no pasó.
+      </p>
+      <ol class="pasos" aria-labelledby="podes-t">
+        {
+          guide.steps.map((step) => (
+            <li>
+              <h3>{step.title}</h3>
+              <p>{step.body}</p>
+            </li>
+          ))
+        }
+      </ol>
+      <p class="nota-falta">
+        La Agencia de Acceso a la Información Pública explica el derecho de
+        acceso en su
+        <a href={AAIP_URL} rel="noreferrer">página sobre datos personales</a>.
+        No damos asesoramiento legal: esto es lo que la ley te reconoce, no un
+        consejo sobre tu caso.
+      </p>
+
+      <h2 id="casos-t">Casos publicados que expusieron este dato</h2>
+      {
+        cases.length === 0 ? (
+          <p class="nota-falta">
+            Todavía no hay filtraciones publicadas con este dato en el registro.
+            El registro se está formando: que no haya casos acá no quiere decir
+            que no existan, quiere decir que todavía no publicamos ninguno que
+            hayamos podido verificar.
+          </p>
+        ) : (
+          <p class="sub-h2">
+            {formatCount(cases.length)}
+            {cases.length === 1
+              ? ' caso del registro, de la más reciente a la más antigua.'
+              : ' casos del registro, de la más reciente a la más antigua.'}
+            {' '}El riesgo y la verificación de cada ficha se leen por separado.
+          </p>
+        )
+      }
+    </div>
+
+    {
+      cases.length > 0 && (
+        <ul class="fichas" aria-labelledby="casos-t">
+          {cases.map((incident) => (
+            <IncidentCard incident={incident} />
+          ))}
+        </ul>
+      )
+    }
+
+    <div class="f-texto">
+      <h2 id="reportar-t">¿Sabés de un caso que no está?</h2>
+      <p>
+        Si conocés una filtración que no figura en el registro, contanos.
+        <a href="/#reportar">Cómo reportar un caso</a>.
+      </p>
+    </div>
+
+    <p class="volver-pie">
+      <a class="volver" href="/#guias">
+        <span aria-hidden="true">←</span> Volver a las guías
+      </a>
+    </p>
+  </article>
+</BaseLayout>

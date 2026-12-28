@@ -1,0 +1,108 @@
+---
+/**
+ * Una guía por tipo de dato, con el artículo de brechas.es (MIT).
+ *
+ * El texto es el del registro, tal cual: qué es el dato, qué puede pasar y qué
+ * podés hacer. Acá no se redacta nada nuevo, así que valen los mismos
+ * guardarraíles: la única ley que se nombra es el artículo 14 de la Ley 25.326
+ * con sus 10 días corridos, la única autoridad es la AAIP y el único enlace
+ * externo es su página. Sin teléfonos, sin formularios y sin prometer que esto
+ * resuelve el problema.
+ */
+import Layout from '../../components/Layout.astro'
+import '../../styles/articulo.css'
+import '../../styles/ayuda.css'
+import Externo from '../../components/Externo.astro'
+import Icon from '../../components/Icon.astro'
+import Riesgo from '../../components/Riesgo.astro'
+import Verificacion from '../../components/Verificacion.astro'
+import { BRECHAS, fecha, riskDisplay } from '../../lib/registro.ts'
+import { AAIP_URL, AVISO_SIN_CONSULTA, GUIAS, casosDeGuia, guiaPath } from '../../lib/guias.ts'
+import { conMarca } from '../../lib/seo.ts'
+import { brechaPath } from '../../lib/registro.ts'
+import type { Guide } from '../../lib/guias.ts'
+
+export function getStaticPaths() {
+  return GUIAS.map((guia) => ({ params: { dato: guia.slug }, props: { guia } }))
+}
+
+interface Props {
+  guia: Guide
+}
+const { guia } = Astro.props
+const casos = casosDeGuia(guia, BRECHAS)
+const otras = GUIAS.filter((otra) => otra.slug !== guia.slug)
+---
+
+<Layout title={conMarca(guia.heading)} description={guia.description}>
+  <article>
+    <a class="back" href="/guias/">
+      <Icon name="back" />
+      Todas las guías
+    </a>
+    <h1>{guia.heading}</h1>
+    <p>{guia.what}</p>
+    <p class="aviso">{AVISO_SIN_CONSULTA}</p>
+    <h2>Qué puede pasar si se expone</h2>
+    <ul>
+      {guia.risks.map((riesgo) => <li>{riesgo}</li>)}
+    </ul>
+    <h2>Qué podés hacer</h2>
+    <ol class="pasos">
+      {guia.steps.map((paso) => (
+        <li>
+          <h3>{paso.title}</h3>
+          <p>{paso.body}</p>
+        </li>
+      ))}
+    </ol>
+    <h2>Brechas del registro con este dato</h2>
+    {casos.length > 0 ? (
+      <>
+        <p>
+          En el registro hay {casos.length} {casos.length === 1 ? 'brecha' : 'brechas'} que
+          {casos.length === 1 ? ' expuso' : ' expusieron'} este dato. Las más recientes:
+        </p>
+        <ul class="guias-ficha">
+          {casos.slice(0, 5).map((brecha) => {
+            const tono = riskDisplay(brecha.verification, 'listado')
+            return (
+              <li>
+                <a href={brechaPath(brecha)}>{brecha.organization}</a> ·{' '}
+                <time datetime={brecha.date}>{fecha(brecha.date)}</time> ·{' '}
+                <Verificacion estado={brecha.verification} compacta />
+                {/* Igual que en el listado: si la organización lo desmintió, acá
+                    no va el nivel. La ficha del caso lo explica con su condición. */}
+                {tono !== 'oculto' && <> · <Riesgo riesgo={brecha.risk} tono={tono} /></>}
+              </li>
+            )
+          })}
+        </ul>
+        {casos.length > 5 && (
+          <p>
+            <a href="/brechas/">Ver todas las brechas registradas</a>.
+          </p>
+        )}
+      </>
+    ) : (
+      <p>
+        Todavía no hay ninguna brecha publicada en el registro que haya expuesto este dato. La guía
+        sigue acá porque el dato importa igual.
+      </p>
+    )}
+    <h2>Otras guías</h2>
+    <ul class="indice-guias">
+      {otras.map((otra) => (
+        <li>
+          <a href={guiaPath(otra.slug)}>{otra.label}</a>
+        </li>
+      ))}
+    </ul>
+    <p class="note">
+      Es información general, no asesoramiento legal. La autoridad de aplicación de la ley de datos
+      personales en Argentina es la{' '}
+      <Externo href={AAIP_URL}>Agencia de Acceso a la Información Pública</Externo>.{' '}
+      <a href="/criterios/">Cómo trabajamos</a>.
+    </p>
+  </article>
+</Layout>

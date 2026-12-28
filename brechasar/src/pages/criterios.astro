@@ -1,0 +1,175 @@
+---
+/**
+ * Criterios, privacidad y licencias.
+ *
+ * Es la página que explica de dónde sale cada cosa: cómo se verifica un caso,
+ * cómo se calcula el riesgo, qué se publica y qué no, y de quién es el diseño.
+ * No inventa un correo de contacto ni un formulario: este sitio no tiene
+ * backend, así que los avisos y las correcciones entran por el registro de
+ * origen, que sí los recibe.
+ */
+import Layout from '../components/Layout.astro'
+import '../styles/articulo.css'
+import '../styles/ayuda.css'
+import Externo from '../components/Externo.astro'
+import Icon from '../components/Icon.astro'
+import Riesgo from '../components/Riesgo.astro'
+import Verificacion from '../components/Verificacion.astro'
+import {
+  BRECHAS,
+  CATEGORY_LABEL,
+  REGISTER_GENERATED_AT,
+  RIESGOS,
+  RISK_RULE,
+  VERIFICATION_LABEL,
+  VERIFICATION_ORDER,
+  VERIFICATION_RULE,
+  cobertura,
+  fecha,
+} from '../lib/registro.ts'
+import { RISK_RULES } from '../registro-ar/lib/taxonomy.ts'
+import { AAIP_URL } from '../lib/guias.ts'
+import { conMarca } from '../lib/seo.ts'
+
+const { primera, ultima } = cobertura()
+const actualizado = REGISTER_GENERATED_AT.slice(0, 10)
+---
+
+<Layout
+  title={conMarca('Criterios, privacidad y licencias')}
+  description="Cómo verificamos cada caso, cómo estimamos el riesgo, qué publicamos y qué no, y de quién es cada parte de este sitio."
+  modified={actualizado}
+>
+  <article>
+    <a class="back" href="/">
+      <Icon name="back" />
+      Portada
+    </a>
+    <h1>Criterios, privacidad y licencias</h1>
+    <p>
+      brechasar.com es el registro público de brechas de seguridad y exposición de datos personales en
+      Argentina. Hoy tiene {BRECHAS.length} casos, del{' '}
+      <time datetime={primera}>{fecha(primera)}</time> al <time datetime={ultima}>{fecha(ultima)}</time>,
+      y se actualizó por última vez el <time datetime={actualizado}>{fecha(actualizado)}</time>.
+    </p>
+
+    <h2 id="verificacion">Cómo verificamos</h2>
+    <p>
+      Un caso entra cuando hay al menos una fuente pública que lo documenta, y cada ficha enlaza las
+      suyas con medio, título y fecha. La verificación se publica tal cual está, incluso cuando es
+      floja: es preferible decir «sin confirmar» que dar por cierto algo que no lo está.
+    </p>
+    <ul class="niveles">
+      {VERIFICATION_ORDER.map((estado) => (
+        <li>
+          <Verificacion estado={estado} />
+          <span>{VERIFICATION_RULE[estado] ?? VERIFICATION_LABEL[estado]}</span>
+        </li>
+      ))}
+    </ul>
+    <p>
+      La verificación es un eje aparte del riesgo. Un caso de riesgo muy alto puede estar sin
+      confirmar, y al revés: que una organización lo reconozca no lo vuelve más grave ni menos.
+    </p>
+
+    <h2 id="riesgo">Cómo estimamos el riesgo</h2>
+    <p>
+      El riesgo sale de los tipos de dato expuestos, no de la cantidad de personas alcanzadas ni del
+      tamaño de la organización. Se toma el nivel más alto que dispare alguno de los datos del caso.
+      Es una estimación para ordenar la lectura, no un peritaje.
+    </p>
+    <ul class="niveles">
+      {RIESGOS.map((riesgo) => {
+        const regla = RISK_RULES.find(([nivel]) => nivel === riesgo)
+        return (
+          <li>
+            <Riesgo {riesgo} />
+            <span>
+              {RISK_RULE[riesgo]}
+              {regla && regla[1].length > 0 && (
+                <> Lo disparan: {regla[1].map((c) => CATEGORY_LABEL[c]).join(', ')}.</>
+              )}
+            </span>
+          </li>
+        )
+      })}
+    </ul>
+
+    <h2 id="etiquetas">Qué publicamos y qué no</h2>
+    <p>Publicamos:</p>
+    <ul>
+      <li>la organización alcanzada, su sector y la fecha del caso;</li>
+      <li>un resumen de qué quedó expuesto, revisado antes de salir;</li>
+      <li>los tipos de dato alcanzados, que son los que determinan el riesgo;</li>
+      <li>el estado de verificación y las fuentes públicas que lo sostienen.</li>
+    </ul>
+    <p>No publicamos, y tampoco guardamos:</p>
+    <ul>
+      <li>
+        los datos filtrados, ni una muestra, ni un enlace al material. Nunca entran a este sitio;
+      </li>
+      <li>
+        ningún identificador de las personas afectadas: ni DNI, ni CUIL o CUIT, ni teléfono, ni correo,
+        ni domicilio;
+      </li>
+      <li>
+        consultas personales. No hay forma de preguntarle a este sitio si tu número apareció en una
+        filtración, porque no tiene con qué responder. Lo que hay son{' '}
+        <a href="/guias/">guías por tipo de dato</a>.
+      </li>
+    </ul>
+
+    <h2 id="privacidad">Privacidad</h2>
+    <p>
+      El sitio es estático: no tiene formularios, no pide ningún dato, no usa cookies y no hace
+      rastreo. No hay cuentas ni perfiles. Las páginas de otros sitios que enlazamos tendrán sus
+      propias reglas, y eso ya no depende de nosotros.
+    </p>
+
+    <h2 id="correcciones">Correcciones y avisos</h2>
+    <p>
+      Si una ficha tiene un error, falta una fuente o una organización quiere sumar su descargo, el
+      canal es el registro del que salen estos datos:{' '}
+      <Externo href="https://filtraciones.ar/">filtraciones.ar</Externo>. Las correcciones se arreglan
+      ahí y llegan a este sitio en la siguiente actualización. No publicamos un correo de contacto
+      propio: preferimos no prometer un canal que no atendemos.
+    </p>
+    <p>
+      Si lo que necesitás es reclamar por tus datos, la autoridad de aplicación de la ley de datos
+      personales en Argentina es la{' '}
+      <Externo href={AAIP_URL}>Agencia de Acceso a la Información Pública</Externo>.
+    </p>
+
+    <h2 id="datos">De dónde salen los datos</h2>
+    <p>
+      De las fichas revisadas del registro público de{' '}
+      <Externo href="https://filtraciones.ar/">filtraciones.ar</Externo>, cada una con sus fuentes
+      enlazadas. Este sitio no mantiene una segunda lista: lee la misma, y las cifras de{' '}
+      <a href="/estadisticas/">estadísticas</a> se cuentan sobre ella, no se cargan a mano.
+    </p>
+    <p>
+      Una aclaración que vale para todo el registro: son los casos documentados, no todos los que
+      ocurrieron. Que una organización no aparezca no significa que no haya tenido una brecha.
+    </p>
+
+    <h2 id="creditos">Créditos y licencias</h2>
+    <ul>
+      <li>
+        El diseño y buena parte del código de la interfaz son de{' '}
+        <Externo href="https://brechas.es/">brechas.es</Externo>, creado por midudev, bajo licencia
+        MIT. Esta es la edición argentina basada en ese proyecto: el mérito del diseño es suyo, los
+        datos y los textos de los casos son del registro argentino.
+      </li>
+      <li>
+        Las tipografías Registro Serif y Registro Sans vienen de ese mismo proyecto, con licencia SIL
+        Open Font License.
+      </li>
+      <li>Los datos, del registro público de filtraciones.ar.</li>
+      <li>Sin patrocinadores, sin publicidad, sin cookies y sin rastreo.</li>
+    </ul>
+    <p class="note">
+      Es información general, no asesoramiento legal. Las marcas y nombres de las organizaciones
+      mencionadas pertenecen a sus titulares y se usan para informar sobre casos documentados.
+    </p>
+  </article>
+</Layout>

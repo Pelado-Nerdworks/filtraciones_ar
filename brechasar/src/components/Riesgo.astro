@@ -1,0 +1,22 @@
+---
+// Las barras de intensidad del riesgo, con las clases level0–level3 de brechas.es (MIT).
+// El nivel lo decide el registro: r4 → level0 «Muy alto» … r1 → level3 «Bajo».
+//
+// El tono lo decide la verificación, no el nivel. Si nadie confirmó el caso, las
+// mismas barras se dibujan en gris: la altura sigue diciendo cuán grave sería,
+// y el color deja de afirmar que ya pasó. El texto no cambia nunca, así que
+// «Muy alto» se sigue leyendo igual en pantalla, en escala de grises y al
+// imprimir.
+import { nivelRiesgo, RISK_LABEL, type RiskDisplay, type RiskLevel } from '../lib/registro.ts'
+
+interface Props {
+  riesgo: RiskLevel
+  /** `oculto` lo resuelve quien llama: este componente nunca dibuja nada vacío. */
+  tono?: Exclude<RiskDisplay, 'oculto'>
+}
+const { riesgo, tono = 'confirmado' } = Astro.props
+---
+
+<span class:list={['risk', 'level' + nivelRiesgo(riesgo), tono === 'potencial' && 'risk-pot']}>
+  {tono === 'potencial' && <span class="sr">Riesgo potencial:&nbsp;</span>}{RISK_LABEL[riesgo]}
+</span>

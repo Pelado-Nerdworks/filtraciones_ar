@@ -1,0 +1,37 @@
+---
+/**
+ * Breadcrumb trail. The "Filtraciones" step carries `data-volver`, so the
+ * client script can point it at the filtered listing the reader came from.
+ */
+interface Crumb {
+  readonly label: string;
+  /** Absent on the current page, which is not a link. */
+  readonly href?: string;
+  /** Marks the step that returns to the listing. */
+  readonly isListing?: boolean;
+}
+
+interface Props {
+  crumbs: readonly Crumb[];
+}
+
+const { crumbs } = Astro.props;
+---
+
+<nav class="migas" aria-label="Ruta de navegación">
+  <ol>
+    {
+      crumbs.map((crumb) =>
+        crumb.href === undefined ? (
+          <li aria-current="page">{crumb.label}</li>
+        ) : (
+          <li>
+            <a href={crumb.href} data-volver={crumb.isListing ? '' : undefined}>
+              {crumb.label}
+            </a>
+          </li>
+        ),
+      )
+    }
+  </ol>
+</nav>

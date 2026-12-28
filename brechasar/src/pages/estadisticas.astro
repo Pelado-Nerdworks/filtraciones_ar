@@ -1,0 +1,118 @@
+---
+/**
+ * Las cifras del registro, con las barras de brechas.es (estadisticas.css y
+ * cifras.css, MIT).
+ *
+ * Todo se cuenta acá mismo sobre las fichas publicadas. No hay una segunda
+ * tabla de totales que alguien pueda olvidarse de actualizar, y lo que no se
+ * puede contar con honestidad —cuánta gente quedó alcanzada en total— no
+ * aparece.
+ */
+import Layout from '../components/Layout.astro'
+import '../styles/estadisticas.css'
+import '../styles/cifras.css'
+import '../styles/articulo.css'
+import Barras from '../components/Barras.astro'
+import Icon from '../components/Icon.astro'
+import {
+  BRECHAS,
+  DATA_SOURCE_SHORT,
+  REGISTER_GENERATED_AT,
+  fecha,
+} from '../lib/registro.ts'
+import {
+  porAnio,
+  porDato,
+  porRiesgoConteo,
+  porSector,
+  porVerificacion,
+  resumen,
+} from '../lib/estadisticas.ts'
+import { conMarca } from '../lib/seo.ts'
+
+const { brechas, organizaciones, sectores, anios, primera, ultima } = resumen()
+const actualizado = REGISTER_GENERATED_AT.slice(0, 10)
+const claves: [valor: string, titulo: string, nota: string][] = [
+  [String(brechas), 'brechas documentadas', 'Casos con resumen revisado y fuentes públicas.'],
+  [String(organizaciones), 'organizaciones', 'Empresas y organismos alcanzados.'],
+  [String(sectores), 'sectores', 'Actividades alcanzadas por algún caso.'],
+  [
+    String(anios),
+    anios === 1 ? 'año con casos' : 'años con casos',
+    `Del ${fecha(primera)} al ${fecha(ultima)}.`,
+  ],
+]
+---
+
+<Layout
+  title={conMarca('Estadísticas del registro')}
+  description="Cuántas brechas hay registradas en Argentina, de qué años, con qué riesgo, en qué sectores y con qué tipos de dato expuestos."
+  modified={actualizado}
+>
+  <article class="estadisticas">
+    <a class="back" href="/">
+      <Icon name="back" />
+      Portada
+    </a>
+    <h1>Estadísticas del registro</h1>
+    <p>
+      Todas estas cifras se cuentan sobre {DATA_SOURCE_SHORT}. Son los casos documentados, no todos los
+      que ocurrieron: que un sector aparezca poco puede querer decir que se publica poco, no que esté
+      más seguro.
+    </p>
+    <dl class="claves">
+      {claves.map(([valor, titulo, nota]) => (
+        <div>
+          <dt>{titulo}</dt>
+          <dd>
+            <b>{valor}</b>
+            <small>{nota}</small>
+          </dd>
+        </div>
+      ))}
+    </dl>
+
+    <section aria-labelledby="por-anio">
+      <h2 id="por-anio">Por año</h2>
+      <p>Fecha del caso, no la del día en que se publicó la ficha.</p>
+      <Barras datos={porAnio()} total={brechas} />
+    </section>
+
+    <section aria-labelledby="por-riesgo">
+      <h2 id="por-riesgo">Por riesgo</h2>
+      <p>
+        El riesgo sale de los tipos de dato expuestos. <a href="/criterios/#riesgo">Cómo lo estimamos</a>.
+      </p>
+      <Barras datos={porRiesgoConteo()} total={brechas} />
+    </section>
+
+    <section aria-labelledby="por-sector">
+      <h2 id="por-sector">Por sector</h2>
+      <Barras datos={porSector()} total={brechas} />
+    </section>
+
+    <section aria-labelledby="por-dato">
+      <h2 id="por-dato">Por tipo de dato expuesto</h2>
+      <p>
+        Estas cifras suman más que el total de brechas: un caso que expuso el DNI y el teléfono cuenta
+        en los dos. El porcentaje es sobre las {brechas} brechas, no sobre la suma de las filas.
+      </p>
+      <Barras datos={porDato()} total={brechas} />
+    </section>
+
+    <section aria-labelledby="por-verificacion">
+      <h2 id="por-verificacion">Por verificación</h2>
+      <p>
+        Es un eje aparte del riesgo: un caso grave puede estar sin confirmar.{' '}
+        <a href="/criterios/#verificacion">Qué significa cada estado</a>.
+      </p>
+      <Barras datos={porVerificacion()} total={brechas} />
+    </section>
+
+    <p class="note">
+      Última actualización del registro: <time datetime={actualizado}>{fecha(actualizado)}</time>.{' '}
+      <a href="/brechas/">Ver las {BRECHAS.length} brechas</a> o leer{' '}
+      <a href="/criterios/">cómo trabajamos</a>.
+    </p>
+  </article>
+</Layout>

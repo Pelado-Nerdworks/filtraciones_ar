@@ -1,0 +1,2419 @@
+.mobile-label { display: none; }
+/*
+ * Registro v3 identity, ported from identidad-v3/filtraciones-ar-maqueta-v3.html.
+ *
+ * Only system font stacks: no remote fonts, no network requests at runtime.
+ * Colour is reserved for risk; it never carries any other meaning, and every
+ * state that uses colour also carries a text label.
+ */
+
+:root {
+  --papel: #f7f6f3;
+  --alto: #ffffff;
+  --tinta: #15161a;
+  --suave: #5b5f66;
+  --linea: #e3e1dc;
+  --archivo: #17457a;
+  --celeste: #4a8bc2;
+  --oro: #b07d0d;
+
+  /* Risk palette. r4 is the worst. All four pass 4.5:1 against white text. */
+  --r4: #b3261e;
+  --r3: #b55a14;
+  --r2: #8a6d10;
+  --r1: #2f6b46;
+
+  --serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+  --sans: Inter, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  /* The one-line-per-anchor jump is distracting; keep it off when asked. */
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--papel);
+  color: var(--tinta);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--serif);
+  font-weight: 600;
+  margin: 0;
+}
+
+a {
+  color: var(--archivo);
+}
+
+/* A single, consistent focus ring for everything that can be focused. */
+:where(a, button, input, select, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--archivo);
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+
+/* Visible only to screen readers, and to keyboard users once focused. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  left: 12px;
+  top: -60px;
+  z-index: 10;
+  background: var(--tinta);
+  color: #fff;
+  padding: 9px 14px;
+  border-radius: 4px;
+  text-decoration: none;
+  font-size: 14px;
+  transition: top 0.18s var(--ease);
+}
+
+.skip-link:focus-visible {
+  top: 12px;
+  outline-color: var(--oro);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skip-link {
+    transition: none;
+  }
+}
+
+.wrap {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.seccion {
+  margin: 0 0 14px;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #55585e;
+  font-weight: 600;
+}
+
+/* ============================= chips ============================= */
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 3px;
+  white-space: nowrap;
+  line-height: 1.5;
+}
+
+.chip--riesgo {
+  color: #fff;
+}
+
+.chip--r4 {
+  background: var(--r4);
+}
+.chip--r3 {
+  background: var(--r3);
+}
+.chip--r2 {
+  background: var(--r2);
+}
+.chip--r1 {
+  background: var(--r1);
+}
+
+/*
+ * The same level, for a case nobody confirmed. No red fill: the fill is read as
+ * the headline of the case, and here the level depends on a confirmation that
+ * has not arrived. Neutral ink on paper, 1.5px border, so it still reads as a
+ * badge in greyscale and at 4.5:1 or better against the two backgrounds the
+ * chips sit on (--papel and --alto). The word «potencial» travels with it in
+ * the screen-reader prefix and, on the ficha, in the sentence beside it.
+ */
+.chip--riesgo-pot {
+  background: transparent;
+  /* --tinta on paper: 18.08:1 text, --suave border 5.94:1. Both thresholds met
+     (4.5:1 text, 3:1 border) and no tone of the risk palette is used. */
+  color: var(--tinta);
+  border: 1.5px solid var(--suave);
+  font-weight: 600;
+  /* Ancla del texto para lectores de pantalla, que va en posición absoluta: sin
+     esto lo posiciona el documento y puede estirar el ancho de la página. */
+  position: relative;
+}
+
+/*
+ * Placeholder in the risk column of a denied case. The cell stays in the table
+ * so the five columns keep their widths; the dash is an image with a label,
+ * which is what a screen reader reads instead of an empty cell.
+ */
+.sin-riesgo {
+  color: var(--suave);
+  font-weight: 600;
+}
+
+/*
+ * Verification chips use border style, not colour, to tell states apart, so they
+ * survive greyscale printing and colour-vision differences.
+ */
+.chip--ver {
+  background: transparent;
+  color: var(--tinta);
+  font-weight: 500;
+}
+
+.chip--verified {
+  border: 1.5px solid var(--tinta);
+}
+.chip--org-confirmed {
+  border: 1.5px solid var(--suave);
+  color: var(--suave);
+}
+.chip--in-review {
+  border: 1.5px dashed var(--tinta);
+}
+.chip--reported {
+  border: 1.5px dotted var(--suave);
+  color: var(--suave);
+}
+/*
+ * Was #73787e text (4.45:1) on a #9aa0a6 border (2.64:1): both under the
+ * thresholds. --suave gives 5.94:1 text and 5.94:1 border, and the dashed
+ * border keeps it apart from the dotted `reported` in greyscale and in print.
+ */
+.chip--unconfirmed {
+  border: 1.5px dashed var(--suave);
+  color: var(--suave);
+}
+/*
+ * A denial is the one fact that cancels the alarm, so it is the only
+ * verification chip with a fill — and the heaviest element of its row.
+ *
+ * The fill is --tinta, not a colour: this file opens with "colour is reserved
+ * for risk", and ink is the only tone of the system heavier than --r4 without
+ * inventing a meaning. White on #15161a is 18.08:1, where the pale grey it
+ * replaces was 3.22:1 text over a 1.65:1 border, both below WCAG AA. The border
+ * stays declared so the chip keeps exactly the box of the risk chip beside it.
+ */
+.chip--denied {
+  background: var(--tinta);
+  border: 1.5px solid var(--tinta);
+  color: #fff;
+  font-weight: 600;
+}
+
+/* ============================= header ============================= */
+
+.site-header {
+  background: var(--papel);
+  border-bottom: 1px solid var(--linea);
+}
+
+.site-header__inner {
+  padding: 18px 20px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+.site-header__h1 {
+  margin: 0;
+  line-height: 1;
+}
+
+.bajada {
+  font-size: 13px;
+  color: var(--suave);
+  margin-top: 5px;
+  max-width: 44ch;
+}
+
+.site-nav {
+  display: flex;
+  gap: 20px;
+  font-size: 13.5px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-nav a {
+  position: relative;
+  color: var(--tinta);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  padding-bottom: 1px;
+}
+
+/*
+ * WCAG 2.2 target size (2.5.8) without touching the approved header: the text
+ * box is only 17px tall, so an invisible overlay centred on the link raises
+ * the clickable area to 24px. It is absolutely positioned, so nothing in the
+ * header moves, and the 20px gap between items keeps the areas from
+ * overlapping each other.
+ */
+.site-nav a::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 24px;
+  transform: translateY(-50%);
+}
+
+.site-nav a:hover {
+  border-bottom-color: var(--archivo);
+  color: var(--archivo);
+}
+
+.site-header__meta {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--suave);
+  text-align: right;
+}
+
+/* ============================= logo ============================= */
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  text-decoration: none;
+  color: inherit;
+}
+
+.logo svg {
+  display: block;
+  /* `--logo-size` comes from the Logo component; 32px is the header default. */
+  height: var(--logo-size, 32px);
+  width: auto;
+  flex: none;
+}
+
+.logo__palabra {
+  font-family: var(--serif);
+  font-size: 25px;
+  font-weight: 600;
+  letter-spacing: -0.012em;
+  color: var(--tinta);
+  line-height: 1;
+}
+
+.logo__palabra .ar {
+  color: var(--archivo);
+}
+
+.logo__dato {
+  transform-box: view-box;
+  transform-origin: center;
+}
+
+/*
+ * Decorative hover: the data squares drift a little. Declared only when the
+ * system does not ask for reduced motion, so nothing animates otherwise.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .logo__dato {
+    transition:
+      transform 0.42s var(--ease),
+      opacity 0.42s var(--ease);
+  }
+  .logo:hover .logo__dato,
+  .logo:focus-visible .logo__dato {
+    transform: translateX(2.4px);
+  }
+  .logo:hover .logo__dato[data-far],
+  .logo:focus-visible .logo__dato[data-far] {
+    transform: translateX(3.6px);
+    opacity: 0.14;
+  }
+  .logo__dato:nth-of-type(2) {
+    transition-delay: 0.04s;
+  }
+  .logo__dato:nth-of-type(3) {
+    transition-delay: 0.08s;
+  }
+  .logo__dato:nth-of-type(4) {
+    transition-delay: 0.12s;
+  }
+  .logo__dato:nth-of-type(5) {
+    transition-delay: 0.16s;
+  }
+  .logo__dato:nth-of-type(6) {
+    transition-delay: 0.06s;
+  }
+  .logo__dato:nth-of-type(7) {
+    transition-delay: 0.1s;
+  }
+}
+
+/* ============================= main ============================= */
+
+.main {
+  padding: 30px 0 48px;
+}
+
+.panel {
+  background: var(--alto);
+  border: 1px solid var(--linea);
+  border-radius: 5px;
+}
+
+/* scope notice: what the register is and is not */
+.aviso-datos {
+  font-size: 13px;
+  color: #4a4a4a;
+  background: #fffbe8;
+  border: 1px solid #e6dca8;
+  padding: 10px 14px;
+  border-radius: 4px;
+  margin: 0 0 24px;
+}
+
+/* ============================= search ============================= */
+
+.buscador {
+  max-width: 720px;
+}
+
+.buscador__campo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1.5px solid var(--tinta);
+  background: var(--alto);
+  border-radius: 4px;
+  padding: 0 16px;
+}
+
+.buscador__campo:focus-within {
+  outline: 2px solid var(--archivo);
+  outline-offset: 2px;
+}
+
+.buscador__campo input {
+  flex: 1;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 16px;
+  color: var(--tinta);
+  padding: 13px 0;
+  min-width: 0;
+}
+
+/* The wrapper already draws the ring; a second one on the input looks broken. */
+.buscador__campo input:focus-visible {
+  outline: none;
+}
+
+.buscador__campo input::placeholder {
+  color: #8a8e94;
+}
+
+.kbd {
+  font-family: var(--mono);
+  font-size: 11px;
+  border: 1px solid var(--linea);
+  background: var(--papel);
+  border-radius: 3px;
+  padding: 1px 6px;
+  color: var(--suave);
+}
+
+.buscador__limpiar {
+  border: 0;
+  background: transparent;
+  color: var(--suave);
+  font: inherit;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 4px;
+}
+
+.buscador__limpiar:hover {
+  color: var(--tinta);
+}
+
+.hint {
+  font-size: 12.5px;
+  color: var(--suave);
+  margin-top: 7px;
+  max-width: 720px;
+}
+
+/* ============================= chart ============================= */
+
+.grafico {
+  margin-top: 34px;
+  padding: 18px 20px 12px;
+}
+
+.grafico__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.grafico__t {
+  font-family: var(--serif);
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.grafico__n {
+  font-size: 12px;
+  color: var(--suave);
+  max-width: 68ch;
+}
+
+/*
+ * One bar per month, grouped by year. Three measurements drive the whole block
+ * and the value axis is positioned from them, so the ticks, the guide lines and
+ * the top of the bars line up at any size:
+ *   --barras-h      total height of the plot, value strip included
+ *   --barras-valor  the strip above the bars where the figures are printed
+ *   --barras-gap    the space that separates one year from the next
+ */
+.grafico {
+  --barras-h: 132px;
+  --barras-valor: 14px;
+  --barras-gap: 10px;
+}
+
+.grafico__plot {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+/* Value axis: the ticks sit on their own guide line, not between them. */
+.barras__escala {
+  position: relative;
+  flex: 0 0 auto;
+  width: 1.4em;
+  height: calc(var(--barras-h) - var(--barras-valor));
+  margin: var(--barras-valor) 0 0;
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--suave);
+}
+
+.barras__escala span {
+  position: absolute;
+  right: 0;
+  transform: translateY(-50%);
+  line-height: 1;
+}
+
+.barras__stack {
+  flex: 1;
+  min-width: 0;
+}
+
+.barras__area {
+  position: relative;
+}
+
+.barras__guias {
+  position: absolute;
+  inset: var(--barras-valor) 0 0;
+  pointer-events: none;
+}
+
+.barras__guias span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px solid #ebe7dd;
+}
+
+.barras {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--barras-gap);
+  height: var(--barras-h);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  position: relative;
+}
+
+.barras__anio {
+  display: flex;
+  min-width: 0;
+  height: 100%;
+}
+
+/*
+ * Bars ship as inert spans and the client script upgrades them to buttons that
+ * filter by year. Only the button form gets a pointer cursor and hover feedback,
+ * so with JavaScript off nothing looks clickable. The button is the year group:
+ * the listing filters by year, so twelve monthly buttons per year would be a
+ * dozen focus stops for one action.
+ */
+.barras__btn {
+  width: 100%;
+  height: 100%;
+  display: block;
+  border: 0;
+  background: transparent;
+  padding: 0;
+}
+
+button.barras__btn {
+  cursor: pointer;
+}
+
+.barras__meses {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 100%;
+}
+
+.barras__mes {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.barras__valor {
+  height: var(--barras-valor);
+  line-height: var(--barras-valor);
+  font-family: var(--mono);
+  font-size: 10px;
+  text-align: center;
+  color: var(--suave);
+}
+
+.barras__track {
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+}
+
+.barras__fill {
+  display: block;
+  width: 100%;
+  background: #c9ccd1;
+  border-radius: 1px 1px 0 0;
+}
+
+/* A month with no case keeps a faint mark, so the gap reads as "nothing here"
+   rather than as a missing column. */
+.barras__mes[data-vacio] .barras__fill {
+  min-height: 2px;
+  background: #e3dfd4;
+}
+
+button.barras__btn:hover .barras__fill {
+  background: #a9adb4;
+}
+
+.barras__btn[aria-pressed='true'] .barras__fill {
+  background: var(--archivo);
+}
+
+.barras__btn[aria-pressed='true'] .barras__mes[data-vacio] .barras__fill {
+  background: #b9c4d4;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .barras__fill {
+    transition: background-color 0.24s var(--ease);
+  }
+}
+
+.barras__ejes {
+  display: flex;
+  gap: var(--barras-gap);
+  margin: 0;
+  border-top: 1px solid var(--linea);
+  padding-top: 5px;
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--suave);
+}
+
+.barras__ejes-anio {
+  display: flex;
+  gap: 2px;
+  min-width: 0;
+}
+
+.barras__ejes-mes {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+}
+
+.barras__anios {
+  display: flex;
+  gap: var(--barras-gap);
+  margin: 2px 0 0;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--suave);
+}
+
+.barras__anios span {
+  min-width: 0;
+  text-align: center;
+}
+
+/* ============================= KPIs ============================= */
+
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background: var(--linea);
+  border: 1px solid var(--linea);
+  border-radius: 5px;
+  overflow: hidden;
+  margin-top: 26px;
+}
+
+.kpi {
+  background: var(--alto);
+  padding: 16px 18px;
+}
+
+.kpi b {
+  display: block;
+  font-family: var(--mono);
+  font-size: 30px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.kpi span {
+  font-size: 13px;
+}
+
+.kpi em {
+  display: block;
+  font-style: normal;
+  font-size: 11.5px;
+  color: var(--suave);
+  margin-top: 3px;
+}
+
+/* ============================= latest cards ============================= */
+
+.fichas {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-top: 14px;
+  padding: 0;
+  list-style: none;
+}
+
+.ficha {
+  background: var(--alto);
+  border: 1px solid var(--linea);
+  border-radius: 5px;
+  padding: 14px;
+}
+
+.ficha__org {
+  font-family: var(--serif);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.ficha__datos {
+  font-size: 13px;
+  color: var(--suave);
+  margin: 6px 0 11px;
+  min-height: 40px;
+}
+
+.ficha__pie {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.ficha__f {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--suave);
+  margin-top: 9px;
+}
+
+/* ============================= filters + table ============================= */
+
+.filtros {
+  margin-top: 34px;
+  border: 1px solid var(--linea);
+  background: var(--alto);
+  border-radius: 5px 5px 0 0;
+  padding: 14px 18px;
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  align-items: flex-end;
+}
+
+.filtro {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.filtro label {
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--suave);
+  font-weight: 600;
+}
+
+.filtro select {
+  font: inherit;
+  font-size: 13px;
+  border: 1px solid var(--linea);
+  background: var(--papel);
+  color: var(--tinta);
+  border-radius: 3px;
+  padding: 5px 11px;
+}
+
+/*
+ * «Confirmados o verificados» mide unos 150px a 13px, y es la opción que más
+ * importa del filtro: si el control es más angosto, el valor elegido se corta
+ * justo ahí. 178px = texto + relleno + flecha.
+ */
+#filtro-estado {
+  min-width: 178px;
+}
+
+.filtros__limpiar {
+  margin-left: auto;
+  font-size: 12.5px;
+  color: var(--archivo);
+  background: transparent;
+  border: 0;
+  font-family: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+  padding: 6px 0;
+}
+
+.filtros__limpiar[hidden] {
+  display: none;
+}
+
+.tabla-caja {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--alto);
+  border: 1px solid var(--linea);
+  border-top: 0;
+  font-size: 13.5px;
+}
+
+caption {
+  text-align: left;
+  font-size: 12.5px;
+  color: var(--suave);
+  padding: 10px 14px;
+  border: 1px solid var(--linea);
+  border-top: 0;
+  border-bottom: 0;
+  background: var(--alto);
+}
+
+th {
+  text-align: left;
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--suave);
+  font-weight: 600;
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--linea);
+  background: #fbfaf8;
+  white-space: nowrap;
+}
+
+td {
+  padding: 11px 14px;
+  border-bottom: 1px solid #efeeea;
+  vertical-align: top;
+}
+
+td.fecha {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--suave);
+  white-space: nowrap;
+}
+
+td.org {
+  font-weight: 600;
+}
+
+td.dat {
+  color: var(--suave);
+}
+
+tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+tbody tr[hidden] {
+  display: none;
+}
+
+.sin-resultados {
+  border: 1px solid var(--linea);
+  border-top: 0;
+  background: var(--alto);
+  padding: 28px 18px;
+  text-align: center;
+  color: var(--suave);
+  font-size: 14px;
+}
+
+.sin-resultados[hidden] {
+  display: none;
+}
+
+.sin-resultados b {
+  display: block;
+  color: var(--tinta);
+  font-family: var(--serif);
+  font-size: 17px;
+  margin-bottom: 4px;
+}
+
+.tabla-pie {
+  text-align: center;
+  padding: 13px;
+  background: #fbfaf8;
+  border: 1px solid var(--linea);
+  border-top: 0;
+  border-radius: 0 0 5px 5px;
+  font-size: 13.5px;
+  color: var(--suave);
+}
+
+/* ============================= methodology ============================= */
+
+.dos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 34px;
+}
+
+.caja {
+  background: var(--alto);
+  border: 1px solid var(--linea);
+  border-radius: 5px;
+  padding: 18px 20px;
+}
+
+.caja h3 {
+  font-size: 17px;
+  margin: 0 0 4px;
+}
+
+.caja > p {
+  font-size: 13px;
+  color: var(--suave);
+  margin: 0 0 12px;
+}
+
+.caja ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 13px;
+}
+
+.caja li {
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+  padding: 5px 0;
+  border-top: 1px solid #f1f0ec;
+}
+
+.caja li:first-child {
+  border-top: 0;
+}
+
+.caja__detalle {
+  color: var(--suave);
+  font-size: 12.5px;
+}
+
+.alcance {
+  margin-top: 18px;
+  border-left: 3px solid var(--tinta);
+  background: #fbfaf8;
+  padding: 12px 16px;
+  font-size: 13px;
+  color: #3a3d42;
+}
+
+.guias {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-top: 14px;
+  padding: 0;
+  list-style: none;
+}
+
+.guia a {
+  background: var(--alto);
+  border: 1px solid var(--linea);
+  border-radius: 4px;
+  padding: 11px 13px;
+  font-size: 13.5px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  text-decoration: none;
+  color: var(--tinta);
+}
+
+.guia a:hover {
+  border-color: var(--archivo);
+  color: var(--archivo);
+}
+
+.guia i {
+  font-style: normal;
+  color: var(--archivo);
+}
+
+/* ===================== inner pages: stats + method ===================== */
+
+.pagina__t {
+  font-size: 30px;
+  line-height: 1.2;
+  margin: 4px 0 0;
+  max-width: 24ch;
+}
+
+.pagina__bajada {
+  font-size: 15px;
+  color: #3a3d42;
+  margin: 10px 0 0;
+  max-width: 66ch;
+}
+
+.bloque {
+  margin-top: 34px;
+  background: var(--alto);
+  border: 1px solid var(--linea);
+  border-radius: 5px;
+  padding: 18px 20px 20px;
+}
+
+.bloque__t {
+  font-size: 19px;
+  margin: 0 0 6px;
+}
+
+.bloque__n,
+.texto {
+  font-size: 13.5px;
+  color: #3a3d42;
+  max-width: 68ch;
+  margin: 0 0 12px;
+}
+
+.bloque__n {
+  color: var(--suave);
+  font-size: 13px;
+}
+
+.bloque__pie {
+  font-size: 12.5px;
+  color: var(--suave);
+  margin: 12px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid #f1f0ec;
+  max-width: 68ch;
+}
+
+.mono {
+  font-family: var(--mono);
+  font-size: 0.92em;
+  background: var(--papel);
+  border: 1px solid var(--linea);
+  border-radius: 3px;
+  padding: 0 4px;
+}
+
+/* --------------------------- distribution bars --------------------------- */
+
+.dist {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+}
+
+.dist__fila {
+  display: grid;
+  grid-template-columns: minmax(9rem, 15rem) 1fr 3.5rem 4rem;
+  align-items: center;
+  gap: 12px;
+  padding: 5px 0;
+  border-top: 1px solid #f1f0ec;
+  font-size: 13px;
+}
+
+.dist__fila:first-child {
+  border-top: 0;
+}
+
+.dist__rotulo {
+  min-width: 0;
+}
+
+.dist__pista {
+  display: block;
+  background: #f1f0ec;
+  border-radius: 2px;
+  height: 14px;
+  overflow: hidden;
+}
+
+.dist__barra {
+  display: block;
+  height: 100%;
+  background: #9aa3ad;
+  border-radius: 2px;
+}
+
+/* Only the risk cut is coloured, and it uses the same palette as the chips. */
+.dist__barra--r4 {
+  background: var(--r4);
+}
+.dist__barra--r3 {
+  background: var(--r3);
+}
+.dist__barra--r2 {
+  background: var(--r2);
+}
+.dist__barra--r1 {
+  background: var(--r1);
+}
+
+.dist__n,
+.dist__pct {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.dist__n {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.dist__pct {
+  font-size: 12px;
+  color: var(--suave);
+}
+
+/* ------------------------------ data tables ------------------------------ */
+
+.tabla-ancha {
+  overflow-x: auto;
+  margin-top: 14px;
+}
+
+.tabla-datos {
+  border-radius: 4px;
+}
+
+.tabla-datos caption {
+  border: 0;
+  padding: 0 0 8px;
+  background: transparent;
+  font-size: 12px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+.tabla-datos th[scope='row'] {
+  text-align: left;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 13.5px;
+  color: var(--tinta);
+  background: transparent;
+  border-bottom: 1px solid #efeeea;
+  white-space: normal;
+  vertical-align: top;
+}
+
+.tabla-datos th[scope='col'].num {
+  text-align: right;
+}
+
+.tabla-datos td.num {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.tabla-datos td.num--fuerte {
+  font-weight: 600;
+  color: var(--tinta);
+}
+
+.tabla-datos tbody tr:last-child th,
+.tabla-datos tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* ---------------------------- method page bits ---------------------------- */
+
+.indice {
+  margin-top: 26px;
+  background: var(--alto);
+  border: 1px solid var(--linea);
+  border-radius: 5px;
+  padding: 14px 18px;
+}
+
+.indice h2 {
+  font-family: var(--sans);
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--suave);
+  margin: 0 0 8px;
+}
+
+.indice ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 18px;
+  font-size: 13.5px;
+}
+
+/*
+ * The index is a dense grid of links, so the 24px minimum target of WCAG 2.5.8
+ * has to come from padding: there is not enough space around them for the
+ * spacing exception to apply.
+ */
+.indice a {
+  display: inline-block;
+  min-height: 24px;
+  line-height: 24px;
+}
+
+.estados {
+  list-style: none;
+  margin: 14px 0 12px;
+  padding: 0;
+}
+
+.estados li {
+  display: grid;
+  grid-template-columns: 15rem 1fr;
+  gap: 14px;
+  align-items: start;
+  padding: 9px 0;
+  border-top: 1px solid #f1f0ec;
+}
+
+.estados li:first-child {
+  border-top: 0;
+}
+
+.estados p {
+  margin: 0;
+  font-size: 13px;
+  color: #3a3d42;
+}
+
+.lista {
+  margin: 0 0 12px;
+  padding-left: 1.1rem;
+  font-size: 13.5px;
+  color: #3a3d42;
+  max-width: 68ch;
+}
+
+.lista li {
+  margin-bottom: 7px;
+}
+
+.lista--fuerte li {
+  margin-bottom: 10px;
+}
+
+.datos-sueltos {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background: var(--linea);
+  border: 1px solid var(--linea);
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+.datos-sueltos li {
+  background: var(--alto);
+  padding: 14px 16px;
+}
+
+.datos-sueltos b {
+  display: block;
+  font-family: var(--mono);
+  font-size: 24px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.datos-sueltos span {
+  display: block;
+  font-size: 12.5px;
+  color: var(--suave);
+  margin-top: 4px;
+}
+
+/* Current page in the main navigation. */
+.site-nav a[aria-current='page'] {
+  color: var(--archivo);
+  border-bottom-color: var(--archivo);
+  font-weight: 600;
+}
+
+/* ============================= footer ============================= */
+
+.site-footer {
+  border-top: 1px solid var(--linea);
+  padding: 24px 20px;
+  background: #fbfaf8;
+}
+
+.site-footer__inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+
+.site-footer__cols {
+  display: flex;
+  gap: 46px;
+  font-size: 13px;
+  flex-wrap: wrap;
+}
+
+.site-footer__cols h2 {
+  font-family: var(--sans);
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--suave);
+  margin-bottom: 6px;
+}
+
+.site-footer__cols ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/*
+ * Same rule as the header: these were 23px tall. The extra padding is split
+ * above and below the text, so the words stay exactly where they were and the
+ * column grows by about a pixel per link. Stacked blocks touch but never
+ * overlap, which is what 2.5.8 asks for.
+ */
+.site-footer__cols a {
+  display: block;
+  color: var(--tinta);
+  text-decoration: none;
+  padding: 2px 0;
+  min-height: 24px;
+}
+
+.site-footer__cols a:hover {
+  color: var(--archivo);
+  text-decoration: underline;
+}
+
+/* Credit and contact line. Its links are inline, so they keep the underline
+   instead of the block treatment the column links get. */
+.site-footer__credito {
+  font-size: 12.5px;
+  color: var(--suave);
+  margin: 10px 0 0;
+  max-width: 44ch;
+}
+
+.site-footer__credito a {
+  color: var(--archivo);
+}
+
+/* ===================== report a case: form without a backend =====================
+ * The form builds a mailto: draft in the reader's own client; nothing is posted
+ * anywhere. The address is printed above the fields, so the path still works
+ * with the script off, and the inputs follow the search box: 16px text, so iOS
+ * does not zoom in on focus, and a visible focus ring from the base rule.
+ */
+
+.reportar {
+  margin-top: 34px;
+}
+
+.reportar__n {
+  font-size: 13.5px;
+  color: #3a3d42;
+  margin: 0 0 10px;
+  max-width: 68ch;
+}
+
+.reportar__form {
+  background: var(--alto);
+  border: 1px solid var(--linea);
+  border-radius: 5px;
+  padding: 16px 18px;
+  max-width: 640px;
+  margin-top: 14px;
+}
+
+.reportar__campo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0 0 14px;
+}
+
+.reportar__campo label {
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--suave);
+  font-weight: 600;
+}
+
+.reportar__opcional {
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 400;
+}
+
+.reportar__campo input,
+.reportar__campo textarea {
+  font: inherit;
+  font-size: 16px;
+  color: var(--tinta);
+  background: var(--papel);
+  border: 1.5px solid var(--linea);
+  border-radius: 4px;
+  padding: 9px 12px;
+  width: 100%;
+  min-width: 0;
+}
+
+.reportar__campo textarea {
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.reportar__campo input::placeholder,
+.reportar__campo textarea::placeholder {
+  color: #8a8e94;
+}
+
+.reportar__acciones {
+  margin: 0;
+}
+
+.reportar__boton {
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--alto);
+  background: var(--archivo);
+  border: 1.5px solid var(--archivo);
+  border-radius: 4px;
+  padding: 10px 18px;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.reportar__boton:hover {
+  background: #123a61;
+}
+
+.reportar__estado {
+  font-size: 13px;
+  color: #3a3d42;
+  margin: 12px 0 0;
+}
+
+.reportar__estado[hidden] {
+  display: none;
+}
+
+/* ===================== ficha: detalle de una filtración =====================
+ * Ported from the approved ficha mockup. The mockup drove the mobile view with
+ * container queries on a standalone component; here the page is the document, so
+ * the same breakpoint lives in the responsive block below as a media query.
+ */
+
+.migas {
+  margin: 0 0 14px;
+}
+
+.migas ol {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  font-size: 13px;
+  color: var(--suave);
+}
+
+.migas li + li::before {
+  content: '›';
+  margin-right: 6px;
+  color: #8b8e94;
+}
+
+.migas [aria-current='page'] {
+  color: var(--suave);
+}
+
+.f-art {
+  padding-top: 6px;
+}
+
+.f-org {
+  margin: 0 0 6px;
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.org-link {
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.sector {
+  font-size: 13px;
+  color: var(--suave);
+}
+
+.f-art h1 {
+  font-family: var(--serif);
+  font-size: 34px;
+  line-height: 1.22;
+  font-weight: 600;
+  margin: 0 0 12px;
+  max-width: 21em;
+  letter-spacing: -0.005em;
+}
+
+.f-entrada {
+  font-family: var(--serif);
+  font-size: 19px;
+  line-height: 1.52;
+  color: #2d3036;
+  margin: 0 0 24px;
+  max-width: 36em;
+}
+
+/* The approved summary, printed whole under the heading. Serif like the
+   standfirst, a notch smaller, and a left rule so a reader sees at a glance
+   that it is the register's own text rather than our commentary. */
+.f-resumen {
+  font-family: var(--serif);
+  font-size: 18px;
+  line-height: 1.6;
+  color: #2d3036;
+  margin: 0 0 18px;
+  padding-left: 14px;
+  border-left: 3px solid var(--linea);
+  max-width: 36em;
+}
+
+/* The two axes and the date carry the same weight, as approved. */
+.estado {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  gap: 1px;
+  margin: 0 0 12px;
+  background: var(--linea);
+  border: 1px solid var(--linea);
+  border-radius: 5px;
+  overflow: hidden;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.e-item {
+  background: var(--alto);
+  padding: 11px 18px;
+}
+
+.estado dt {
+  font-size: 11.5px;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--suave);
+  font-weight: 700;
+  margin-bottom: 6px;
+  white-space: nowrap;
+}
+
+.estado dd {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 14px;
+}
+
+.estado time {
+  font-family: var(--mono);
+  font-size: 13px;
+}
+
+.e-ayuda {
+  font-size: 12.5px;
+}
+
+/*
+ * «Riesgo potencial si el caso se confirmara» is far longer than the other two
+ * labels: with the `nowrap` the strip inherits it would widen the whole grid and
+ * overflow a 320px screen. Only this label wraps; the short ones keep their line.
+ */
+.estado dt.e-dt--largo {
+  white-space: normal;
+  max-width: 18ch;
+}
+
+/* The condition the level hangs on, below the chip rather than beside it. */
+.e-nota {
+  flex-basis: 100%;
+  font-size: 12.5px;
+  color: var(--suave);
+}
+
+.aviso-ejes {
+  font-size: 13.5px;
+  color: var(--suave);
+  margin: 0 0 30px;
+  max-width: 48em;
+}
+
+/*
+ * The notice that the organization did not confirm the case. It sits between the
+ * heading and the approved summary, so it is read before anything the record
+ * claims, and it is plain markup in the built HTML: no script decides whether it
+ * appears.
+ *
+ * It borrows the notice family of `.aviso-datos` — the soft archival yellow and
+ * `--oro`, both already in the identity — and deliberately not a risk colour:
+ * colour on this site means risk and nothing else, and this says nothing about
+ * how serious the case is. What makes it prominent is weight, size and the bar
+ * on the left, which survive greyscale printing.
+ */
+.aviso-sc {
+  background: #fffbe8;
+  border: 1px solid #e6dca8;
+  border-left: 5px solid var(--oro);
+  border-radius: 4px;
+  padding: 14px 18px;
+  margin: 0 0 22px;
+  max-width: 48em;
+}
+
+.aviso-sc__t {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--tinta);
+}
+
+/* Decorative: the sentence next to it carries the whole meaning. */
+.aviso-sc__g {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--oro);
+  color: #fff;
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 22px;
+  text-align: center;
+  align-self: flex-start;
+}
+
+.aviso-sc__d {
+  margin: 8px 0 0;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: #4a4a4a;
+}
+
+.f-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 316px;
+  gap: 46px;
+  align-items: start;
+}
+
+.f-texto {
+  min-width: 0;
+  max-width: 40em;
+}
+
+.f-texto h2 {
+  font-family: var(--serif);
+  font-size: 25px;
+  font-weight: 600;
+  margin: 38px 0 10px;
+  padding-top: 18px;
+  border-top: 1px solid var(--linea);
+  line-height: 1.25;
+}
+
+.f-texto h2.sr-only {
+  border-top: 0;
+  padding-top: 0;
+  margin: 0;
+}
+
+.f-texto h3 {
+  font-family: var(--serif);
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0 0 4px;
+}
+
+.f-texto p {
+  margin: 0 0 14px;
+}
+
+.sub-h2 {
+  font-size: 14px;
+  color: var(--suave);
+  margin: 0 0 16px;
+}
+
+.lista-marca {
+  list-style: none;
+  margin: 0 0 18px;
+  padding: 0;
+}
+
+.lista-marca li {
+  position: relative;
+  padding: 8px 0 8px 30px;
+  border-top: 1px solid #efeeea;
+}
+
+.lista-marca li:first-child {
+  border-top: 0;
+}
+
+/* Decorative: the heading of each list already says what the marks mean. */
+.lista-marca li::before {
+  position: absolute;
+  left: 0;
+  top: 8px;
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.sabe li::before {
+  content: '✓';
+  color: #2f6b46;
+}
+
+.falta li::before {
+  content: '?';
+  color: #8a6d10;
+}
+
+.nota-falta {
+  font-size: 13.5px;
+  color: var(--suave);
+  border-left: 3px solid var(--linea);
+  padding-left: 14px;
+}
+
+.pasos {
+  list-style: none;
+  counter-reset: paso;
+  margin: 0;
+  padding: 0;
+}
+
+.pasos > li {
+  counter-increment: paso;
+  position: relative;
+  padding: 16px 0 16px 46px;
+  border-top: 1px solid var(--linea);
+}
+
+.pasos > li::before {
+  content: counter(paso);
+  position: absolute;
+  left: 0;
+  top: 16px;
+  width: 30px;
+  height: 30px;
+  border: 1.5px solid var(--tinta);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-family: var(--mono);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.crono {
+  list-style: none;
+  margin: 0 0 14px;
+  padding: 0;
+}
+
+.crono li {
+  display: grid;
+  grid-template-columns: 148px minmax(0, 1fr);
+  gap: 18px;
+  padding: 14px 0;
+  border-top: 1px solid #efeeea;
+}
+
+.crono li:first-child {
+  border-top: 0;
+}
+
+.crono time {
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--suave);
+  padding-top: 2px;
+}
+
+.crono p {
+  margin: 0 0 4px;
+}
+
+.crono .quien {
+  font-size: 12.5px;
+  color: var(--suave);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.fuentes {
+  margin: 0 0 20px;
+  padding-left: 26px;
+}
+
+.fuentes li {
+  padding: 10px 0;
+  border-top: 1px solid #efeeea;
+}
+
+.fuentes li:first-child {
+  border-top: 0;
+}
+
+.f-texto .fu-t {
+  margin: 0 0 3px;
+  font-weight: 600;
+}
+
+.f-texto .fu-m {
+  margin: 0 0 5px;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  color: var(--suave);
+}
+
+.f-texto .fu-d {
+  margin: 0;
+  font-size: 14.5px;
+  color: #34373d;
+}
+
+.f-side {
+  background: var(--alto);
+  border: 1px solid var(--linea);
+  border-radius: 5px;
+  padding: 18px 20px;
+}
+
+/*
+ * The panel follows the reading, but only on a window tall enough to show it
+ * whole. A sticky box taller than the viewport never scrolls, so its last rows
+ * and links become unreachable — which is exactly what happened at 715 px.
+ */
+@media (min-width: 761px) and (min-height: 960px) {
+  .f-side {
+    position: sticky;
+    top: 16px;
+  }
+}
+
+.f-side h2 {
+  font-family: var(--serif);
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0 0 12px;
+}
+
+.side-dl {
+  margin: 0 0 18px;
+}
+
+.side-dl > div {
+  padding: 9px 0;
+  border-top: 1px solid #efeeea;
+}
+
+.side-dl > div:first-child {
+  border-top: 0;
+}
+
+.side-dl dt {
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--suave);
+  font-weight: 700;
+  margin-bottom: 3px;
+}
+
+.side-dl dd {
+  margin: 0;
+  font-size: 14.5px;
+}
+
+.dd-nota {
+  display: block;
+  font-size: 12.5px;
+  color: var(--suave);
+  margin-top: 2px;
+}
+
+.side-acc {
+  list-style: none;
+  margin: 0 0 14px;
+  padding: 14px 0 0;
+  border-top: 1px solid var(--linea);
+  font-size: 14px;
+}
+
+.side-acc li {
+  padding: 4px 0;
+}
+
+.side-hist {
+  margin: 0;
+  font-size: 14px;
+  border-top: 1px solid var(--linea);
+  padding-top: 12px;
+}
+
+.volver-pie {
+  margin: 34px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--linea);
+  font-size: 14.5px;
+}
+
+.volver {
+  font-weight: 600;
+}
+
+.volver-nota {
+  display: block;
+  font-size: 13px;
+  color: var(--suave);
+  margin-top: 4px;
+}
+
+/*
+ * WCAG 2.2 target size (2.5.8), at every width, for the links that stand on
+ * their own rather than inside a sentence.
+ *
+ * Single-line links get an invisible 24 px overlay, the same technique the
+ * header navigation uses: the hit area grows and the approved layout does not
+ * move a pixel. Links that can wrap to a second line cannot use an overlay —
+ * it would only cover the first line box — so those grow their own box instead.
+ */
+.migas a,
+.e-ayuda,
+.side-acc a,
+.side-hist a,
+.volver {
+  position: relative;
+}
+
+.migas a::after,
+.e-ayuda::after,
+.side-acc a::after,
+.side-hist a::after,
+.volver::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 24px;
+  transform: translateY(-50%);
+}
+
+.ficha-link,
+.org-link {
+  display: inline-block;
+  min-height: 24px;
+}
+
+/* ============================= responsive ============================= */
+
+@media (max-width: 1000px) {
+  .fichas,
+  .guias {
+    grid-template-columns: 1fr 1fr;
+  }
+  .dos {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  .site-header__inner {
+    flex-direction: column;
+    gap: 14px;
+  }
+  .site-header__meta {
+    text-align: left;
+  }
+  .logo svg {
+    height: 24px;
+  }
+  .logo__palabra {
+    font-size: 18px;
+  }
+  .logo {
+    gap: 8px;
+  }
+  .kpis {
+    grid-template-columns: 1fr;
+  }
+  /*
+   * Narrow screens: no room for a figure over every bar, so the value strip is
+   * dropped and the axis ticks carry the reading. Month initials would also run
+   * into each other, so only the quarter marks (E, A, J, O) stay, keeping their
+   * space so the letters remain under their own bars.
+   */
+  .grafico {
+    --barras-h: 104px;
+    --barras-valor: 0px;
+    --barras-gap: 6px;
+  }
+  .grafico {
+    padding: 16px 12px 10px;
+  }
+  .barras__valor {
+    display: none;
+  }
+  /* Thinner separations: with 48 columns a 2px gap eats a third of the width. */
+  .barras__meses,
+  .barras__ejes-anio {
+    gap: 1px;
+  }
+  .barras__ejes-mes:not([data-marca]) {
+    visibility: hidden;
+  }
+  .filtros {
+    gap: 10px;
+  }
+  .filtro {
+    flex: 1 1 140px;
+  }
+  .filtros__limpiar {
+    margin-left: 0;
+    flex-basis: 100%;
+    text-align: left;
+  }
+  /*
+   * Narrow screens get cards instead of a table: a five-column table either
+   * overflows or shrinks the text below a readable size.
+   */
+  .tabla-caja table,
+  .tabla-caja thead,
+  .tabla-caja caption {
+    border: 0;
+  }
+  /*
+   * The table and its body become blocks as well. Left as table boxes they
+   * keep their intrinsic column width, and every row inherits it, so the card
+   * layout ends up wider than the screen even though the rows are blocks.
+   */
+  .tabla-caja table,
+  .tabla-caja caption,
+  .tabla-caja tbody {
+    display: block;
+    width: 100%;
+  }
+  .tabla-caja thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  /*
+   * The header row inside the clipped `thead` keeps its table width otherwise.
+   * It is invisible either way, but a 544px row inside a 375px screen shows up
+   * in every overflow audit, so collapse it too.
+   */
+  .tabla-caja thead tr,
+  .tabla-caja thead th {
+    display: block;
+    width: 1px;
+    overflow: hidden;
+  }
+  .tabla-caja tbody tr:not([hidden]) {
+    display: block;
+    border: 1px solid var(--linea);
+    border-radius: 5px;
+    background: var(--alto);
+    padding: 12px;
+    margin-bottom: 9px;
+  }
+  .tabla-caja td {
+    display: block;
+    border: 0;
+    padding: 2px 0;
+  }
+  .tabla-caja .mobile-label { display: block; font: 600 0.8rem/1.5 var(--sans, sans-serif); }
+  .tabla-caja td.fecha {
+    order: -1;
+  }
+  .tabla-caja td[data-chips] {
+    flex-direction: column; align-items: flex-start; gap: 3px;
+    display: inline-flex;
+    margin-top: 7px;
+    margin-right: 6px;
+  }
+}
+
+@media (max-width: 760px) {
+  .pagina__t {
+    font-size: 24px;
+  }
+  .bloque {
+    padding: 16px 14px 18px;
+  }
+  /*
+   * The bar rows stop being a four-column grid: on a phone the label needs the
+   * full width, and the bar, the count and the share share the second line.
+   */
+  .dist__fila {
+    grid-template-columns: 1fr 3.5rem 4rem;
+    grid-template-areas:
+      'rotulo rotulo rotulo'
+      'pista n pct';
+    gap: 4px 10px;
+    padding: 9px 0;
+  }
+  .dist__rotulo {
+    grid-area: rotulo;
+  }
+  .dist__pista {
+    grid-area: pista;
+  }
+  .dist__n {
+    grid-area: n;
+  }
+  .dist__pct {
+    grid-area: pct;
+  }
+  .estados li {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .datos-sueltos {
+    grid-template-columns: 1fr;
+  }
+  /*
+   * Same card treatment the listing gets, so a five-column table never forces a
+   * sideways scroll. The label comes from `data-rot` on each cell.
+   */
+  .tabla-ancha {
+    overflow-x: visible;
+  }
+  .tabla-ancha table,
+  .tabla-ancha caption,
+  .tabla-ancha tbody {
+    display: block;
+    width: 100%;
+    border: 0;
+  }
+  .tabla-ancha thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .tabla-ancha thead tr,
+  .tabla-ancha thead th {
+    display: block;
+    width: 1px;
+    overflow: hidden;
+  }
+  .tabla-ancha tbody tr {
+    display: block;
+    border: 1px solid var(--linea);
+    border-radius: 5px;
+    background: var(--alto);
+    padding: 11px 12px;
+    margin-bottom: 9px;
+  }
+  .tabla-ancha th[scope='row'] {
+    display: block;
+    border: 0;
+    padding: 0 0 6px;
+    font-weight: 600;
+  }
+  .tabla-ancha td {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    border: 0;
+    padding: 2px 0;
+    text-align: right;
+  }
+  .tabla-ancha td[data-rot]::before {
+    content: attr(data-rot);
+    font-weight: 600;
+    color: var(--suave);
+    text-align: left;
+  }
+}
+
+@media (max-width: 760px) {
+  .migas ol {
+    font-size: 12px;
+  }
+  .f-art h1 {
+    font-size: 25px;
+    max-width: none;
+  }
+  .f-entrada {
+    font-size: 17px;
+  }
+  .f-resumen {
+    font-size: 16.5px;
+    padding-left: 11px;
+  }
+  .estado {
+    grid-template-columns: 1fr 1fr;
+    width: auto;
+  }
+  .e-item {
+    padding: 9px 12px;
+  }
+  .estado dd {
+    font-size: 13.5px;
+  }
+  .estado dt {
+    white-space: normal;
+  }
+  .f-cols {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+  .f-texto {
+    max-width: none;
+  }
+  .f-texto h2 {
+    font-size: 21px;
+    margin-top: 30px;
+  }
+  /* On a phone the panel reads after the text, not beside it. */
+  .f-side {
+    order: 2;
+  }
+  .crono li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3px;
+  }
+  .crono time {
+    padding-top: 0;
+  }
+  .pasos > li {
+    padding-left: 40px;
+  }
+  /* The 24 px targets are not a phone-only rule: they live in the base block. */
+}
+
+@media (max-width: 480px) {
+  .fichas,
+  .guias {
+    grid-template-columns: 1fr;
+  }
+  .estado {
+    grid-template-columns: 1fr;
+  }
+  .ficha__datos {
+    min-height: 0;
+  }
+  /*
+   * Narrow screens: a chip wraps rather than overflowing. «Confirmado por la
+   * organización» is the longest label and it fits at 320px today, so this
+   * changes nothing visible — it is the guarantee that a longer one never
+   * causes horizontal scroll, which `nowrap` alone cannot give.
+   */
+  .chip {
+    white-space: normal;
+  }
+  /* 12px floor for the filled chip: white on ink carries it easily. */
+  .chip--denied {
+    font-size: 12px;
+  }
+  /*
+   * Touch targets: 29px of control height is fine with a mouse and mean with a
+   * thumb. The three filters go to 44px on a phone, with the text size
+   * untouched so nothing reflows.
+   */
+  .filtro select {
+    height: 44px;
+    width: 100%;
+    padding-inline: 10px;
+  }
+  /* El rótulo más largo de la barra envuelve en dos líneas; nunca se abrevia. */
+  .filtro label {
+    text-wrap: balance;
+  }
+  #filtro-estado {
+    min-width: 0;
+  }
+}
+
+/* ============================= print ============================= */
+
+@media print {
+  .skip-link,
+  .buscador,
+  .filtros,
+  .barras__btn {
+    display: none;
+  }
+  body {
+    background: #fff;
+  }
+  /*
+   * Browsers drop background fills when printing unless the reader opts in, and
+   * white text on a dropped fill prints as nothing at all. On paper the denial
+   * keeps its weight through a solid double border and bold ink instead.
+   */
+  .chip--denied {
+    background: #fff;
+    color: #000;
+    border: 3px double #000;
+    font-weight: 700;
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "name": "brechasar",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "brechasar.com — Argentine edition of brechas.es, built on the public register of filtraciones.ar.",
+  "engines": {
+    "node": ">=24.14.0"
+  },
+  "scripts": {
+    "dev": "node tools/sync-data.mjs && astro dev",
+    "start": "node tools/sync-data.mjs && astro dev",
+    "sync": "node tools/sync-data.mjs",
+    "build": "node tools/sync-data.mjs && astro build",
+    "preview": "astro preview",
+    "check": "node tools/sync-data.mjs && astro check",
+    "test": "node tools/sync-data.mjs --check && node --test --experimental-strip-types tests/*.test.ts",
+    "mcp:data": "node tools/sync-data.mjs && node --experimental-strip-types tools/build-mcp-data.ts",
+    "links": "node tools/check-links.mjs",
+    "pretest": "npm run mcp:data"
+  },
+  "dependencies": {
+    "astro": "7.5.3"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "@types/node": "^24.19.5",
+    "typescript": "^5.9.0"
+  },
+  "overrides": {
+    "svgo": {
+      "css-select": "7.0.0",
+      "css-what": "8.1.0"
+    }
+  }
+}

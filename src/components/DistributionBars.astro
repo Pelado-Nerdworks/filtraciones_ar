@@ -1,0 +1,60 @@
+---
+/**
+ * One "count by something" cut, drawn as a list of horizontal bars.
+ *
+ * The bar is decorative: the label, the count and the share are real text on
+ * every row, so the figures survive without CSS, in print and in a screen
+ * reader, and nothing has to be read off a picture. Widths are relative to the
+ * largest row, not to the register, so a small cut is still readable.
+ */
+import type { RiskLevel, VerificationState } from '../types/incident.ts';
+import type { Slice } from '../lib/public-stats.ts';
+import { formatCount } from '../lib/format.ts';
+import RiskChip from './RiskChip.astro';
+import VerificationChip from './VerificationChip.astro';
+
+interface Props {
+  /** Already sorted by the caller; this component never reorders. */
+  rows: readonly Slice<unknown>[];
+  /** Accessible name of the list, e.g. "Filtraciones por sector". */
+  label: string;
+  /**
+   * `risk` and `verification` print the row as its chip, so the two axes keep
+   * the same vocabulary here as in the listing. `text` prints `row.label`.
+   */
+  kind?: 'text' | 'risk' | 'verification';
+}
+
+const { rows, label, kind = 'text' } = Astro.props;
+
+const max = Math.max(1, ...rows.map((row) => row.count));
+---
+
+<ul class="dist" aria-label={label}>
+  {
+    rows.map((row) => (
+      <li class="dist__fila">
+        <span class="dist__rotulo">
+          {kind === 'risk' && <RiskChip risk={row.key as RiskLevel} />}
+          {kind === 'verification' && (
+            <VerificationChip state={row.key as VerificationState} />
+          )}
+          {kind === 'text' && row.label}
+        </span>
+        <span class="dist__pista" aria-hidden="true">
+          <span
+            class:list={[
+              'dist__barra',
+              kind === 'risk' && `dist__barra--${String(row.key)}`,
+            ]}
+            style={`width:${Math.max(1, Math.round((row.count / max) * 100))}%`}
+          />
+        </span>
+        <span class="dist__n">{formatCount(row.count)}</span>
+        <span class="dist__pct">
+          {row.share.toLocaleString('es-AR')}&nbsp;%
+        </span>
+      </li>
+    ))
+  }
+</ul>

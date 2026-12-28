@@ -1,0 +1,48 @@
+---
+/**
+ * La tira de casos destacados de la portada, con las tarjetas de brechas.es
+ * (adaptado de su Graves.astro, MIT).
+ *
+ * brechas.es destaca «las más graves de los últimos 30 días». Este registro es
+ * más chico y abarca varios años, así que destacamos las más graves de todo el
+ * registro: primero el riesgo, y dentro de cada nivel las más recientes.
+ */
+import '../styles/graves.css'
+import Monograma from './Monograma.astro'
+import Riesgo from './Riesgo.astro'
+import Verificacion from './Verificacion.astro'
+import { brechaPath, fecha, riskDisplay } from '../lib/registro.ts'
+import type { Incident } from '../lib/registro.ts'
+
+interface Props {
+  brechas: readonly Incident[]
+}
+const { brechas } = Astro.props
+---
+
+{brechas.length > 0 && (
+  <section class="graves" aria-labelledby="graves">
+    <h2 id="graves">Las más graves del registro</h2>
+    <div class="tira">
+      {brechas.map((brecha) => (
+        <a class="grave" href={brechaPath(brecha)}>
+          <strong>
+            <Monograma organizacion={brecha.organization} size={24} />
+            <span>{brecha.organization}</span>
+          </strong>
+          <span class="expuesto">
+            <span>{brecha.headline}</span>
+          </span>
+          {/* El estado antes que el nivel: esta tira es lo más visible de la
+              portada y un «Muy alto» rojo arriba de un «sin confirmar» chico
+              afirma lo que el registro todavía no sabe. */}
+          <Verificacion estado={brecha.verification} compacta />
+          <span class="pie">
+            <Riesgo riesgo={brecha.risk} tono={riskDisplay(brecha.verification, 'listado') === 'confirmado' ? 'confirmado' : 'potencial'} />
+            <time datetime={brecha.date}>{fecha(brecha.date, true)}</time>
+          </span>
+        </a>
+      ))}
+    </div>
+  </section>
+)}

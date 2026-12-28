@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.astro/
+.env*
+*.log
+.terraform/
+*.tfstate*
+*.tfvars*
+*.tfplan
+__pycache__/
+*.plan
+*.pem
+*.key
+.venv/
+
+/brechasar/src/registro-ar/
+/examples/*/mcp/register.json

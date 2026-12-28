@@ -1,0 +1,29 @@
+---
+/**
+ * "¿Se filtraron tus datos?" — links to the guides.
+ *
+ * The list is generated from `lib/guides.ts`, the same place the pages under
+ * `/guia/` come from, so a guide cannot be listed here without existing and a
+ * new guide shows up on the home page by itself.
+ */
+import { GUIDES, guidePath } from '../lib/guides.ts';
+---
+
+<section aria-labelledby="guias-t" id="guias">
+  <h2 class="seccion" id="guias-t" style="margin:34px 0 0">
+    ¿Se filtraron tus datos?
+  </h2>
+  <ul class="guias">
+    {
+      GUIDES.map((guide) => (
+        <li class="guia">
+          <a href={guidePath(guide.slug)}>
+            <span>{guide.label}</span>
+            <i aria-hidden="true">→</i>
+            <span class="sr-only">Ver la guía</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</section>
