@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-25T14:19:33+00:00",
-  "incidentCount": 38,
+  "generatedAt": "2026-12-29T20:02:08+00:00",
+  "incidentCount": 41,
   "skippedWithoutDate": 0,
   "incidents": [
     {
@@ -492,6 +492,25 @@
       ]
     },
     {
+      "id": "ejercito-argentino-2025-05-08",
+      "incidentId": 157,
+      "date": "2025-05-08",
+      "organization": "Ejército Argentino",
+      "sector": "gobierno",
+      "exposedSummary": "El Ejército Argentino presentó una denuncia ante la Policía Federal el 8 de mayo de 2025 tras recibir un correo anónimo que afirmaba tener registros de personal. Se toma esa fecha de denuncia como referencia porque la fecha exacta de la presunta extracción no está confirmada. La exposición sigue sin confirmación oficial. La oferta atribuida al atacante menciona datos identificatorios y administrativos; la cantidad de unos cincuenta mil efectivos reportada en prensa es un reclamo atribuido, no un recuento confirmado de personas afectadas.",
+      "risk": "r3",
+      "verification": "unconfirmed",
+      "peopleAffected": null,
+      "sources": [
+        {
+          "outlet": "Infobae",
+          "title": "Investigan el posible hackeo de los datos de 50 mil militares del Ejército: el alerta llegó por un mail anónimo",
+          "url": "https://www.infobae.com/politica/2025/05/15/investigan-el-posible-hackeo-de-los-datos-de-50-mil-militares-del-ejercito-el-alerta-llego-por-un-mail-anonimo/",
+          "publishedOn": "2025-05-15"
+        }
+      ]
+    },
+    {
       "id": "informe-medico-2025-04-04",
       "incidentId": 68,
       "date": "2025-04-04",
@@ -573,6 +592,25 @@
       ]
     },
     {
+      "id": "municipalidad-de-santa-rosa-2024-06-20",
+      "incidentId": 159,
+      "date": "2024-06-20",
+      "organization": "Municipalidad de Santa Rosa",
+      "sector": "gobierno",
+      "exposedSummary": "Tras el ciberataque de ransomware del 20 de junio de 2024, la Municipalidad de Santa Rosa reconoció la publicación de documentos provenientes de un respaldo, pero negó que incluyeran tarjetas o claves de vecinos. El volumen reclamado por Hunters International es una afirmación del atacante, no una cantidad verificada de personas afectadas. El alcance de los datos personales expuestos sigue en verificación.",
+      "risk": "r3",
+      "verification": "in-review",
+      "peopleAffected": null,
+      "sources": [
+        {
+          "outlet": "La Arena",
+          "title": "Hackers filtraron datos del municipio",
+          "url": "https://www.laarena.com.ar/la-pampa/hackers-filtraron-datos-del-municipio-20247230270",
+          "publishedOn": "2024-07-23"
+        }
+      ]
+    },
+    {
       "id": "ansv-dnrpa-2024-04-16",
       "incidentId": 34,
       "date": "2024-04-16",
@@ -588,6 +626,25 @@
           "title": "La UFECI abrió una investigación preliminar por la sustracción de datos de licencias de conducir",
           "url": "https://www.fiscales.gob.ar/ciberdelincuencia/la-ufeci-abrio-una-investigacion-preliminar-por-la-sustraccion-de-datos-de-licencias-de-conducir/",
           "publishedOn": "2024-04-17"
+        }
+      ]
+    },
+    {
+      "id": "telecentro-2024-03-06",
+      "incidentId": 158,
+      "date": "2024-03-06",
+      "organization": "Telecentro",
+      "sector": "servicios",
+      "exposedSummary": "Akira atribuyó a Telecentro una extracción de información operativa, financiera y de recursos humanos en un listado publicado el 6 de marzo de 2024. Se toma esa fecha de listado como referencia porque la fecha exacta del ataque no está confirmada; fuentes internas citadas por Dark News indicaron que ocurrió aproximadamente dos semanas antes. La publicación no aportó confirmación oficial de la extracción ni una cantidad comprobada de personas afectadas.",
+      "risk": "r2",
+      "verification": "unconfirmed",
+      "peopleAffected": null,
+      "sources": [
+        {
+          "outlet": "Dark News",
+          "title": "Por qué está suspendido el reconocimiento facial en la Ciudad de Buenos Aires: usos y peligros de esta IA",
+          "url": "https://www.brodersendarknews.com/p/reconocimiento-facial-ia-profugos-buenos-aires",
+          "publishedOn": "2024-03-08"
         }
       ]
     },
