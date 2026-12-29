@@ -70,11 +70,11 @@ describe('el estado de verificación', () => {
     }
     assert.deepEqual(conteo, {
       confirmados: 24,
-      'en-verificacion': 2,
-      'sin-confirmar': 8,
+      'en-verificacion': 3,
+      'sin-confirmar': 10,
       desmentidos: 4,
     });
-    assert.equal(BRECHAS.length, 38);
+    assert.equal(BRECHAS.length, 41);
   });
 
   it('cubre cada estado una sola vez', () => {

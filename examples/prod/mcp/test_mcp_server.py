@@ -163,7 +163,7 @@ class ToolTests(unittest.TestCase):
         response, data = call_tool("search_incidents", {})
         self.assertEqual(response["statusCode"], 200)
         result = data["result"]["structuredContent"]
-        self.assertEqual(result["total"], 38)
+        self.assertEqual(result["total"], 41)
         self.assertEqual(len(result["incidents"]), 5)
         dates = [item["date"] for item in result["incidents"]]
         self.assertEqual(dates, sorted(dates, reverse=True))
@@ -223,11 +223,11 @@ class ToolTests(unittest.TestCase):
     def test_stats_add_up(self):
         _, data = call_tool("register_stats")
         stats = data["result"]["structuredContent"]
-        self.assertEqual(stats["incidentCount"], 38)
-        self.assertEqual(sum(row["count"] for row in stats["byRisk"]), 38)
-        self.assertEqual(sum(row["count"] for row in stats["byVerification"]), 38)
-        self.assertEqual(sum(row["count"] for row in stats["bySector"]), 38)
-        self.assertEqual(sum(row["total"] for row in stats["byYear"]), 38)
+        self.assertEqual(stats["incidentCount"], 41)
+        self.assertEqual(sum(row["count"] for row in stats["byRisk"]), 41)
+        self.assertEqual(sum(row["count"] for row in stats["byVerification"]), 41)
+        self.assertEqual(sum(row["count"] for row in stats["bySector"]), 41)
+        self.assertEqual(sum(row["total"] for row in stats["byYear"]), 41)
         self.assertEqual(stats["period"]["from"], "2017-09-13")
         self.assertEqual(stats["period"]["to"], "2026-12-21")
 
