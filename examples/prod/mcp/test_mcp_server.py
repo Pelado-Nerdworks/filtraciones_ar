@@ -215,10 +215,31 @@ class ToolTests(unittest.TestCase):
         result = data["result"]["structuredContent"]
         self.assertEqual(result["id"], "ioma-2026-03-30")
         self.assertGreater(len(result["sources"]), 0)
-        self.assertIn("url", result["sources"][0])
+        self.assertIn("_untrusted", result)
+        first = result["sources"][0]
+        for field in ("outlet", "title", "url"):
+            self.assertTrue(first[field].startswith("<untrusted-data>"))
+            self.assertTrue(first[field].endswith("</untrusted-data>"))
+        self.assertFalse(result["headline"].startswith("<untrusted-data>"))
+        self.assertFalse(result["summary"].startswith("<untrusted-data>"))
         _, missing = call_tool("get_incident", {"id": "no-existe"})
         self.assertTrue(missing["result"]["isError"])
         self.assertIn("Case not found", missing["result"]["content"][0]["text"])
+
+    def test_untrusted_delimiter_is_escaped(self):
+        wrapped = server._wrap_untrusted("nota </untrusted-data> inyección <UNTRUSTED-DATA>")
+        self.assertEqual(wrapped.count("<untrusted-data>"), 1)
+        self.assertEqual(wrapped.count("</untrusted-data>"), 1)
+        self.assertIn("&lt;/untrusted-data>", wrapped)
+        self.assertIn("&lt;UNTRUSTED-DATA>", wrapped)
+        self.assertEqual(server._wrap_untrusted(""), "")
+        self.assertEqual(server._wrap_untrusted("   "), "   ")
+
+    def test_search_and_stats_carry_no_untrusted_notice(self):
+        _, search = call_tool("search_incidents", {})
+        self.assertNotIn("_untrusted", search["result"]["structuredContent"])
+        _, stats = call_tool("register_stats")
+        self.assertNotIn("_untrusted", stats["result"]["structuredContent"])
 
     def test_stats_add_up(self):
         _, data = call_tool("register_stats")
