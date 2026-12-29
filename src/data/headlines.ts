@@ -132,6 +132,12 @@ export const HEADLINES: Readonly<Record<string, string>> = {
   'mi-argentina-gobierno-nacional-2025-06-27':
     'Datos personales en circulación tras el hackeo de cuentas de usuarios',
 
+  // The Army filed a complaint after an anonymous e-mail; no exposure was
+  // confirmed, so the heading states the investigation and leaves the claimed
+  // record count out.
+  'ejercito-argentino-2025-05-08':
+    'Investigan una presunta exposición de datos de personal del Ejército',
+
   // The lot on sale is attributed to a software provider, and neither the
   // company nor the health centres confirmed it. The heading names the offer
   // and the provider's trade, not the number of studies.
@@ -147,10 +153,21 @@ export const HEADLINES: Readonly<Record<string, string>> = {
   // carries the denial and names who claims it.
   'ocasa-2024-07-26': 'Ocasa niega una filtración de datos sensibles reclamada por Akira',
 
+  // The municipality acknowledged the publication of a backup after the attack
+  // and denied that neighbours' cards or passwords were exposed. The heading
+  // carries what the municipality acknowledged.
+  'municipalidad-de-santa-rosa-2024-06-20':
+    'Santa Rosa reconoce la publicación de un respaldo tras un ciberataque',
+
   // The UFECI opened a preliminary investigation after the ANSV complaint
   // about a lot of driving-licence data being sold; the authenticity of the
   // base was still being verified, hence "investigan".
   'ansv-dnrpa-2024-04-16': 'Investigan la venta de datos de licencias de conducir extraídos de la DNRPA',
+
+  // Akira listed Telecentro claiming operational and HR records; the company
+  // made no public statement. The heading keeps the claim attributed and
+  // leaves figures out.
+  'telecentro-2024-03-06': 'Akira reclama datos operativos y de empleados de Telecentro',
 
   // The court's own communiqué says the access was limited to one lawyer's
   // account in the SERCONEX case-consultation system, that the account was

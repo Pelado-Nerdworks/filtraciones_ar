@@ -153,6 +153,13 @@ export const DATA_CATEGORIES: Readonly<Record<string, readonly DataCategory[]>> 
   // nationality and e-mail address.
   'mi-argentina-gobierno-nacional-2025-06-27': ['national-id', 'address', 'email'],
 
+  // The Army filed a complaint on 8 May 2025 after an anonymous e-mail claimed
+  // to hold personnel records. Press reports describe the offer as containing
+  // identifying and administrative fields (DNI, domicile and service location);
+  // no official confirmation exists, so the page carries the notice. r3 from
+  // national-id.
+  'ejercito-argentino-2025-05-08': ['national-id', 'address', 'profile'],
+
   // The lot on sale is described as medical studies — radiographies,
   // ultrasounds, tomographies and laboratory results. Health data alone puts
   // it at r4; no source names another field, and nobody confirmed the origin.
@@ -170,6 +177,13 @@ export const DATA_CATEGORIES: Readonly<Record<string, readonly DataCategory[]>> 
   // Nothing about clients or banks is listed beyond it. r3.
   'ocasa-2024-07-26': ['password'],
 
+  // The municipality acknowledged the publication of documents from a backup
+  // after the June 2024 ransomware attack, while denying that neighbours'
+  // cards or passwords were included. Neither payment cards nor passwords are
+  // listed. r3 reflects the disputed scope of identifying records reported in
+  // the backup.
+  'municipalidad-de-santa-rosa-2024-06-20': ['national-id', 'profile'],
+
   // The licence data reported by the ANSV and the specialised press: name,
   // photo, DNI and domicile. The summary also mentions blood group and donor
   // status, which would be health data — it is *not* listed, because the
@@ -177,6 +191,13 @@ export const DATA_CATEGORIES: Readonly<Record<string, readonly DataCategory[]>> 
   // assess it as a health exposure and this file never overrules it:
   //   'health', // blood group / donor status, reported but not in the r3 assessment
   'ansv-dnrpa-2024-04-16': ['national-id', 'address'],
+
+  // Akira listed Telecentro with operational, financial and human-resources
+  // documents. Internal sources cited by Dark News acknowledged an attack on
+  // servers holding HR records; no field-level detail or official confirmation
+  // is on the record. Same reading as telmex-argentina and policia-de-cordoba:
+  // a profile and nothing else. r2.
+  'telecentro-2024-03-06': ['profile'],
 
   // The access was limited to one lawyer's account in the case-consultation
   // system SERCONEX: what it reaches is that person's own case activity, a

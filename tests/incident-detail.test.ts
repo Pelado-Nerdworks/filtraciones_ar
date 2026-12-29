@@ -443,9 +443,12 @@ describe('unconfirmedNotice', () => {
       ['work-management-2025-12-18', 'denied'],
       ['ministerio-de-educacion-de-la-nacion-2025-07-21', 'unconfirmed'],
       ['colegio-de-medicos-de-santiago-del-estero-2025-07-14', 'unconfirmed'],
+      ['ejercito-argentino-2025-05-08', 'unconfirmed'],
       ['informe-medico-2025-04-04', 'unconfirmed'],
       ['hospital-el-cruce-2025-01-17', 'unconfirmed'],
       ['ocasa-2024-07-26', 'denied'],
+      ['municipalidad-de-santa-rosa-2024-06-20', 'unconfirmed'],
+      ['telecentro-2024-03-06', 'unconfirmed'],
     ]);
 
     for (const incident of INCIDENTS) {
