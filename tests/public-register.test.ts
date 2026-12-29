@@ -170,6 +170,13 @@ const APPROVED = [
     outlet: 'La Voz',
   },
   {
+    id: 'ejercito-argentino-2025-05-08',
+    date: '2025-05-08',
+    risk: 'r3',
+    organization: 'Ejército Argentino',
+    outlet: 'Infobae',
+  },
+  {
     id: 'informe-medico-2025-04-04',
     date: '2025-04-04',
     risk: 'r4',
@@ -191,11 +198,25 @@ const APPROVED = [
     outlet: 'iProUP',
   },
   {
+    id: 'municipalidad-de-santa-rosa-2024-06-20',
+    date: '2024-06-20',
+    risk: 'r3',
+    organization: 'Municipalidad de Santa Rosa',
+    outlet: 'La Arena',
+  },
+  {
     id: 'ansv-dnrpa-2024-04-16',
     date: '2024-04-16',
     risk: 'r3',
     organization: 'ANSV (DNRPA)',
     outlet: 'Ministerio Público Fiscal (UFECI)',
+  },
+  {
+    id: 'telecentro-2024-03-06',
+    date: '2024-03-06',
+    risk: 'r2',
+    organization: 'Telecentro',
+    outlet: 'Dark News',
   },
   {
     id: 'poder-judicial-del-chubut-2024-02-04',
@@ -392,9 +413,12 @@ describe('the published dataset', () => {
       'work-management-2025-12-18': 'denied',
       'ministerio-de-educacion-de-la-nacion-2025-07-21': 'reported',
       'colegio-de-medicos-de-santiago-del-estero-2025-07-14': 'reported',
+      'ejercito-argentino-2025-05-08': 'unconfirmed',
       'informe-medico-2025-04-04': 'reported',
       'hospital-el-cruce-2025-01-17': 'reported',
       'ocasa-2024-07-26': 'denied',
+      'municipalidad-de-santa-rosa-2024-06-20': 'in-review',
+      'telecentro-2024-03-06': 'unconfirmed',
     };
 
     for (const incident of INCIDENTS) {
