@@ -198,6 +198,11 @@ describe('el filtrado del navegador', () => {
     assert.match(index, /data-aviso-id/);
   });
 
+  it('muestra el aviso de documento mientras se escribe en la portada', () => {
+    const portada = readFileSync('src/scripts/portada.ts', 'utf8');
+    assert.match(portada, /buscar\?\.addEventListener\('input', esConsultaDeDocumento\)/);
+  });
+
   it('los filtros del celular están en el flujo de la página', () => {
     const css = readFileSync('src/styles/registro.css', 'utf8');
     const movil = css.slice(css.indexOf('@media (max-width: 760px)'));

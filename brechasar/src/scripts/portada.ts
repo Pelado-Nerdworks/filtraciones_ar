@@ -39,9 +39,7 @@ formulario?.addEventListener('submit', (evento) => {
   if (esConsultaDeDocumento()) evento.preventDefault();
 });
 
-buscar?.addEventListener('input', () => {
-  if (avisoNumero && !avisoNumero.hidden) esConsultaDeDocumento();
-});
+buscar?.addEventListener('input', esConsultaDeDocumento);
 
 for (const id of SELECTS) {
   document.querySelector<HTMLSelectElement>(id)?.addEventListener('change', () => {
