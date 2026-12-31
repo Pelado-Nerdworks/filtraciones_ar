@@ -25,12 +25,23 @@ import {
   cardForIncident,
   cardPath,
   cleanText,
+  type CardSite,
   type OgCard,
 } from '../src/lib/og-card.ts';
-import { cut, drawCard, textWidth, wrap } from '../src/lib/og-draw.ts';
+import { SITE_THEME, cardLook, cut, drawCard, textWidth, wrap } from '../src/lib/og-draw.ts';
 import { INCIDENTS } from '../src/data/incidents.ts';
 
 const isotipo = readFileSync('public/isotipo.svg', 'utf8');
+
+/**
+ * The same `CardSite` the build uses. `src/lib/og-site.ts` reads the mark with
+ * Vite's `?raw`, which only resolves inside a build, so it is rebuilt here from
+ * the file on disk; the directory it declares is checked against this one.
+ */
+const SITE: CardSite = {
+  dir: '/og/filtracion',
+  look: cardLook(SITE_THEME, isotipo),
+};
 
 const BASE: OgCard = {
   kicker: 'Organización',
@@ -63,13 +74,13 @@ describe('the text a card carries', () => {
 
 describe('the digest in the file name', () => {
   it('is ten hexadecimal characters', () => {
-    const digest = cardDigest(BASE);
+    const digest = cardDigest(BASE, SITE);
     assert.equal(digest.length, OG_DIGEST_LENGTH);
     assert.match(digest, /^[0-9a-f]+$/);
   });
 
   it('does not move when nothing the card says moves', () => {
-    assert.equal(cardDigest(BASE), cardDigest({ ...BASE, chips: [...BASE.chips] }));
+    assert.equal(cardDigest(BASE, SITE), cardDigest({ ...BASE, chips: [...BASE.chips] }, SITE));
   });
 
   it('moves when any drawn field changes', () => {
@@ -81,13 +92,35 @@ describe('the digest in the file name', () => {
       { ...BASE, chips: ['Riesgo: Alto', 'Confirmado'] },
       { ...BASE, brand: 'brechasar.com' },
     ];
-    const digests = new Set(variants.map(cardDigest));
+    const digests = new Set(variants.map((card) => cardDigest(card, SITE)));
     assert.equal(digests.size, variants.length, 'two different cards share a name');
-    assert.ok(!digests.has(cardDigest(BASE)));
+    assert.ok(!digests.has(cardDigest(BASE, SITE)));
   });
 
-  it('names a path under /og/filtracion/, ending in .png', () => {
-    assert.equal(cardPath('caso-2026-01-01', BASE), `/og/filtracion/caso-2026-01-01.${cardDigest(BASE)}.png`);
+  it('moves when the drawing changes, though the words do not', () => {
+    // The cards are served immutable for a year. A new palette under the old
+    // name would never reach anybody whose network holds the old picture.
+    const repainted = cardLook({ ...SITE_THEME, accent: '#aa0000' }, isotipo);
+    assert.notEqual(repainted, SITE.look);
+    assert.notEqual(cardDigest(BASE, { ...SITE, look: repainted }), cardDigest(BASE, SITE));
+  });
+
+  it('moves when the mark itself changes', () => {
+    const other = cardLook(SITE_THEME, isotipo.replace('M3 2h17', 'M3 2h18'));
+    assert.notEqual(other, SITE.look);
+  });
+
+  it('names a path under the site directory, ending in .png', () => {
+    assert.equal(
+      cardPath('caso-2026-01-01', BASE, SITE),
+      `/og/filtracion/caso-2026-01-01.${cardDigest(BASE, SITE)}.png`,
+    );
+  });
+
+  it('is built with the directory the site publishes', () => {
+    // `og-site.ts` cannot be imported here, so the one thing SITE copies from it
+    // is read back out of the source.
+    assert.match(readFileSync('src/lib/og-site.ts', 'utf8'), /dir: '\/og\/filtracion'/);
   });
 });
 
@@ -168,6 +201,14 @@ describe('fitting text into the card', () => {
   it('leaves text alone when it already fits', () => {
     assert.equal(cut('corto', 40, 960), 'corto');
   });
+
+  it('cuts a word in the middle of the text, not only on the last line', () => {
+    // A single token wider than the box cannot break at a space. Left whole it
+    // would be drawn running off the sheet: only the last line gets an ellipsis.
+    const lines = wrap(`uno ${'x'.repeat(120)} dos`, 40, 400, 3);
+    for (const line of lines) assert.ok(textWidth(line, 40) <= 400, line);
+    assert.ok(lines.some((line) => line.includes('…')), lines.join(' | '));
+  });
 });
 
 describe('the drawing', () => {
@@ -209,6 +250,24 @@ describe('the drawing', () => {
       // The heading box: three lines at the smallest size still clear the
       // quiet line under it.
       assert.ok(Math.round(size * 1.2) * sizes.length <= 260, record.id);
+    }
+  });
+
+  it('keeps the chips clear of the mark on every published record', () => {
+    // The chips grow from the left and the mark sits at a fixed distance from
+    // the right margin. A long pair of labels used to run underneath it.
+    for (const record of [...INCIDENTS, { ...INCIDENTS[0]!, verification: 'reported' as const, risk: 'r4' as const }]) {
+      const card = cardForIncident(record, 'filtraciones.ar');
+      const svg = drawCard(card, isotipo);
+      const mark = svg.match(/<g transform="translate\((\d+) /);
+      assert.ok(mark, 'the mark was not drawn');
+      const markX = Number(mark[1]);
+      const chips =[...svg.matchAll(/<rect x="(\d+)" y="\d+" width="(\d+)" height="52"/g)];
+      assert.ok(chips.length >= 1, `${record.id} drew no chip`);
+      for (const chip of chips) {
+        const right = Number(chip[1]) + Number(chip[2]);
+        assert.ok(right <= markX, `${record.id}: a chip ends at ${right}, past the mark at ${markX}`);
+      }
     }
   });
 });

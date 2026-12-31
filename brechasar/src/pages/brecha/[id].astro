@@ -34,6 +34,7 @@ import {
 } from '../../registro-ar/lib/incident-detail.ts'
 import { guiaDeCategoria, guiaPath } from '../../lib/guias.ts'
 import { descripcionBrecha, tituloBrecha } from '../../lib/textos.ts'
+import { SITIO } from '../../lib/tarjeta-sitio.ts'
 import { tarjetaDeBrecha, tarjetaPath, textoAlternativo } from '../../lib/tarjeta.ts'
 import type { Incident } from '../../lib/registro.ts'
 
@@ -80,7 +81,7 @@ const mismaOrganizacion = BRECHAS.filter(
     sources: brecha.sources.map((fuente) => fuente.url),
   }}
   modified={brecha.date}
-  ogImage={tarjetaPath(brecha.id, tarjeta)}
+  ogImage={tarjetaPath(brecha.id, tarjeta, SITIO)}
   ogImageAlt={textoAlternativo(tarjeta)}
 >
   <article>

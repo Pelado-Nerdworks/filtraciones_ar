@@ -13,6 +13,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { sep } from 'node:path';
 
 import { BRECHAS, brechaPath } from '../src/lib/registro.ts';
 import { BRAND, SITE_ORIGIN } from '../src/lib/seo.ts';
@@ -20,6 +21,7 @@ import {
   OG_DIR,
   TEMA,
   huellaDeTarjeta,
+  sitioDeTarjetas,
   tarjetaDeBrecha,
   tarjetaPath,
   textoAlternativo,
@@ -31,6 +33,20 @@ const MARCA_URL = `${SITE_ORIGIN}/registro.png`;
 
 const layout = readFileSync('src/components/Layout.astro', 'utf8');
 const huella = readFileSync('public/huella.svg', 'utf8');
+
+/**
+ * El mismo `CardSite` que usa el build. `src/lib/tarjeta-sitio.ts` no se puede
+ * importar acá: lee la huella con el `?raw` de Vite, que solo resuelve adentro
+ * de un build. Así que se rearma con el archivo del disco.
+ */
+const SITIO = sitioDeTarjetas(huella);
+
+/** Las rutas de `readdirSync`, sin el separador de esta plataforma. */
+function paginasDe(dir: string): readonly string[] {
+  return readdirSync(dir, { recursive: true, encoding: 'utf8' })
+    .map((entrada) => entrada.split(sep).join('/'))
+    .filter((entrada) => entrada.endsWith('.html'));
+}
 
 /** Ancho y alto del chunk IHDR de un PNG, sin ninguna librería de imágenes. */
 function tamañoPng(ruta: string): { width: number; height: number } {
@@ -50,10 +66,9 @@ describe('la tarjeta de marca', () => {
 
 describe('el armazón', () => {
   it('declara og:image con la URL absoluta de la tarjeta de la página', () => {
-    assert.ok(
-      layout.includes("const ogImage = new URL(ogImagePath ?? '/registro.png', SITE_ORIGIN).href"),
-      'la URL se arma desde el origen configurado, no a mano',
-    );
+    // Armada desde el origen configurado, no a mano: lo que sale de ahí se
+    // comprueba contra el HTML real más abajo.
+    assert.match(layout, /const ogImage = new URL\([\s\S]*?SITE_ORIGIN\)\.href/);
     assert.match(layout, /<meta property="og:image" content=\{ogImage\} \/>/);
     assert.match(layout, /<meta property="og:image:alt" content=\{ogAlt\} \/>/);
   });
@@ -73,7 +88,7 @@ describe('la tarjeta de una ficha', () => {
 
   it('vive bajo /og/brecha/ y se llama como su propio contenido', () => {
     for (const brecha of BRECHAS) {
-      const ruta = tarjetaPath(brecha.id, tarjetaDeBrecha(brecha));
+      const ruta = tarjetaPath(brecha.id, tarjetaDeBrecha(brecha), SITIO);
       assert.match(ruta, new RegExp(`^${OG_DIR}/${brecha.id}\\.[0-9a-f]{10}\\.png$`));
     }
   });
@@ -82,7 +97,22 @@ describe('la tarjeta de una ficha', () => {
     const brecha = BRECHAS[0]!;
     const tarjeta = tarjetaDeBrecha(brecha);
     const otra = { ...tarjeta, title: `${tarjeta.title} (corregido)` };
-    assert.notEqual(tarjetaPath(brecha.id, tarjeta), tarjetaPath(brecha.id, otra));
+    assert.notEqual(tarjetaPath(brecha.id, tarjeta, SITIO), tarjetaPath(brecha.id, otra, SITIO));
+  });
+
+  it('cambia de nombre cuando cambia el dibujo, aunque no cambie lo que dice', () => {
+    // Las tarjetas se sirven inmutables por un año: una repintada con el nombre
+    // viejo no le llega nunca a quien ya tiene la anterior en su red.
+    const brecha = BRECHAS[0]!;
+    const tarjeta = tarjetaDeBrecha(brecha);
+    const repintado = { ...SITIO, look: sitioDeTarjetas(huella.replace('M7 36v-3', 'M7 37v-3')).look };
+    assert.notEqual(repintado.look, SITIO.look);
+    assert.notEqual(tarjetaPath(brecha.id, tarjeta, repintado), tarjetaPath(brecha.id, tarjeta, SITIO));
+  });
+
+  it('usa el directorio que publica el sitio', () => {
+    assert.equal(SITIO.dir, OG_DIR);
+    assert.match(readFileSync('src/lib/tarjeta-sitio.ts', 'utf8'), /sitioDeTarjetas\(huella\)/);
   });
 
   it('describe en el texto alternativo lo mismo que dibuja', () => {
@@ -126,9 +156,7 @@ const construido = existsSync('dist/index.html');
 
 describe('el sitio construido', { skip: construido ? false : 'corré npm run build antes' }, () => {
   it('apunta cada página indexable a una URL absoluta que existe', () => {
-    const paginas = readdirSync('dist', { recursive: true, encoding: 'utf8' })
-      .filter((entrada) => entrada.endsWith('.html'))
-      .filter((entrada) => entrada !== '404.html');
+    const paginas = paginasDe('dist').filter((entrada) => entrada !== '404.html');
     assert.ok(paginas.length > 0, 'el build no emitió ninguna página');
     for (const pagina of paginas) {
       const html = readFileSync(`dist/${pagina}`, 'utf8');
@@ -147,9 +175,9 @@ describe('el sitio construido', { skip: construido ? false : 'corré npm run bui
   });
 
   it('le da la tarjeta de marca a toda página que no sea una ficha', () => {
-    const paginas = readdirSync('dist', { recursive: true, encoding: 'utf8' })
-      .filter((entrada) => entrada.endsWith('.html'))
-      .filter((entrada) => entrada !== '404.html' && !entrada.startsWith('brecha/'));
+    const paginas = paginasDe('dist').filter(
+      (entrada) => entrada !== '404.html' && !entrada.startsWith('brecha/'),
+    );
     assert.ok(paginas.length > 0);
     for (const pagina of paginas) {
       const html = readFileSync(`dist/${pagina}`, 'utf8');
@@ -163,7 +191,7 @@ describe('el sitio construido', { skip: construido ? false : 'corré npm run bui
   it('le da a cada ficha la tarjeta que nombra su propio registro', () => {
     for (const brecha of BRECHAS) {
       const html = readFileSync(`dist${brechaPath(brecha)}index.html`, 'utf8');
-      const esperada = tarjetaPath(brecha.id, tarjetaDeBrecha(brecha));
+      const esperada = tarjetaPath(brecha.id, tarjetaDeBrecha(brecha), SITIO);
       assert.ok(
         html.includes(`<meta property="og:image" content="${SITE_ORIGIN}${esperada}">`),
         `${brecha.id} no apunta a ${esperada}`,
@@ -175,7 +203,7 @@ describe('el sitio construido', { skip: construido ? false : 'corré npm run bui
   it('dibuja tinta en cada tarjeta, no una hoja en blanco', async () => {
     const { default: sharp } = await import('sharp');
     for (const brecha of BRECHAS) {
-      const ruta = `dist${tarjetaPath(brecha.id, tarjetaDeBrecha(brecha))}`;
+      const ruta = `dist${tarjetaPath(brecha.id, tarjetaDeBrecha(brecha), SITIO)}`;
       const { channels } = await sharp(ruta).stats();
       // Solo los canales de color: una tarjeta opaca tiene un canal alfa cuyo
       // mínimo es 255, y eso taparía una hoja vacía.

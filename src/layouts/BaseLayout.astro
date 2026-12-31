@@ -57,8 +57,14 @@ const canonical = indexable ? new URL(Astro.url.pathname, Astro.site).href : nul
  */
 const BRAND_ALT =
   'filtraciones.ar — registro público de filtraciones de datos en Argentina';
-const ogImage = new URL(ogImagePath ?? '/og.png', Astro.site).href;
-const ogAlt = ogImagePath === undefined ? BRAND_ALT : (ogImageAlt ?? BRAND_ALT);
+// The pair travels together or not at all. A card with the brand's own text
+// under it would describe a picture nobody is looking at, and quietly: better
+// to fail the build than to publish a page that lies to a screen reader.
+if (ogImagePath !== undefined && ogImageAlt === undefined) {
+  throw new Error(`BaseLayout: ogImage="${ogImagePath}" needs its ogImageAlt`);
+}
+const ogImage = new URL(ogImagePath === undefined ? '/og.png' : ogImagePath, Astro.site).href;
+const ogAlt = ogImagePath === undefined ? BRAND_ALT : ogImageAlt!;
 ---
 
 <!doctype html>

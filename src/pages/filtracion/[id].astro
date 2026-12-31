@@ -30,6 +30,7 @@ import {
 } from '../../lib/taxonomy.ts';
 import { formatCount, formatLongDate } from '../../lib/format.ts';
 import { cardAlt, cardForIncident, cardPath } from '../../lib/og-card.ts';
+import { OG_SITE } from '../../lib/og-site.ts';
 import { SITE_DOMAIN } from '../../lib/seo.ts';
 import { guideForCategory, guidePath } from '../../lib/guides.ts';
 import {
@@ -100,7 +101,7 @@ const card = cardForIncident(incident, SITE_DOMAIN);
     `${incident.headline} — ${incident.organization} — filtraciones.ar`,
   )}
   description={`${shared === null ? '' : `${shared} `}Ficha del registro: ${incident.headline.toLocaleLowerCase('es-AR')} en ${incident.organization}. Riesgo y verificación se informan por separado.`}
-  ogImage={cardPath(incident.id, card)}
+  ogImage={cardPath(incident.id, card, OG_SITE)}
   ogImageAlt={cardAlt(card)}
 >
   <Breadcrumb

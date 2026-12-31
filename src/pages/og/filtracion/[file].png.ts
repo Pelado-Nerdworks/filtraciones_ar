@@ -22,6 +22,7 @@ import isotipo from '../../../../public/isotipo.svg?raw';
 import { INCIDENTS } from '../../../data/incidents.ts';
 import { OG_HEIGHT, OG_WIDTH, cardDigest, cardForIncident, type OgCard } from '../../../lib/og-card.ts';
 import { drawCard } from '../../../lib/og-draw.ts';
+import { OG_SITE } from '../../../lib/og-site.ts';
 import { SITE_DOMAIN } from '../../../lib/seo.ts';
 
 export const prerender = true;
@@ -30,13 +31,13 @@ export const getStaticPaths = (() =>
   INCIDENTS.map((incident) => {
     const card = cardForIncident(incident, SITE_DOMAIN);
     return {
-      params: { file: `${incident.id}.${cardDigest(card)}` },
+      params: { file: `${incident.id}.${cardDigest(card, OG_SITE)}` },
       props: { card },
     };
   })) satisfies GetStaticPaths;
 
-export const GET: APIRoute = async ({ props }) => {
-  const { card } = props as { card: OgCard };
+export const GET: APIRoute<{ card: OgCard }> = async ({ props }) => {
+  const { card } = props;
   const png = await sharp(Buffer.from(drawCard(card, isotipo)), {
     density: 96,
   })

@@ -36,8 +36,14 @@ const ruta = Astro.url.pathname.replace(/\/*$/, '/')
 const canonical = new URL(ruta, SITE_ORIGIN).href
 /** Lo que dice la tarjeta de marca, la que lleva toda página sin la suya. */
 const MARCA_ALT = `${BRAND} · ${TAGLINE}`
-const ogImage = new URL(ogImagePath ?? '/registro.png', SITE_ORIGIN).href
-const ogAlt = ogImagePath === undefined ? MARCA_ALT : (ogImageAlt ?? MARCA_ALT)
+// Los dos viajan juntos o no viaja ninguno. Una tarjeta propia descrita con el
+// texto de la marca le miente a quien no la ve, y lo hace en silencio: mejor
+// que falle el build.
+if (ogImagePath !== undefined && ogImageAlt === undefined) {
+  throw new Error(`Layout: ogImage="${ogImagePath}" necesita su ogImageAlt`)
+}
+const ogImage = new URL(ogImagePath === undefined ? '/registro.png' : ogImagePath, SITE_ORIGIN).href
+const ogAlt = ogImagePath === undefined ? MARCA_ALT : ogImageAlt!
 
 /** Secciones del menú y del pie. Solo páginas que existen. */
 const secciones: [titulo: string, enlaces: [texto: string, href: string, icono: IconName][]][] = [

@@ -19,9 +19,11 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { sep } from 'node:path';
 
 import { INCIDENTS } from '../src/data/incidents.ts';
-import { cardForIncident, cardPath } from '../src/lib/og-card.ts';
+import { cardForIncident, cardPath, type CardSite } from '../src/lib/og-card.ts';
+import { SITE_THEME, cardLook } from '../src/lib/og-draw.ts';
 import { SITE_DOMAIN, SITE_ORIGIN } from '../src/lib/seo.ts';
 
 /** Absolute URL of the brand card, as every page without its own publishes it. */
@@ -29,6 +31,24 @@ const IMAGE_URL = 'https://filtraciones.ar/og.png';
 const IMAGE_PATH = 'public/og.png';
 
 const layout = readFileSync('src/layouts/BaseLayout.astro', 'utf8');
+
+/**
+ * The same `CardSite` the build uses. `src/lib/og-site.ts` cannot be imported
+ * here — it reads the mark through Vite's `?raw`, which only resolves inside a
+ * build — so it is rebuilt from the file on disk, and the directory it declares
+ * is checked against this one below.
+ */
+const SITE: CardSite = {
+  dir: '/og/filtracion',
+  look: cardLook(SITE_THEME, readFileSync('public/isotipo.svg', 'utf8')),
+};
+
+/** Every path `readdirSync` returns, with this platform's separator removed. */
+function pagesUnder(dir: string): readonly string[] {
+  return readdirSync(dir, { recursive: true, encoding: 'utf8' })
+    .map((entry) => entry.split(sep).join('/'))
+    .filter((entry) => entry.endsWith('.html'));
+}
 
 /** Width and height out of a PNG's IHDR chunk, without any image library. */
 function pngSize(path: string): { width: number; height: number } {
@@ -53,10 +73,9 @@ describe('the card image', () => {
 
 describe('the layout', () => {
   it('declares og:image with the absolute URL of the page card, or the brand one', () => {
-    assert.ok(
-      layout.includes("const ogImage = new URL(ogImagePath ?? '/og.png', Astro.site).href;"),
-      'the card URL must be built from the configured site origin',
-    );
+    // Built from the configured origin, not from the request host: what that
+    // produces is checked against the real HTML further down.
+    assert.match(layout, /const ogImage = new URL\([\s\S]*?Astro\.site\)\.href;/);
     assert.match(layout, /<meta property="og:image" content=\{ogImage\} \/>/);
     assert.match(layout, /<meta property="og:image:width" content="1200" \/>/);
     assert.match(layout, /<meta property="og:image:height" content="630" \/>/);
@@ -91,9 +110,7 @@ describe('the built site', { skip: built ? false : 'run npm run build first' }, 
   });
 
   it('points every indexable page at an absolute image URL', () => {
-    const pages = readdirSync('dist', { recursive: true, encoding: 'utf8' })
-      .filter((entry) => entry.endsWith('.html'))
-      .filter((entry) => entry !== '404.html');
+    const pages = pagesUnder('dist').filter((entry) => entry !== '404.html');
     assert.ok(pages.length > 0, 'the build emitted no page');
     for (const page of pages) {
       const html = readFileSync(`dist/${page}`, 'utf8');
@@ -116,9 +133,9 @@ describe('the built site', { skip: built ? false : 'run npm run build first' }, 
   });
 
   it('gives every page that is not a ficha the brand card', () => {
-    const pages = readdirSync('dist', { recursive: true, encoding: 'utf8' })
-      .filter((entry) => entry.endsWith('.html'))
-      .filter((entry) => entry !== '404.html' && !entry.startsWith('filtracion/'));
+    const pages = pagesUnder('dist').filter(
+      (entry) => entry !== '404.html' && !entry.startsWith('filtracion/'),
+    );
     assert.ok(pages.length > 0);
     for (const page of pages) {
       const html = readFileSync(`dist/${page}`, 'utf8');
@@ -132,7 +149,7 @@ describe('the built site', { skip: built ? false : 'run npm run build first' }, 
   it('gives every ficha the card its own record names', () => {
     for (const incident of INCIDENTS) {
       const html = readFileSync(`dist/filtracion/${incident.id}/index.html`, 'utf8');
-      const expected = cardPath(incident.id, cardForIncident(incident, SITE_DOMAIN));
+      const expected = cardPath(incident.id, cardForIncident(incident, SITE_DOMAIN), SITE);
       assert.ok(
         html.includes(`<meta property="og:image" content="${SITE_ORIGIN}${expected}">`),
         `${incident.id} does not point at ${expected}`,
@@ -147,7 +164,7 @@ describe('the built site', { skip: built ? false : 'run npm run build first' }, 
     // the heading, near --tinta (#15161a); paper alone never gets there.
     const { default: sharp } = await import('sharp');
     for (const incident of INCIDENTS) {
-      const path = `dist${cardPath(incident.id, cardForIncident(incident, SITE_DOMAIN))}`;
+      const path = `dist${cardPath(incident.id, cardForIncident(incident, SITE_DOMAIN), SITE)}`;
       const { channels } = await sharp(path).stats();
       // The colour channels only: an opaque card has an alpha channel whose
       // minimum is 255, which would hide a blank sheet.

@@ -24,6 +24,7 @@ import huella from '../../../../public/huella.svg?raw';
 import { OG_HEIGHT, OG_WIDTH, cardDigest, type OgCard } from '../../../registro-ar/lib/og-card.ts';
 import { drawCard } from '../../../registro-ar/lib/og-draw.ts';
 import { BRECHAS } from '../../../lib/registro.ts';
+import { SITIO } from '../../../lib/tarjeta-sitio.ts';
 import { TEMA, huellaDeTarjeta, tarjetaDeBrecha } from '../../../lib/tarjeta.ts';
 
 export const prerender = true;
@@ -32,13 +33,13 @@ export const getStaticPaths = (() =>
   BRECHAS.map((brecha) => {
     const tarjeta = tarjetaDeBrecha(brecha);
     return {
-      params: { file: `${brecha.id}.${cardDigest(tarjeta)}` },
+      params: { file: `${brecha.id}.${cardDigest(tarjeta, SITIO)}` },
       props: { tarjeta },
     };
   })) satisfies GetStaticPaths;
 
-export const GET: APIRoute = async ({ props }) => {
-  const { tarjeta } = props as { tarjeta: OgCard };
+export const GET: APIRoute<{ tarjeta: OgCard }> = async ({ props }) => {
+  const { tarjeta } = props;
   const svg = drawCard(tarjeta, huellaDeTarjeta(huella), TEMA);
   const png = await sharp(Buffer.from(svg), { density: 96 })
     .resize(OG_WIDTH, OG_HEIGHT)

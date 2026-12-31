@@ -8,16 +8,20 @@
  * so the two sites keep one set of measurements and one set of wrapping rules
  * without either of them wearing the other's brand.
  *
- * Text is measured rather than guessed. The serif stack resolves to a
- * Times-metric face (Liberation Serif on the build host, Georgia where it
- * exists), and those faces share the same advance widths per character, so a
- * table of widths is enough to wrap and to shrink the heading until it fits.
- * The measurement is used only to decide where to break: the renderer still
- * does the real layout, and every box has slack for the small differences
- * between one Times-metric face and another.
+ * Text is measured rather than guessed, against the advance widths of the
+ * Times-metric faces — Liberation Serif, Nimbus Roman, Times New Roman — which
+ * is why the stack asks for one of those first. Georgia is a wider design and
+ * is kept only as a last resort: a machine with Georgia and no Times face would
+ * draw everything a few per cent wider than measured, so every box is given
+ * slack for it rather than fitted to the millimetre.
+ *
+ * The measurement decides where to break; the renderer still does the real
+ * layout.
  */
 
-import { OG_HEIGHT, OG_WIDTH, type OgCard } from './og-card.ts';
+import { createHash } from 'node:crypto';
+
+import { OG_DIGEST_LENGTH, OG_HEIGHT, OG_WIDTH, type OgCard } from './og-card.ts';
 
 /**
  * What a site looks like on a card. Colours only, plus where its mark sits:
@@ -62,7 +66,7 @@ export const SITE_THEME: CardTheme = {
   band: '#4a8bc2',
   line: '#e3e1dc',
   quiet: '#5b5f66',
-  font: "Georgia, 'Liberation Serif', 'Times New Roman', serif",
+  font: "'Liberation Serif', 'Nimbus Roman', 'Times New Roman', Georgia, serif",
   mark: { scale: 1.6, offsetX: 64 },
 };
 
@@ -132,7 +136,13 @@ export function wrap(
   maxLines: number,
   bold = false,
 ): readonly string[] {
-  const words = text.split(' ').filter((word) => word !== '');
+  // A single word wider than the box cannot be broken at a space, so it is cut
+  // here: left whole it would be drawn running off the sheet, and only the last
+  // line of the loop below gets an ellipsis.
+  const words = text
+    .split(' ')
+    .filter((word) => word !== '')
+    .map((word) => cut(word, size, width, bold));
   const lines: string[] = [];
   let current = '';
   for (let index = 0; index < words.length; index += 1) {
@@ -172,7 +182,7 @@ function heading(title: string): { size: number; lines: readonly string[] } {
   for (const size of [76, 68, 60, 54, 48]) {
     const lines = wrap(title, size, INNER, 3, true);
     const fits = Math.round(size * 1.2) * lines.length <= room;
-    if (fits && !lines.at(-1)!.endsWith('…')) return { size, lines };
+    if (fits && !lines.some((line) => line.endsWith('…'))) return { size, lines };
   }
   return { size: 48, lines: wrap(title, 48, INNER, 3, true) };
 }
@@ -237,12 +247,24 @@ export function drawCard(
     `<rect x="${PAD}" y="520" width="${INNER}" height="2" fill="${LINEA}"/>`,
   );
 
+  /* The mark and the domain, bottom right, as the footer of the page has them.
+     How big the drawing comes out and how far it sits from the text is the
+     theme's business: the two sites' marks have different viewBoxes. */
+  const brandWidth = textWidth(card.brand, 30, true);
+  const brandX = OG_WIDTH - PAD - brandWidth;
+  /* Where the chips have to stop: the mark starts at `brandX - offsetX`, and a
+     chip that ran past it would be drawn over the brand. */
+  const chipLimit = Math.round(brandX - theme.mark.offsetX) - 24;
+
   /* Chips along the bottom left. Drawn, not typed: the label decides the
      width of its own box. */
   let x = PAD;
   for (const chip of card.chips.slice(0, 3)) {
     const label = cut(chip, 26, 420);
-    const width = Math.round(textWidth(label, 26)) + 40;
+    // Measured wide: a host without a Times-metric face draws a few per cent
+    // past the table, and the box has to hold the text either way.
+    const width = Math.round(textWidth(label, 26) * 1.08) + 40;
+    if (x + width > chipLimit) break;
     parts.push(
       `<rect x="${x}" y="${OG_HEIGHT - 110}" width="${width}" height="52" rx="10"` +
         ` fill="${PAPEL}" stroke="${LINEA}" stroke-width="2"/>`,
@@ -252,11 +274,6 @@ export function drawCard(
     x += width + 14;
   }
 
-  /* The mark and the domain, bottom right, as the footer of the page has them.
-     How big the drawing comes out and how far it sits from the text is the
-     theme's business: the two sites' marks have different viewBoxes. */
-  const brandWidth = textWidth(card.brand, 30, true);
-  const brandX = OG_WIDTH - PAD - brandWidth;
   parts.push(
     `<g transform="translate(${Math.round(brandX - theme.mark.offsetX)} ${OG_HEIGHT - 112})` +
       ` scale(${theme.mark.scale})"${theme.mark.attrs ? ` ${theme.mark.attrs}` : ''}>${strokes}</g>`,
@@ -268,4 +285,33 @@ export function drawCard(
     `<svg xmlns="http://www.w3.org/2000/svg" width="${OG_WIDTH}" height="${OG_HEIGHT}"` +
     ` viewBox="0 0 ${OG_WIDTH} ${OG_HEIGHT}">${parts.join('')}</svg>`
   );
+}
+
+/**
+ * A card with a word of every kind on it, used only to take the fingerprint
+ * below. It never reaches the site.
+ */
+const PROBE: OgCard = {
+  kicker: 'Organizacion de prueba',
+  title: 'Un titular de prueba, largo como para romper en varias lineas y medirse',
+  sub: '1 de enero de 1970 · Sector',
+  chips: ['Sin confirmar', 'Riesgo: Muy alto'],
+  brand: 'ejemplo.test',
+};
+
+/**
+ * Fingerprint of how this site draws, as ten hex characters: the SVG of a fixed
+ * card under `theme` and `markSvg`. Any change to the palette, the font stack,
+ * the mark, the measurements or the layout of `drawCard` moves it.
+ *
+ * It exists because the cards are served immutable for a year under a name that
+ * carries a digest. Were that digest taken from the words alone, a card redrawn
+ * with a new palette would keep its old URL and no reader would ever see it.
+ * Folding this fingerprint into the name means a redrawn card is a new file.
+ */
+export function cardLook(theme: CardTheme, markSvg: string): string {
+  return createHash('sha256')
+    .update(drawCard(PROBE, markSvg, theme), 'utf8')
+    .digest('hex')
+    .slice(0, OG_DIGEST_LENGTH);
 }

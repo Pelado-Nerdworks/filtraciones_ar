@@ -107,24 +107,48 @@ export function cardForIncident(incident: Incident, brand: string): OgCard {
 }
 
 /**
- * Digest of what the card says. Stable across runs and across machines: the
- * fields are serialised in a fixed order, so the same ficha keeps the same file
- * name until an editor changes something the picture shows.
+ * Which site's cards these are: where they live, and a fingerprint of how that
+ * site draws them. Both go into every file name, and neither has a default: this
+ * module is copied verbatim into `brechasar.com`, where a default taken from
+ * `filtraciones.ar` would be the wrong one and nothing would say so.
+ *
+ * `lib/og-draw.ts` computes the fingerprint — see `cardLook` there.
  */
-export function cardDigest(card: OgCard): string {
-  const raw = JSON.stringify([card.kicker, card.title, card.sub, [...card.chips], card.brand]);
-  return createHash('sha256').update(raw, 'utf8').digest('hex').slice(0, OG_DIGEST_LENGTH);
+export interface CardSite {
+  /** Directory the cards are written to, site-relative, without a trailing slash. */
+  readonly dir: string;
+  /** Fingerprint of the drawing: palette, fonts, mark and measurements. */
+  readonly look: string;
 }
 
-/** Where this site keeps its cards. `brechasar.com` passes its own directory. */
-export const OG_DIR = '/og/filtracion';
+/**
+ * Digest of what the card says and of how the site draws it. Stable across runs
+ * and across machines: the fields are serialised in a fixed order, so the same
+ * ficha keeps the same file name until an editor changes something the picture
+ * shows — or until the drawing itself changes.
+ *
+ * The look has to be in here. The files are served immutable for a year, so a
+ * card redrawn with a new palette under its old name would never reach a reader
+ * whose network already holds the old one.
+ */
+export function cardDigest(card: OgCard, site: CardSite): string {
+  const raw = JSON.stringify([
+    card.kicker,
+    card.title,
+    card.sub,
+    [...card.chips],
+    card.brand,
+    site.look,
+  ]);
+  return createHash('sha256').update(raw, 'utf8').digest('hex').slice(0, OG_DIGEST_LENGTH);
+}
 
 /**
  * Site-relative path of the card, digest included. Callers turn it into the
  * absolute URL the networks need; a relative `og:image` is ignored.
  */
-export function cardPath(id: string, card: OgCard, dir: string = OG_DIR): string {
-  return `${dir}/${id}.${cardDigest(card)}.png`;
+export function cardPath(id: string, card: OgCard, site: CardSite): string {
+  return `${site.dir}/${id}.${cardDigest(card, site)}.png`;
 }
 
 /**

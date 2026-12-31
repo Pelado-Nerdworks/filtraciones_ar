@@ -16,14 +16,15 @@ import {
   cardDigest,
   cardForIncident,
   cardPath,
+  type CardSite,
   type OgCard,
 } from '../registro-ar/lib/og-card.ts';
-import type { CardTheme } from '../registro-ar/lib/og-draw.ts';
+import { cardLook, type CardTheme } from '../registro-ar/lib/og-draw.ts';
 import { BRAND } from './seo.ts';
 import type { Incident } from './registro.ts';
 
 export { cardAlt as textoAlternativo, cardDigest as digest };
-export type { OgCard };
+export type { CardSite, OgCard };
 
 /** Dónde publica este sitio sus tarjetas. */
 export const OG_DIR = '/og/brecha';
@@ -44,7 +45,7 @@ export const TEMA: CardTheme = {
   band: '#1f6fb2',
   line: '#e2dcd3',
   quiet: '#6b635a',
-  font: "Georgia, 'Liberation Serif', 'Times New Roman', serif",
+  font: "'Liberation Serif', 'Nimbus Roman', 'Times New Roman', Georgia, serif",
   // La huella mide 84 unidades de lado en su propio viewBox; a 0.7 queda en 59
   // píxeles, a la izquierda del dominio y a la altura de los chips.
   mark: {
@@ -71,10 +72,20 @@ export function huellaDeTarjeta(huellaSvg: string): string {
     .replace(/class="sol"/g, 'stroke="#f6b40e"');
 }
 
+/**
+ * El sitio de tarjetas de brechasar.com: el directorio y la huella digital del
+ * dibujo. Recibe la huella en SVG porque el archivo se lee de maneras distintas
+ * en el build y en las pruebas; `tarjeta-sitio.ts` arma el del sitio.
+ */
+export const sitioDeTarjetas = (huellaSvg: string): CardSite => ({
+  dir: OG_DIR,
+  look: cardLook(TEMA, huellaDeTarjeta(huellaSvg)),
+});
+
 /** La tarjeta de una ficha. */
 export const tarjetaDeBrecha = (brecha: Incident): OgCard =>
   cardForIncident(brecha, BRAND);
 
 /** La ruta de la tarjeta dentro del sitio, con su digest. */
-export const tarjetaPath = (id: string, tarjeta: OgCard): string =>
-  cardPath(id, tarjeta, OG_DIR);
+export const tarjetaPath = (id: string, tarjeta: OgCard, sitio: CardSite): string =>
+  cardPath(id, tarjeta, sitio);
