@@ -4,9 +4,12 @@
  * The reader picks a group, not a raw state: the five options have to cover
  * every state the register can hold, exactly once, and the rows have to carry
  * the group the server computed so the client script never needs the mapping.
- * The counts below are the real register, so a new case that lands in no group
- * — or a group that quietly swallows two — breaks the build instead of
- * shipping a listing that hides cases.
+ * What is asserted against the register is that the groups partition it: every
+ * case lands in one, and the parts add up to the whole. A case that lands in
+ * none breaks the build instead of shipping a listing that hides cases. The
+ * census itself is not frozen here: the register the site is built from comes
+ * from the panel, and a number written down in a test would only say when it
+ * was written.
  */
 
 import assert from 'node:assert/strict';
@@ -53,13 +56,12 @@ describe('verification groups', () => {
       const group = verificationGroupOf(incident.verification);
       counted.set(group, (counted.get(group) ?? 0) + 1);
     }
-    assert.deepEqual(Object.fromEntries(counted), {
-      confirmados: 24,
-      'en-verificacion': 3,
-      'sin-confirmar': 11,
-      desmentidos: 4,
-    });
-    assert.equal(INCIDENTS.length, 42);
+    assert.ok(INCIDENTS.length > 0, 'el registro no puede estar vacío');
+    // Every group the filter offers is one of the four, and together they
+    // account for the register once: no case counted twice, none left out.
+    for (const group of counted.keys()) assert.ok(isVerificationGroup(group));
+    const total = [...counted.values()].reduce((sum, count) => sum + count, 0);
+    assert.equal(total, INCIDENTS.length);
   });
 });
 

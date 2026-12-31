@@ -90,8 +90,12 @@ class BrechasarMcpTests(unittest.TestCase):
         response, data = call_tool("search_incidents", {"organization": "hospital espanol"})
         self.assertEqual(response["statusCode"], 200)
         found = data["result"]["structuredContent"]
-        self.assertEqual(found["total"], 1)
-        case = found["incidents"][0]
+        self.assertGreaterEqual(found["total"], 1)
+        case = next(
+            item
+            for item in found["incidents"]
+            if item["id"] == "hospital-espanol-de-mendoza-2026-12-21"
+        )
         self.assertEqual(
             case["url"],
             "https://brechasar.com/brecha/hospital-espanol-de-mendoza-2026-12-21/",
@@ -103,14 +107,18 @@ class BrechasarMcpTests(unittest.TestCase):
         self.assertGreater(len(detail["result"]["structuredContent"]["sources"]), 0)
 
     def test_stats_and_search_cover_the_whole_register(self):
+        # The total is read from the register the bundle carries, not written
+        # down: the register comes from the panel and grows with each batch.
+        total = len(server.INCIDENTS)
+        self.assertGreater(total, 10)
         _, result = call_tool("search_incidents", {"limit": 10})
-        self.assertEqual(result["result"]["structuredContent"]["total"], 42)
+        self.assertEqual(result["result"]["structuredContent"]["total"], total)
         self.assertEqual(len(result["result"]["structuredContent"]["incidents"]), 10)
         _, stats = call_tool("register_stats")
         aggregates = stats["result"]["structuredContent"]
-        self.assertEqual(aggregates["incidentCount"], 42)
-        self.assertEqual(sum(row["count"] for row in aggregates["byVerification"]), 42)
-        self.assertEqual(sum(row["total"] for row in aggregates["byYear"]), 42)
+        self.assertEqual(aggregates["incidentCount"], total)
+        self.assertEqual(sum(row["count"] for row in aggregates["byVerification"]), total)
+        self.assertEqual(sum(row["total"] for row in aggregates["byYear"]), total)
 
     def test_html_get_redirects_to_the_local_connection_guide(self):
         response = server.handler(

@@ -163,7 +163,7 @@ class ToolTests(unittest.TestCase):
         response, data = call_tool("search_incidents", {})
         self.assertEqual(response["statusCode"], 200)
         result = data["result"]["structuredContent"]
-        self.assertEqual(result["total"], 42)
+        self.assertEqual(result["total"], len(server.INCIDENTS))
         self.assertEqual(len(result["incidents"]), 5)
         dates = [item["date"] for item in result["incidents"]]
         self.assertEqual(dates, sorted(dates, reverse=True))
@@ -173,9 +173,14 @@ class ToolTests(unittest.TestCase):
     def test_search_filters_and_accent_folding(self):
         _, data = call_tool("search_incidents", {"organization": "hospital espanol"})
         result = data["result"]["structuredContent"]
-        self.assertEqual(result["total"], 1)
-        case = result["incidents"][0]
-        self.assertEqual(case["id"], "hospital-espanol-de-mendoza-2026-12-21")
+        # Found among the matches, not assumed to be the only one: a second
+        # case at the same organization is a thing the register may hold.
+        self.assertGreaterEqual(result["total"], 1)
+        case = next(
+            item
+            for item in result["incidents"]
+            if item["id"] == "hospital-espanol-de-mendoza-2026-12-21"
+        )
         self.assertEqual(case["verification"], "denied")
         self.assertEqual(case["verificationNotice"]["statement"], "La organización desmintió este caso.")
         self.assertIn("url", case)
@@ -264,15 +269,21 @@ class ToolTests(unittest.TestCase):
         self.assertNotIn("_untrusted", stats["result"]["structuredContent"])
 
     def test_stats_add_up(self):
+        # Every breakdown accounts for the register once. The register itself
+        # comes from the panel, so the total is read from it rather than
+        # written down here: a frozen number would only date the test.
+        total = len(server.INCIDENTS)
         _, data = call_tool("register_stats")
         stats = data["result"]["structuredContent"]
-        self.assertEqual(stats["incidentCount"], 42)
-        self.assertEqual(sum(row["count"] for row in stats["byRisk"]), 42)
-        self.assertEqual(sum(row["count"] for row in stats["byVerification"]), 42)
-        self.assertEqual(sum(row["count"] for row in stats["bySector"]), 42)
-        self.assertEqual(sum(row["total"] for row in stats["byYear"]), 42)
-        self.assertEqual(stats["period"]["from"], "2017-09-13")
-        self.assertEqual(stats["period"]["to"], "2026-12-30")
+        self.assertGreater(total, 0)
+        self.assertEqual(stats["incidentCount"], total)
+        self.assertEqual(sum(row["count"] for row in stats["byRisk"]), total)
+        self.assertEqual(sum(row["count"] for row in stats["byVerification"]), total)
+        self.assertEqual(sum(row["count"] for row in stats["bySector"]), total)
+        self.assertEqual(sum(row["total"] for row in stats["byYear"]), total)
+        dates = [incident["date"] for incident in server.INCIDENTS]
+        self.assertEqual(stats["period"]["from"], min(dates))
+        self.assertEqual(stats["period"]["to"], max(dates))
 
     def test_unknown_tool_is_protocol_error(self):
         response, data = call_tool("delete_everything", {})
