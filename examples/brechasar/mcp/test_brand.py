@@ -91,11 +91,18 @@ class BrechasarMcpTests(unittest.TestCase):
         self.assertEqual(response["statusCode"], 200)
         found = data["result"]["structuredContent"]
         self.assertGreaterEqual(found["total"], 1)
+        # Matched against the whole answer, with the miss reported as a miss: a
+        # bare next() would raise StopIteration if a default limit left the
+        # case off this page, which reads like a regression and is not one.
         case = next(
-            item
-            for item in found["incidents"]
-            if item["id"] == "hospital-espanol-de-mendoza-2026-12-21"
+            (
+                item
+                for item in found["incidents"]
+                if item["id"] == "hospital-espanol-de-mendoza-2026-12-21"
+            ),
+            None,
         )
+        self.assertIsNotNone(case, [item["id"] for item in found["incidents"]])
         self.assertEqual(
             case["url"],
             "https://brechasar.com/brecha/hospital-espanol-de-mendoza-2026-12-21/",

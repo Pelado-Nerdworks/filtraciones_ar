@@ -176,11 +176,19 @@ class ToolTests(unittest.TestCase):
         # Found among the matches, not assumed to be the only one: a second
         # case at the same organization is a thing the register may hold.
         self.assertGreaterEqual(result["total"], 1)
+        # With a default limit the case could sit on a page this answer does
+        # not carry, so a bare next() would fail for pagination and say so
+        # obscurely. The name is matched against the whole answer, and a miss
+        # is reported as a miss.
         case = next(
-            item
-            for item in result["incidents"]
-            if item["id"] == "hospital-espanol-de-mendoza-2026-12-21"
+            (
+                item
+                for item in result["incidents"]
+                if item["id"] == "hospital-espanol-de-mendoza-2026-12-21"
+            ),
+            None,
         )
+        self.assertIsNotNone(case, [item["id"] for item in result["incidents"]])
         self.assertEqual(case["verification"], "denied")
         self.assertEqual(case["verificationNotice"]["statement"], "La organización desmintió este caso.")
         self.assertIn("url", case)

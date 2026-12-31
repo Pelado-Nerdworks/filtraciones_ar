@@ -51,17 +51,24 @@ describe('verification groups', () => {
   });
 
   it('splits the published register the way the filter promises', () => {
-    const counted = new Map<VerificationGroup, number>();
-    for (const incident of INCIDENTS) {
-      const group = verificationGroupOf(incident.verification);
-      counted.set(group, (counted.get(group) ?? 0) + 1);
+    // Counting would prove nothing: adding one group per record returns the
+    // size of the register even when a state landed in the wrong group. What
+    // is checked is that every state a group declares comes back as that
+    // group, and that every state in the register is declared exactly once.
+    const declared = new Map<string, VerificationGroup>();
+    for (const group of VERIFICATION_GROUPS) {
+      for (const state of group.states) {
+        assert.equal(declared.has(state), false, state);
+        declared.set(state, group.value);
+        assert.equal(verificationGroupOf(state), group.value, state);
+      }
     }
     assert.ok(INCIDENTS.length > 0, 'el registro no puede estar vacío');
-    // Every group the filter offers is one of the four, and together they
-    // account for the register once: no case counted twice, none left out.
-    for (const group of counted.keys()) assert.ok(isVerificationGroup(group));
-    const total = [...counted.values()].reduce((sum, count) => sum + count, 0);
-    assert.equal(total, INCIDENTS.length);
+    for (const incident of INCIDENTS) {
+      const group = verificationGroupOf(incident.verification);
+      assert.ok(isVerificationGroup(group), `${incident.verification} → ${group}`);
+      assert.equal(declared.get(incident.verification), group, incident.id);
+    }
   });
 });
 
