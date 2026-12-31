@@ -12,7 +12,7 @@
 
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 
 import {
   BRECHAS,
@@ -189,7 +189,9 @@ describe('el bloque de la portada', () => {
     assert.match(bloque, /id="interrupciones"/);
     assert.match(bloque, /No son brechas/);
     assert.match(bloque, /interrupcionPath\(interrupcion\)/);
-    assert.match(portada, /<Interrupciones brechas=\{brechas\} \/>/);
+    // Los atributos pueden reordenarse o partirse en varias líneas: lo que no
+    // puede cambiar es que la portada le pase su propia cifra de brechas.
+    assert.match(portada, /<Interrupciones[^>]*brechas=\{brechas\}/);
     // Después del listado del registro, nunca adentro.
     assert.ok(portada.indexOf('<Interrupciones') > portada.indexOf('<Filas'));
   });
@@ -198,12 +200,48 @@ describe('el bloque de la portada', () => {
     // La cifra del párrafo es la de la portada, que sale de `resumen()`, y esa
     // función cuenta brechas.
     assert.match(portada, /const \{ brechas, organizaciones \} = resumen\(\)/);
-    assert.match(bloque, /no cuentan\s*\n?\s*en las \{brechas\} brechas del registro/);
+    assert.match(bloque, /no cuentan\s+en las \{brechas\} brechas del registro/);
   });
 
   it('no publica el nivel de riesgo en la lista', () => {
     for (const prohibido of ['Riesgo', 'RISK_LABEL', 'nivelRiesgo', 'risk']) {
       assert.ok(!bloque.includes(prohibido), `el bloque usa ${prohibido}`);
+    }
+  });
+});
+
+/*
+ * La portada construida. Lo de arriba lee el componente; esto lee el HTML que
+ * recibe un navegador, que es donde se ve si el bloque salió entero, con su
+ * ancla, su cifra y sus enlaces. Solo corre con un build en disco.
+ */
+const construido = existsSync('dist/index.html');
+
+describe('el bloque, ya renderizado', { skip: construido ? false : 'corré npm run build antes' }, () => {
+  const html = construido ? readFileSync('dist/index.html', 'utf8') : '';
+
+  it('sale con su ancla, después del listado del registro', () => {
+    assert.ok(html.includes('id="interrupciones"'), 'la portada salió sin el ancla');
+    assert.ok(
+      html.indexOf('id="interrupciones"') > html.indexOf('id="registro"'),
+      'el bloque salió antes del registro',
+    );
+  });
+
+  it('aclara que no son brechas y repite la cifra del registro', () => {
+    assert.ok(html.includes('No son brechas'));
+    assert.ok(
+      html.includes(`en las ${resumen().brechas} brechas del registro`),
+      'el párrafo no publica la cifra de brechas del registro',
+    );
+  });
+
+  it('enlaza cada interrupción a su propia página', () => {
+    for (const caso of INTERRUPCIONES) {
+      assert.ok(
+        html.includes(`href="${interrupcionPath(caso)}"`),
+        `la portada no enlaza ${interrupcionPath(caso)}`,
+      );
     }
   });
 });

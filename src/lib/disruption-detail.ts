@@ -125,8 +125,14 @@ export function organizationExposures(
   record: Incident,
   exposures: readonly Incident[],
 ): OrganizationExposures {
-  const count = uniqueById(exposures).filter(
-    (other) => other.organization === record.organization,
+  // Counted with the predicate the listing itself applies: the table folds each
+  // organization into `data-org` and `scripts/home-filters.ts` keeps the rows
+  // whose folded name contains the folded query. Exact string equality here
+  // would promise a number the listing does not show as soon as the register
+  // holds two spellings of the same organization.
+  const needle = foldForSearch(record.organization);
+  const count = uniqueById(exposures).filter((other) =>
+    foldForSearch(other.organization).includes(needle),
   ).length;
   if (count === 0) {
     return {
@@ -135,9 +141,7 @@ export function organizationExposures(
       label: `No hay filtraciones de ${record.organization} en el registro.`,
     };
   }
-  const query = new URLSearchParams({
-    org: foldForSearch(record.organization),
-  });
+  const query = new URLSearchParams({ org: needle });
   return {
     count,
     href: `/?${query.toString()}#listado`,

@@ -80,12 +80,17 @@ function newestDate(incidents: readonly Incident[]): string | null {
  * because they live under a path of their own. They are checked against the
  * same id set: an id is unique across the whole register, not per kind.
  *
+ * The second list is required, with no default: this module imports no data —
+ * that is what keeps it testable with a register of two records — so a default
+ * could only be the empty list, and a caller that forgot the argument would
+ * publish a sitemap without a single `/interrupcion/` page and say nothing.
+ *
  * Throws when two records share an id: a duplicated URL in a sitemap is a data
  * error, and the build must stop instead of publishing it.
  */
 export function sitemapEntries(
   incidents: readonly Incident[],
-  disruptions: readonly Incident[] = [],
+  disruptions: readonly Incident[],
 ): SitemapEntry[] {
   const ids = new Set<string>();
   for (const record of [...incidents, ...disruptions]) {

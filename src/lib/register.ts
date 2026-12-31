@@ -179,7 +179,18 @@ function checkedExposure(
   record: SnapshotRecord,
 ): readonly DataCategory[] {
   if (kind === 'disruption') {
-    if (Array.isArray(record.dataCategories) && record.dataCategories.length > 0) {
+    // The shape is checked here too, for the same reason `checkedCategories`
+    // checks it: a malformed export carrying a string or an object where the
+    // list goes must stop the build, not be read as «no categories». That
+    // function cannot be reused on this branch — it refuses an empty list,
+    // which is the one thing an interruption is allowed to carry.
+    if (!Array.isArray(record.dataCategories)) {
+      fail(
+        `«${id}» es una interrupción y no trae una lista de categorías de datos. ` +
+          'Sin exposición acreditada el panel exporta una lista vacía, nunca otra cosa.',
+      );
+    }
+    if (record.dataCategories.length > 0) {
       fail(
         `«${id}» es una interrupción y trae categorías de datos expuestos: ` +
           `${record.dataCategories.join(', ')}. Si hubo exposición, el caso no es una interrupción.`,

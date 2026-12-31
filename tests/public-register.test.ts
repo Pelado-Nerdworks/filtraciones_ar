@@ -770,6 +770,23 @@ describe('the loader', () => {
     );
   });
 
+  it('refuses an interruption whose categories are not a list', () => {
+    // The empty list is the one thing an interruption may carry, so the shape
+    // has to be checked on this branch too: read as «no categories», a string
+    // or an object there would reach the site as a record whose type the rest
+    // of the code trusts.
+    for (const broken of [null, 7, 'national-id', {}]) {
+      assert.throws(
+        () =>
+          buildRegister(
+            minimal({ kind: 'disruption', dataCategories: broken as never, risk: 'r1' }),
+          ),
+        /no trae una lista de categorías de datos/,
+        JSON.stringify(broken),
+      );
+    }
+  });
+
   it('refuses an interruption with a risk level above the floor', () => {
     // With no categories there is nothing to derive a level from, so a level
     // over the floor could only come from somebody typing it.

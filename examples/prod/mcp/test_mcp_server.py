@@ -342,6 +342,35 @@ class ToolTests(unittest.TestCase):
         self.assertEqual(stats["incidentCount"], len(server.INCIDENTS))
         self.assertTrue(stats["disruptionNote"])
 
+    def test_a_disruption_missing_a_field_stops_the_server_from_starting(self):
+        # The register is generated, but this server reads it from disk, so the
+        # failure has to happen when the Lambda starts and name the field. A
+        # missing key discovered inside a tool call would be a 500 answering a
+        # question that the register could have answered.
+        import importlib.util
+        import shutil
+        import tempfile
+
+        here = os.path.dirname(__file__)
+        with open(os.path.join(here, "register.json"), encoding="utf-8") as handle:
+            register = json.load(handle)
+        register["disruptions"] = [
+            {key: value for key, value in record.items() if key != "kindNotice"}
+            for record in register["disruptions"]
+        ] or [{"id": "sin-nada-2026-12-27"}]
+
+        with tempfile.TemporaryDirectory(prefix="mcp-broken-register-") as bundle:
+            shutil.copy(os.path.join(here, "mcp_server.py"), os.path.join(bundle, "mcp_server.py"))
+            with open(os.path.join(bundle, "register.json"), "w", encoding="utf-8") as handle:
+                json.dump(register, handle)
+            spec = importlib.util.spec_from_file_location(
+                "mcp_server_broken_register", os.path.join(bundle, "mcp_server.py")
+            )
+            module = importlib.util.module_from_spec(spec)
+            with self.assertRaises(ValueError) as caught:
+                spec.loader.exec_module(module)
+            self.assertIn("register.json", str(caught.exception))
+
     def test_unknown_tool_is_protocol_error(self):
         response, data = call_tool("delete_everything", {})
         self.assertEqual(response["statusCode"], 200)

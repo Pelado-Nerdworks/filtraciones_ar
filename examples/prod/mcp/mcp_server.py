@@ -61,6 +61,37 @@ INCIDENTS_BY_ID: dict[str, dict[str, Any]] = {item["id"]: item for item in INCID
 # serves them, and get_incident resolves their ids too, so an id that exists is
 # never answered with "not found".
 DISRUPTIONS: list[dict[str, Any]] = REGISTER.get("disruptions") or []
+
+# Every field a disruption is served by. The file is generated, but this server
+# reads it from disk when it starts, so a truncated or hand-edited register has
+# to fail here — at import time, where the error names the record and the field —
+# and not inside a tool call, where a missing key would turn a question into a
+# 500. `_disruption_summary` reads this same tuple, so the check and the answer
+# cannot drift apart.
+DISRUPTION_FIELDS: tuple[str, ...] = (
+    "id",
+    "kind",
+    "url",
+    "organization",
+    "date",
+    "sector",
+    "sectorLabel",
+    "headline",
+    "summary",
+    "verification",
+    "verificationLabel",
+    "kindNotice",
+    "sourceCount",
+)
+
+for _record in DISRUPTIONS:
+    _missing = [field for field in DISRUPTION_FIELDS if field not in _record]
+    if _missing:
+        raise ValueError(
+            "register.json: la interrupción "
+            f"{_record.get('id', '(sin id)')} no trae {', '.join(_missing)}"
+        )
+
 DISRUPTIONS_BY_ID: dict[str, dict[str, Any]] = {item["id"]: item for item in DISRUPTIONS}
 
 SECTORS = ["salud", "finanzas", "gobierno", "comercio", "educacion", "servicios", "otros"]
@@ -463,21 +494,7 @@ def get_incident(arguments: dict[str, Any]) -> dict[str, Any]:
 
 def _disruption_summary(record: dict[str, Any]) -> dict[str, Any]:
     """One disruption, with no field a reader could mistake for an exposure."""
-    return {
-        "id": record["id"],
-        "kind": record["kind"],
-        "url": record["url"],
-        "organization": record["organization"],
-        "date": record["date"],
-        "sector": record["sector"],
-        "sectorLabel": record["sectorLabel"],
-        "headline": record["headline"],
-        "summary": record["summary"],
-        "verification": record["verification"],
-        "verificationLabel": record["verificationLabel"],
-        "kindNotice": record["kindNotice"],
-        "sourceCount": record["sourceCount"],
-    }
+    return {field: record[field] for field in DISRUPTION_FIELDS}
 
 
 def _disruption_result(record: dict[str, Any]) -> dict[str, Any]:

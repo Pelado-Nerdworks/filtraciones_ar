@@ -175,6 +175,21 @@ describe('the text the page derives', () => {
     assert.ok(together.count >= 1);
     assert.ok(together.href?.startsWith('/?org='));
   });
+
+  it('counts what the listing would show, with the names folded', () => {
+    // The listing filters rows whose folded organization *contains* the folded
+    // query (`scripts/home-filters.ts`, over the `data-org` the table writes).
+    // Counting with exact equality would promise a number that the filtered
+    // listing contradicts as soon as the register spells the same organization
+    // two ways.
+    const exposures = [
+      { ...disruption({ id: 'ripio-sa-2026-03-02', organization: 'RIPIO S.A.' }), kind: 'exposure' as const },
+      { ...disruption({ id: 'otra-2026-04-02', organization: 'Otra' }), kind: 'exposure' as const },
+    ];
+    const folded = organizationExposures(disruption({ organization: 'Ripio' }), exposures);
+    assert.equal(folded.count, 1);
+    assert.equal(folded.href, '/?org=ripio#listado');
+  });
 });
 
 describe('the home page block', () => {
