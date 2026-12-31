@@ -1,9 +1,34 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-29T20:02:08+00:00",
-  "incidentCount": 41,
+  "generatedAt": "2026-12-31T17:21:32+00:00",
+  "incidentCount": 42,
   "skippedWithoutDate": 0,
   "incidents": [
+    {
+      "id": "prisma-medios-de-pago-2026-12-30",
+      "incidentId": 160,
+      "date": "2026-12-30",
+      "organization": "Prisma Medios de Pago",
+      "sector": "finanzas",
+      "exposedSummary": "Comprobado: Prisma Medios de Pago confirmó a la prensa un acceso no autorizado y que se comprometió información de algunas tarjetas; informó a sus clientes y trabaja con los bancos emisores para proteger las cuentas. Fuentes del sistema financiero citadas por iProUP dijeron que el aviso al Banco Central se emitió el miércoles 30 de diciembre y que varias entidades restringieron funciones y avisaron a sus usuarios. El acceso fue en el procesador y no en cada banco: las tarjetas son de distintos emisores y lo comprometido son credenciales de comercio electrónico. Atribuido y no confirmado: esas mismas fuentes estimaron un alcance cercano a un millón de tarjetas, pero no hay cifra oficial ni recuento de personas afectadas, y una tarjeta no equivale a una persona. Al 31 de diciembre de 2026 no se localizó un comunicado propio de la compañía. Para quien usa la tarjeta el riesgo es el fraude en compras online: conviene revisar los movimientos y atender los avisos del banco emisor.",
+      "risk": "r4",
+      "verification": "reported",
+      "peopleAffected": null,
+      "sources": [
+        {
+          "outlet": "iProUP",
+          "title": "Hackean a Prisma, principal procesador de tarjetas del país",
+          "url": "https://www.iproup.com/finanzas/74431-hackean-a-prisma-principal-procesador-de-tarjetas-del-pais",
+          "publishedOn": "2026-12-31"
+        },
+        {
+          "outlet": "iProfesional",
+          "title": "Hackean a Prisma: miles de tarjetas Visa y Mastercard crédito afectadas",
+          "url": "https://www.iprofesional.com/finanzas/473888-hackean-a-prisma-miles-de-tarjetas-de-credito-afectadas-en-argentina",
+          "publishedOn": "2026-12-31"
+        }
+      ]
+    },
     {
       "id": "hospital-espanol-de-mendoza-2026-12-21",
       "incidentId": 111,

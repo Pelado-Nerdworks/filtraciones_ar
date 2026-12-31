@@ -37,6 +37,13 @@ const snapshot = JSON.parse(
  */
 const APPROVED = [
   {
+    id: 'prisma-medios-de-pago-2026-12-30',
+    date: '2026-12-30',
+    risk: 'r4',
+    organization: 'Prisma Medios de Pago',
+    outlet: 'iProUP',
+  },
+  {
     id: 'hospital-espanol-de-mendoza-2026-12-21',
     date: '2026-12-21',
     risk: 'r4',
@@ -402,6 +409,7 @@ describe('the published dataset', () => {
     const exceptions: Record<string, string> = {
       'ministerio-de-salud-de-san-juan-2020-07-28': 'verified',
       'policia-federal-argentina-2019-08-12': 'verified',
+      'prisma-medios-de-pago-2026-12-30': 'reported',
       'hospital-espanol-de-mendoza-2026-12-21': 'denied',
       'banco-san-juan-2026-12-04': 'reported',
       'telmex-argentina-2026-12-04': 'reported',
