@@ -258,6 +258,20 @@ describe('an interruption, with nothing exposed', () => {
     assert.notEqual(standfirst(caida).trim(), '');
   });
 
+  it('does not promise the reader that there is nothing to check', () => {
+    // Que no haya exposición registrada no prueba que no haya pasado nada: el
+    // caso de Ripio llegó con el acceso confirmado por la empresa y sin nadie
+    // que verificara de forma independiente que los datos no se vieron. El
+    // consejo puede decir que acá no hay pasos derivados de datos expuestos;
+    // no puede decirle a nadie que no revise su cuenta.
+    const advice = adviceSteps(caida)
+      .map((step) => `${step.title} ${step.body}`)
+      .join(' ');
+    assert.doesNotMatch(advice, /no hace falta que (cambies|revises)/i);
+    assert.doesNotMatch(advice, /nada que cambiar/i);
+    assert.match(advice, /no es lo mismo que una investigación cerrada/i);
+  });
+
   it('names the kind the same way everywhere', () => {
     assert.match(DISRUPTION_LABEL, /sin exposición de datos/i);
   });

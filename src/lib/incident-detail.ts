@@ -290,8 +290,8 @@ export function adviceSteps(incident: Incident): AdviceStep[] {
   if (incident.kind === 'disruption') {
     return [
       {
-        title: 'Por esta caída no tenés nada que cambiar',
-        body: 'No hay datos personales expuestos registrados en este caso, así que no hace falta que cambies contraseñas ni que revises movimientos por esto. Si la organización llega a informar lo contrario, actualizamos la ficha.',
+        title: 'No hay datos expuestos registrados en este caso',
+        body: 'Por eso esta ficha no trae los pasos que siguen a una filtración: no hay un dato puntual del que cuidarse. Que no haya exposición registrada no es lo mismo que una investigación cerrada, así que seguí lo que informe la organización —y lo que diga el organismo que esté mirando el caso— y volvé a esta ficha: si aparece una exposición, la actualizamos.',
       },
       {
         title: 'Desconfiá de quien te escriba por la caída',

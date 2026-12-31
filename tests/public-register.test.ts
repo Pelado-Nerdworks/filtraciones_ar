@@ -682,6 +682,24 @@ describe('the loader', () => {
     );
   });
 
+  it('refuses an interruption that carries a figure of people', () => {
+    // The figure is the reach of an exposure, and the detail page publishes it
+    // as people reached: on an interruption the same page would say that no
+    // data was exposed and that so many people were reached by it.
+    assert.throws(
+      () =>
+        buildRegister(
+          minimal({
+            kind: 'disruption',
+            dataCategories: [],
+            risk: 'r1',
+            peopleAffected: 40000,
+          }),
+        ),
+      /interrupción y trae una cifra de 40000 personas/,
+    );
+  });
+
   it('refuses a schema version it does not know', () => {
     const future = { ...minimal(), schemaVersion: SCHEMA_VERSION + 1 };
     assert.throws(() => buildRegister(future), /esquema/);

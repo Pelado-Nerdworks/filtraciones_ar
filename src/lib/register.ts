@@ -187,6 +187,17 @@ export function buildRegister(snapshot: Snapshot): readonly Incident[] {
             `Sin datos expuestos que lo sostengan, va en ${LOWEST_RISK}.`,
         );
       }
+      // La cifra de personas es el alcance de una exposición: la ficha la
+      // publica como «personas alcanzadas» y las estadísticas sólo la cuentan
+      // en las filtraciones. En una interrupción diría, en la misma página,
+      // que no se expusieron datos y que hay tantas personas alcanzadas.
+      if (record.peopleAffected !== null) {
+        fail(
+          `«${id}» es una interrupción y trae una cifra de ${record.peopleAffected} ` +
+            'personas alcanzadas. Sin datos expuestos no hay a quién contar: ' +
+            'sacá la cifra en el panel, o cargá el caso como exposición.',
+        );
+      }
     } else {
       const derived = deriveRisk(dataCategories);
       if (derived !== record.risk) {
