@@ -58,7 +58,7 @@ describe('the published register', () => {
   });
 
   it('declares a risk that matches the documented rule', () => {
-    for (const incident of INCIDENTS) {
+    for (const incident of onlyExposures(INCIDENTS)) {
       assert.equal(
         incident.risk,
         deriveRisk(incident.dataCategories),

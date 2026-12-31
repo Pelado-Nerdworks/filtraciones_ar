@@ -104,13 +104,13 @@ class BrechasarMcpTests(unittest.TestCase):
 
     def test_stats_and_search_cover_the_whole_register(self):
         _, result = call_tool("search_incidents", {"limit": 10})
-        self.assertEqual(result["result"]["structuredContent"]["total"], 42)
+        self.assertEqual(result["result"]["structuredContent"]["total"], 43)
         self.assertEqual(len(result["result"]["structuredContent"]["incidents"]), 10)
         _, stats = call_tool("register_stats")
         aggregates = stats["result"]["structuredContent"]
-        self.assertEqual(aggregates["incidentCount"], 42)
-        self.assertEqual(sum(row["count"] for row in aggregates["byVerification"]), 42)
-        self.assertEqual(sum(row["total"] for row in aggregates["byYear"]), 42)
+        self.assertEqual(aggregates["incidentCount"], 43)
+        self.assertEqual(sum(row["count"] for row in aggregates["byVerification"]), 43)
+        self.assertEqual(sum(row["total"] for row in aggregates["byYear"]), 43)
 
     def test_html_get_redirects_to_the_local_connection_guide(self):
         response = server.handler(

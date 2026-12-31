@@ -1,7 +1,7 @@
 {
   "schemaVersion": 3,
-  "generatedAt": "2026-12-31T19:10:05+00:00",
-  "incidentCount": 42,
+  "generatedAt": "2026-12-31T20:38:38+00:00",
+  "incidentCount": 43,
   "exposureCount": 42,
   "skippedWithoutDate": 0,
   "incidents": [
@@ -32,6 +32,52 @@
           "title": "Hackean a Prisma: miles de tarjetas Visa y Mastercard crédito afectadas",
           "url": "https://www.iprofesional.com/finanzas/473888-hackean-a-prisma-miles-de-tarjetas-de-credito-afectadas-en-argentina",
           "publishedOn": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "id": "ripio-2026-12-27",
+      "incidentId": 161,
+      "kind": "disruption",
+      "date": "2026-12-27",
+      "organization": "Ripio",
+      "sector": "finanzas",
+      "headline": "Ripio confirmó un acceso no autorizado y niega que se vieran datos de usuarios",
+      "exposedSummary": "Confirmado por la empresa: Ripio detectó el domingo 27 de diciembre de 2026 un acceso no autorizado al equipo de uno de sus desarrolladores y esa misma noche suspendió servicios en la Argentina y otros cinco países. En una carta pública la compañía afirmó que \"no hubo pérdida de fondos\" y que \"tampoco hubo acceso a sus datos personales\"; el CEO, Sebastián Serrano, dio esa explicación recién el martes por la mañana, después de unas treinta y cuatro horas en las que la versión oficial fue \"mantenimiento\". Los retiros por CVU y los pagos con QR volvieron el martes por la tarde. No confirmado: ninguna fuente independiente verificó la ausencia de acceso a datos personales, y según iProUP la Comisión Nacional de Valores investigaría el acceso y el cumplimiento del deber de informar. Para quien usa la billetera, lo documentado hasta ahora es una interrupción del servicio: no hay exposición de datos personales acreditada ni desmentida de forma independiente.",
+      "dataCategories": [],
+      "risk": "r1",
+      "verification": "org-confirmed",
+      "peopleAffected": null,
+      "sources": [
+        {
+          "outlet": "La Nación Tecnología",
+          "title": "Ripio",
+          "url": "https://www.lanacion.com.ar/tecnologia/polemica-con-la-billetera-cripto-ripio-en-redes-por-un-incidente-informatico-informado-como-tareas-nid29122026/",
+          "publishedOn": "2026-12-27"
+        },
+        {
+          "outlet": "Clarín Tecnología",
+          "title": "Ripio",
+          "url": "https://www.clarin.com/economia/hackearon-ripio-principales-billeteras-cripto-argentina-usuarios-llevan-36-horas-poder-retirar-dinero_0_S5fjihSUcL.html",
+          "publishedOn": "2026-12-27"
+        },
+        {
+          "outlet": "iProUP",
+          "title": "Hackeo a Ripio: qué se sabe ahora del retiro de cripto y efectivo",
+          "url": "https://www.iproup.com/economia-digital/74365-hackeo-a-ripio-que-se-sabe-ahora-del-retiro-de-cripto-y-efectivo",
+          "publishedOn": "2026-12-29"
+        },
+        {
+          "outlet": "iProUP",
+          "title": "La CNV investigara a Ripio por el hackeo que preocupa a ahorristas",
+          "url": "https://www.iproup.com/economia-digital/74374-cnv-investigara-a-ripio-por-hackeo-que-preocupa-a-ahorristas",
+          "publishedOn": "2026-12-30"
+        },
+        {
+          "outlet": "Clarín Tecnología",
+          "title": "Las 36 horas críticas de Ripio: del anuncio de un “mantenimiento” a la confirmación del hackeo",
+          "url": "https://www.clarin.com/tecnologia/36-horas-criticas-ripio-anuncio-mantenimiento-confirmacion-hackeo_0_MTwmara9Jc.html",
+          "publishedOn": "2026-12-30"
         }
       ]
     },

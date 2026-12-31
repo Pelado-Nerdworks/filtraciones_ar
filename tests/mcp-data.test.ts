@@ -30,7 +30,9 @@ describe('MCP data bundle', () => {
       assert.ok(item.url.endsWith('/'));
       assert.ok(item.summary.length > 0);
       assert.ok(item.headline.length > 0);
-      assert.ok(item.exposedData.length > 0);
+      // Una interrupción no expuso nada: lo que no puede pasar es que una
+      // filtración viaje sin categorías.
+      assert.equal(item.exposedData.length > 0, item.kind === 'exposure');
       assert.ok(item.sources.every((source) => source.url.startsWith('https://')));
       assert.equal(item.sourceCount, item.sources.length);
     }

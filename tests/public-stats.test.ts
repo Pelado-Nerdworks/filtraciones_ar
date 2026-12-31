@@ -268,7 +268,12 @@ describe('peopleFigures', () => {
     // is 0: same fact, two ways of saying it.
     assert.equal(figures.lowerBound, home.peopleAffectedLowerBound ?? 0);
     assert.equal(figures.withFigure, home.peopleAffectedFrom);
-    assert.equal(figures.withFigure + figures.withoutFigure, TOTAL);
+    // Las cifras de personas sólo salen de las filtraciones: una interrupción
+    // no expuso a nadie, así que no entra en este reparto.
+    assert.equal(
+      figures.withFigure + figures.withoutFigure,
+      homeStats(INCIDENTS).exposureCount,
+    );
   });
 });
 

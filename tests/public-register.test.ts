@@ -15,6 +15,7 @@ import { join } from 'node:path';
 
 import { DATA_SOURCE_SHORT, INCIDENTS, REGISTER_GENERATED_AT } from '../src/data/incidents.ts';
 import { formatLongDate } from '../src/lib/format.ts';
+import { onlyExposures } from '../src/lib/stats.ts';
 import {
   buildRegister,
   HEADLINE_MAX,
@@ -44,6 +45,13 @@ const APPROVED = [
     risk: 'r4',
     organization: 'Prisma Medios de Pago',
     outlet: 'iProUP',
+  },
+  {
+    id: 'ripio-2026-12-27',
+    date: '2026-12-27',
+    risk: 'r1',
+    organization: 'Ripio',
+    outlet: 'La Nación Tecnología',
   },
   {
     id: 'hospital-espanol-de-mendoza-2026-12-21',
@@ -469,7 +477,7 @@ describe('the published dataset', () => {
   });
 
   it('derives every risk level from the categories on the record', () => {
-    for (const incident of INCIDENTS) {
+    for (const incident of onlyExposures(INCIDENTS)) {
       assert.equal(incident.risk, deriveRisk(incident.dataCategories), incident.id);
     }
   });
@@ -487,7 +495,7 @@ describe('the published dataset', () => {
     // There is nothing to compare against any more: the categories come with
     // the record, and the panel refuses an approval without them. What is
     // worth checking here is that none arrived empty.
-    for (const incident of INCIDENTS) {
+    for (const incident of onlyExposures(INCIDENTS)) {
       assert.ok(incident.dataCategories.length > 0, incident.id);
     }
   });

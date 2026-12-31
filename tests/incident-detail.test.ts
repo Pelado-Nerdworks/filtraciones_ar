@@ -36,7 +36,7 @@ import {
   deriveRisk,
   RISK_LABEL,
 } from '../src/lib/taxonomy.ts';
-import { uniqueById } from '../src/lib/stats.ts';
+import { onlyExposures, uniqueById } from '../src/lib/stats.ts';
 import { SYNTHETIC_INCIDENTS } from './fixtures/synthetic-incidents.ts';
 
 function make(
@@ -74,7 +74,9 @@ describe('detailPath', () => {
 
 describe('riskTriggers', () => {
   it('names at least one category for every fixture', () => {
-    for (const incident of INCIDENTS) {
+    // Una interrupción no expuso nada, así que no hay categoría que nombrar:
+    // su texto se prueba en el bloque de interrupciones, más abajo.
+    for (const incident of onlyExposures(INCIDENTS)) {
       assert.ok(
         riskTriggers(incident).length > 0,
         `${incident.id} publishes a risk level no exposed category explains`,
@@ -91,7 +93,7 @@ describe('riskTriggers', () => {
   });
 
   it('agrees with the rule that derives the level', () => {
-    for (const incident of INCIDENTS) {
+    for (const incident of onlyExposures(INCIDENTS)) {
       assert.equal(deriveRisk(incident.dataCategories), incident.risk);
       // The trigger must belong to the published level, not to a milder one.
       assert.equal(deriveRisk(riskTriggers(incident)), incident.risk);
@@ -167,7 +169,7 @@ describe('openQuestions', () => {
 
 describe('adviceSteps', () => {
   it('always opens with the right of access and closes with the complaint', () => {
-    for (const incident of INCIDENTS) {
+    for (const incident of onlyExposures(INCIDENTS)) {
       const steps = adviceSteps(incident);
       assert.match(steps[0]?.title ?? '', /Pedí acceso/);
       assert.match(steps[steps.length - 1]?.title ?? '', /podés reclamar/);
