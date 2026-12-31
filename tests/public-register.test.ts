@@ -581,9 +581,16 @@ describe('the editorial headlines', () => {
 
   it('reads the headline off the record, not out of this repo', () => {
     // The headline is part of the approved assessment since schema 2. Nothing
-    // in this repository may supply, complete or correct one.
+    // in this repository may supply, complete or correct one: every published
+    // headline has to be, character for character, the one the panel exported
+    // (trimmed, which is the only liberty the loader takes).
+    const exported = new Map(
+      (snapshot as Snapshot).incidents.map((record) => [record.id, record.headline]),
+    );
     for (const incident of INCIDENTS) {
-      assert.equal(typeof incident.headline, 'string', incident.id);
+      const fromPanel = exported.get(incident.id);
+      assert.equal(typeof fromPanel, 'string', `${incident.id} no está en el snapshot`);
+      assert.equal(incident.headline, (fromPanel as string).trim(), incident.id);
     }
   });
 });
@@ -637,6 +644,25 @@ describe('the loader', () => {
       () => buildRegister(minimal({ dataCategories: [] })),
       /lista de categorías vacía/,
     );
+  });
+
+  it('refuses a record with the categories field missing', () => {
+    const snapshotWithout = minimal();
+    delete (snapshotWithout.incidents[0] as { dataCategories?: unknown }).dataCategories;
+    assert.throws(() => buildRegister(snapshotWithout), /sin categorías de datos/);
+  });
+
+  it('refuses categories that are not a list', () => {
+    // A malformed export could carry null, a number or an object here. Without
+    // a shape check the loader throws a bare TypeError on `.length` and the
+    // build says nothing about which record broke it.
+    for (const broken of [null, 7, 'national-id', {}]) {
+      assert.throws(
+        () => buildRegister(minimal({ dataCategories: broken as never })),
+        /sin categorías de datos|no es una lista/,
+        JSON.stringify(broken),
+      );
+    }
   });
 
   it('refuses a category nobody defined', () => {

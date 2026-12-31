@@ -103,10 +103,16 @@ function checkedHeadline(id: string, headline: string | null): string {
 
 function checkedCategories(
   id: string,
-  categories: readonly string[] | undefined,
+  categories: readonly string[] | null | undefined,
 ): readonly DataCategory[] {
-  if (categories === undefined) {
+  if (categories === undefined || categories === null) {
     fail(`«${id}» salió del panel sin categorías de datos`);
+  }
+  // A malformed export could carry a number, a string or an object where the
+  // list goes. Reading `.length` off any of those throws a bare TypeError and
+  // the build fails without saying which case broke it.
+  if (!Array.isArray(categories)) {
+    fail(`«${id}» trae las categorías de datos en algo que no es una lista`);
   }
   if (categories.length === 0) {
     fail(`«${id}» tiene una lista de categorías vacía`);
