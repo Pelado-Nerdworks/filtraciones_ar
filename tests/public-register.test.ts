@@ -14,10 +14,13 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { DATA_SOURCE_SHORT, INCIDENTS, REGISTER_GENERATED_AT } from '../src/data/incidents.ts';
-import { DATA_CATEGORIES } from '../src/data/data-categories.ts';
-import { HEADLINE_MAX, HEADLINES } from '../src/data/headlines.ts';
 import { formatLongDate } from '../src/lib/format.ts';
-import { buildRegister, SCHEMA_VERSION, type Snapshot } from '../src/lib/register.ts';
+import {
+  buildRegister,
+  HEADLINE_MAX,
+  SCHEMA_VERSION,
+  type Snapshot,
+} from '../src/lib/register.ts';
 import {
   CONFIRMED_VERIFICATIONS,
   deriveRisk,
@@ -25,7 +28,6 @@ import {
   VERIFICATION_ORDER,
   VERIFICATION_SHORT_LABEL,
 } from '../src/lib/taxonomy.ts';
-import type { DataCategory } from '../src/types/incident.ts';
 
 const snapshot = JSON.parse(
   readFileSync('src/data/public-register.json', 'utf8'),
@@ -348,7 +350,9 @@ function minimal(overrides: Partial<Snapshot['incidents'][number]> = {}) {
         date: '2026-01-01',
         organization: 'Caso',
         sector: 'salud',
+        headline: 'Un titular breve',
         exposedSummary: 'Algo quedó expuesto',
+        dataCategories: ['national-id'],
         risk: 'r3',
         verification: 'org-confirmed',
         peopleAffected: null,
@@ -365,14 +369,6 @@ function minimal(overrides: Partial<Snapshot['incidents'][number]> = {}) {
     ],
   } satisfies Snapshot;
 }
-
-const CATEGORIES: Record<string, readonly DataCategory[]> = {
-  'caso-2026-01-01': ['national-id'],
-};
-
-const TITLES: Record<string, string> = {
-  'caso-2026-01-01': 'Un titular breve',
-};
 
 describe('the published dataset', () => {
   it('holds exactly the approved cases, newest first', () => {
@@ -486,9 +482,13 @@ describe('the published dataset', () => {
     assert.doesNotMatch(DATA_SOURCE_SHORT, /ejemplo/i);
   });
 
-  it('has a data-category entry for each published record and no leftovers', () => {
-    const published = new Set(INCIDENTS.map((incident) => incident.id));
-    assert.deepEqual([...Object.keys(DATA_CATEGORIES)].sort(), [...published].sort());
+  it('gives every published record at least one data category', () => {
+    // There is nothing to compare against any more: the categories come with
+    // the record, and the panel refuses an approval without them. What is
+    // worth checking here is that none arrived empty.
+    for (const incident of INCIDENTS) {
+      assert.ok(incident.dataCategories.length > 0, incident.id);
+    }
   });
 
   it('publishes the sources exactly as the panel linked them', () => {
@@ -579,9 +579,12 @@ describe('the editorial headlines', () => {
     }
   });
 
-  it('has an entry for each published record and no leftovers', () => {
-    const published = new Set(INCIDENTS.map((incident) => incident.id));
-    assert.deepEqual([...Object.keys(HEADLINES)].sort(), [...published].sort());
+  it('reads the headline off the record, not out of this repo', () => {
+    // The headline is part of the approved assessment since schema 2. Nothing
+    // in this repository may supply, complete or correct one.
+    for (const incident of INCIDENTS) {
+      assert.equal(typeof incident.headline, 'string', incident.id);
+    }
   });
 });
 
@@ -598,9 +601,14 @@ describe('the snapshot file', () => {
     // `in-review` is deliberately not on this list any more: since 2026-12-25
     // it is also a published verification state, so finding it in the file
     // proves nothing. The internal *incident* state is what may not travel, and
-    // `"state"` and `"draft"` are what would give it away.
+    // `"state"` and `"draft"` are what would give it away. `password` left the
+    // list for the same reason on 2026-12-31: since schema 2 it is one of the
+    // data categories, the *name* of a kind of data that was exposed. A stored
+    // password would be a value, and the panel has no column that could hold
+    // one — the marker below is what a field would look like.
     for (const marker of [
-      'password',
+      '"password":',
+      'passwordHash',
       'created_by',
       '"state"',
       '"draft"',
@@ -614,24 +622,45 @@ describe('the snapshot file', () => {
 
 describe('the loader', () => {
   it('accepts a snapshot whose risk matches its categories', () => {
-    const built = buildRegister(minimal(), CATEGORIES, TITLES);
+    const built = buildRegister(minimal());
     assert.equal(built.length, 1);
     assert.deepEqual(built[0]?.dataCategories, ['national-id']);
   });
 
   it('refuses a schema version it does not know', () => {
     const future = { ...minimal(), schemaVersion: SCHEMA_VERSION + 1 };
-    assert.throws(() => buildRegister(future, CATEGORIES, TITLES), /esquema/);
+    assert.throws(() => buildRegister(future), /esquema/);
   });
 
   it('refuses a record with no categories assessed', () => {
-    assert.throws(() => buildRegister(minimal(), {}, TITLES), /no tiene categorías/);
+    assert.throws(
+      () => buildRegister(minimal({ dataCategories: [] })),
+      /lista de categorías vacía/,
+    );
+  });
+
+  it('refuses a category nobody defined', () => {
+    // An unknown category derives no level at all, so it would silently take
+    // the record past the risk check.
+    assert.throws(
+      () => buildRegister(minimal({ dataCategories: ['biometria'] })),
+      /categoría desconocida/,
+    );
+  });
+
+  it('refuses a repeated category', () => {
+    // The panel's table cannot refuse duplicates, so this is where they stop:
+    // every aggregate on the site would otherwise count one twice.
+    assert.throws(
+      () => buildRegister(minimal({ dataCategories: ['national-id', 'national-id'] })),
+      /repite la categoría/,
+    );
   });
 
   it('refuses categories that disagree with the approved risk', () => {
     // 'health' would make it r4; the review said r3.
     assert.throws(
-      () => buildRegister(minimal(), { 'caso-2026-01-01': ['health'] }, TITLES),
+      () => buildRegister(minimal({ dataCategories: ['health'] })),
       /revisado como r3/,
     );
   });
@@ -642,31 +671,25 @@ describe('the loader', () => {
       ...twice,
       incidents: [...twice.incidents, ...twice.incidents],
     };
-    assert.throws(() => buildRegister(doubled, CATEGORIES, TITLES), /repetido/);
+    assert.throws(() => buildRegister(doubled), /repetido/);
   });
 
-  it('refuses a record with no headline', () => {
-    assert.throws(() => buildRegister(minimal(), CATEGORIES, {}), /titular breve/);
+  it('refuses a record the panel left without a headline', () => {
+    assert.throws(() => buildRegister(minimal({ headline: null })), /sin titular/);
   });
 
   it('refuses an empty headline', () => {
-    assert.throws(
-      () => buildRegister(minimal(), CATEGORIES, { 'caso-2026-01-01': '   ' }),
-      /titular vacío/,
-    );
+    assert.throws(() => buildRegister(minimal({ headline: '   ' })), /titular vacío/);
   });
 
   it('refuses a headline that would not fit a heading', () => {
     const long = 'a'.repeat(HEADLINE_MAX + 1);
-    assert.throws(
-      () => buildRegister(minimal(), CATEGORIES, { 'caso-2026-01-01': long }),
-      /máximo es 90/,
-    );
+    assert.throws(() => buildRegister(minimal({ headline: long })), /máximo es 90/);
   });
 
   it('refuses a malformed date', () => {
     assert.throws(
-      () => buildRegister(minimal({ date: '21/05/2026' }), CATEGORIES, TITLES),
+      () => buildRegister(minimal({ date: '21/05/2026' })),
       /fecha inválida/,
     );
   });
@@ -682,7 +705,7 @@ describe('the loader', () => {
         },
       ],
     });
-    assert.throws(() => buildRegister(insecure, CATEGORIES, TITLES), /enlace público/);
+    assert.throws(() => buildRegister(insecure), /enlace público/);
   });
 
   it('refuses a source with no outlet', () => {
@@ -696,7 +719,7 @@ describe('the loader', () => {
         },
       ],
     });
-    assert.throws(() => buildRegister(anonymous, CATEGORIES, TITLES), /medio o título/);
+    assert.throws(() => buildRegister(anonymous), /medio o título/);
   });
 });
 

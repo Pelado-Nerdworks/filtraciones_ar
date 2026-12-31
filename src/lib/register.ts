@@ -1,33 +1,47 @@
 /**
  * Turning the exported snapshot into the records the pages read.
  *
- * The private panel is the authority over what is publishable and over the risk
- * level of each case. This module is the checkpoint on the way in: it accepts a
- * snapshot only if everything lines up, and throws otherwise, which fails the
- * build instead of publishing something half-right.
+ * The private panel is the authority over what is publishable, over the risk
+ * level of each case and — since schema 2 — over its headline and the
+ * categories of data it exposed. This module is the checkpoint on the way in:
+ * it accepts a snapshot only if everything lines up, and throws otherwise,
+ * which fails the build instead of publishing something half-right.
+ *
+ * Two editorial files used to travel next to the snapshot, `data/headlines.ts`
+ * and `data/data-categories.ts`, because the panel had no column for either.
+ * That split meant a new case could not appear without a hand-written entry in
+ * both and a merged pull request, so both fields moved into the panel and this
+ * module reads them off the record. The checks did not move with them: they
+ * run here too, because this site never publishes a record it cannot render
+ * and never shows a level the review did not approve.
  *
  * What it checks, and why each one matters:
  *
  *  - the schema version, so a snapshot written by a newer exporter is never
  *    read as if it were this one;
- *  - a data-category entry for every record. The panel has no column for them,
- *    so they are written in `data/data-categories.ts`; a new case has to be
- *    assessed there before it can appear;
- *  - a short headline for every record, from `data/headlines.ts`. The exported
+ *  - a non-empty headline within {@link HEADLINE_MAX}. The exported
  *    `exposedSummary` is the full approved paragraph, which the detail page
  *    prints verbatim but a heading cannot carry, and no heading is ever cut
  *    out of it automatically;
+ *  - at least one data category per record, every one of them in the known
+ *    vocabulary and none repeated;
  *  - that those categories produce exactly the risk level the review approved.
  *    This site may not move a level, in either direction;
  *  - unique ids, well-formed dates, and sources that are public links.
  */
 
 import type { DataCategory, Incident, IncidentSource } from '../types/incident.ts';
-import { HEADLINE_MAX } from '../data/headlines.ts';
-import { deriveRisk } from './taxonomy.ts';
+import { CATEGORY_LABEL, deriveRisk } from './taxonomy.ts';
 
 /** Snapshot shape this site knows how to read. */
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
+
+/**
+ * Longest a headline may be, in characters. Fits a heading and a `<title>`.
+ * The panel enforces the same limit on the way in; this is the second check,
+ * on the way out, so a snapshot from an older panel cannot slip past it.
+ */
+export const HEADLINE_MAX = 90;
 
 /** One record as the exporter writes it. */
 export interface SnapshotRecord {
@@ -35,7 +49,9 @@ export interface SnapshotRecord {
   readonly date: string;
   readonly organization: string;
   readonly sector: string;
+  readonly headline: string | null;
   readonly exposedSummary: string;
+  readonly dataCategories: readonly string[];
   readonly risk: string;
   readonly verification: string;
   readonly peopleAffected: number | null;
@@ -48,10 +64,10 @@ export interface Snapshot {
   readonly incidents: readonly SnapshotRecord[];
 }
 
-export type CategoryMap = Readonly<Record<string, readonly DataCategory[]>>;
-export type HeadlineMap = Readonly<Record<string, string>>;
-
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+/** The vocabulary, taken from the labels so the two can never drift apart. */
+const KNOWN_CATEGORIES = new Set<string>(Object.keys(CATEGORY_LABEL));
 
 function fail(message: string): never {
   throw new Error(`Registro público: ${message}`);
@@ -70,28 +86,47 @@ function checkedSource(id: string, source: IncidentSource): IncidentSource {
   return source;
 }
 
-function checkedHeadline(id: string, headlines: HeadlineMap): string {
-  const headline = headlines[id];
-  if (headline === undefined) {
-    fail(`«${id}» no tiene titular breve en headlines.ts`);
+function checkedHeadline(id: string, headline: string | null): string {
+  if (headline === null || headline === undefined) {
+    fail(`«${id}» salió del panel sin titular`);
   }
   const trimmed = headline.trim();
   if (trimmed === '') fail(`«${id}» tiene un titular vacío`);
   if (trimmed.length > HEADLINE_MAX) {
     fail(
       `el titular de «${id}» tiene ${trimmed.length} caracteres y el máximo es ${HEADLINE_MAX}. ` +
-        'Acortalo a mano: el resumen completo igual se publica en la ficha.',
+        'Acortalo en el panel: el resumen completo igual se publica en la ficha.',
     );
   }
   return trimmed;
 }
 
+function checkedCategories(
+  id: string,
+  categories: readonly string[] | undefined,
+): readonly DataCategory[] {
+  if (categories === undefined) {
+    fail(`«${id}» salió del panel sin categorías de datos`);
+  }
+  if (categories.length === 0) {
+    fail(`«${id}» tiene una lista de categorías vacía`);
+  }
+  const seen = new Set<string>();
+  for (const category of categories) {
+    if (!KNOWN_CATEGORIES.has(category)) {
+      fail(`«${id}» trae una categoría desconocida: ${category}`);
+    }
+    // A repeated category would be counted twice by every aggregate on the
+    // site. The panel's table cannot refuse duplicates — that check needs a
+    // subquery — so this is where they stop.
+    if (seen.has(category)) fail(`«${id}» repite la categoría ${category}`);
+    seen.add(category);
+  }
+  return categories as readonly DataCategory[];
+}
+
 /** Validate a snapshot and return the published records. */
-export function buildRegister(
-  snapshot: Snapshot,
-  categories: CategoryMap,
-  headlines: HeadlineMap,
-): readonly Incident[] {
+export function buildRegister(snapshot: Snapshot): readonly Incident[] {
   if (snapshot.schemaVersion !== SCHEMA_VERSION) {
     fail(
       `el snapshot declara esquema ${snapshot.schemaVersion} y este sitio lee ${SCHEMA_VERSION}`,
@@ -104,13 +139,7 @@ export function buildRegister(
     seen.add(id);
     if (!DATE.test(record.date)) fail(`«${id}» tiene una fecha inválida: ${record.date}`);
 
-    const dataCategories = categories[id];
-    if (dataCategories === undefined) {
-      fail(`«${id}» no tiene categorías de datos en data-categories.ts`);
-    }
-    if (dataCategories.length === 0) {
-      fail(`«${id}» tiene una lista de categorías vacía`);
-    }
+    const dataCategories = checkedCategories(id, record.dataCategories);
     const derived = deriveRisk(dataCategories);
     if (derived !== record.risk) {
       fail(
@@ -124,7 +153,7 @@ export function buildRegister(
       date: record.date,
       organization: record.organization,
       sector: record.sector as Incident['sector'],
-      headline: checkedHeadline(id, headlines),
+      headline: checkedHeadline(id, record.headline),
       exposedSummary: record.exposedSummary,
       dataCategories,
       risk: record.risk as Incident['risk'],
