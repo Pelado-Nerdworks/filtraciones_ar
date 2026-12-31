@@ -19,6 +19,12 @@ import { GUIDES, guidePath } from './guides.ts';
 export const SITE_ORIGIN = 'https://filtraciones.ar';
 
 /**
+ * The bare domain, as the footer and the social cards print it. Derived from
+ * the origin so the two can never name different sites.
+ */
+export const SITE_DOMAIN = new URL(SITE_ORIGIN).host;
+
+/**
  * Pages that exist regardless of the data, as the build emits them
  * (`build.format: 'directory'`, so every page is a directory with a trailing
  * slash). `/404` is deliberately absent: it is served *for* unknown URLs, it is
