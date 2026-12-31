@@ -1,12 +1,14 @@
 {
-  "schemaVersion": 2,
-  "generatedAt": "2026-12-31T19:10:05+00:00",
-  "incidentCount": 42,
+  "schemaVersion": 3,
+  "generatedAt": "2026-12-31T21:21:07+00:00",
+  "incidentCount": 43,
+  "exposureCount": 42,
   "skippedWithoutDate": 0,
   "incidents": [
     {
       "id": "prisma-medios-de-pago-2026-12-30",
       "incidentId": 160,
+      "kind": "exposure",
       "date": "2026-12-30",
       "organization": "Prisma Medios de Pago",
       "sector": "finanzas",
@@ -34,8 +36,55 @@
       ]
     },
     {
+      "id": "ripio-2026-12-27",
+      "incidentId": 161,
+      "kind": "disruption",
+      "date": "2026-12-27",
+      "organization": "Ripio",
+      "sector": "finanzas",
+      "headline": "Ripio confirmó un acceso no autorizado y niega que se vieran datos de usuarios",
+      "exposedSummary": "Confirmado por la empresa: Ripio detectó el domingo 27 de diciembre de 2026 un acceso no autorizado al equipo de uno de sus desarrolladores y esa misma noche suspendió servicios en la Argentina y otros cinco países. En una carta pública la compañía afirmó que \"no hubo pérdida de fondos\" y que \"tampoco hubo acceso a sus datos personales\"; el CEO, Sebastián Serrano, dio esa explicación recién el martes por la mañana, después de unas treinta y cuatro horas en las que la versión oficial fue \"mantenimiento\". Los retiros por CVU y los pagos con QR volvieron el martes por la tarde. No confirmado: ninguna fuente independiente verificó la ausencia de acceso a datos personales, y según iProUP la Comisión Nacional de Valores investigaría el acceso y el cumplimiento del deber de informar. Para quien usa la billetera, lo documentado hasta ahora es una interrupción del servicio: no hay exposición de datos personales acreditada ni desmentida de forma independiente.",
+      "dataCategories": [],
+      "risk": "r1",
+      "verification": "org-confirmed",
+      "peopleAffected": null,
+      "sources": [
+        {
+          "outlet": "La Nación Tecnología",
+          "title": "Ripio",
+          "url": "https://www.lanacion.com.ar/tecnologia/polemica-con-la-billetera-cripto-ripio-en-redes-por-un-incidente-informatico-informado-como-tareas-nid29122026/",
+          "publishedOn": "2026-12-27"
+        },
+        {
+          "outlet": "Clarín Tecnología",
+          "title": "Ripio",
+          "url": "https://www.clarin.com/economia/hackearon-ripio-principales-billeteras-cripto-argentina-usuarios-llevan-36-horas-poder-retirar-dinero_0_S5fjihSUcL.html",
+          "publishedOn": "2026-12-27"
+        },
+        {
+          "outlet": "iProUP",
+          "title": "Hackeo a Ripio: qué se sabe ahora del retiro de cripto y efectivo",
+          "url": "https://www.iproup.com/economia-digital/74365-hackeo-a-ripio-que-se-sabe-ahora-del-retiro-de-cripto-y-efectivo",
+          "publishedOn": "2026-12-29"
+        },
+        {
+          "outlet": "iProUP",
+          "title": "La CNV investigara a Ripio por el hackeo que preocupa a ahorristas",
+          "url": "https://www.iproup.com/economia-digital/74374-cnv-investigara-a-ripio-por-hackeo-que-preocupa-a-ahorristas",
+          "publishedOn": "2026-12-30"
+        },
+        {
+          "outlet": "Clarín Tecnología",
+          "title": "Las 36 horas críticas de Ripio: del anuncio de un “mantenimiento” a la confirmación del hackeo",
+          "url": "https://www.clarin.com/tecnologia/36-horas-criticas-ripio-anuncio-mantenimiento-confirmacion-hackeo_0_MTwmara9Jc.html",
+          "publishedOn": "2026-12-30"
+        }
+      ]
+    },
+    {
       "id": "hospital-espanol-de-mendoza-2026-12-21",
       "incidentId": 111,
+      "kind": "exposure",
       "date": "2026-12-21",
       "organization": "Hospital Español de Mendoza",
       "sector": "salud",
@@ -71,6 +120,7 @@
     {
       "id": "despegar-2026-12-16",
       "incidentId": 37,
+      "kind": "exposure",
       "date": "2026-12-16",
       "organization": "Despegar",
       "sector": "servicios",
@@ -95,6 +145,7 @@
     {
       "id": "banco-san-juan-2026-12-04",
       "incidentId": 112,
+      "kind": "exposure",
       "date": "2026-12-04",
       "organization": "Banco San Juan",
       "sector": "finanzas",
@@ -135,6 +186,7 @@
     {
       "id": "telmex-argentina-2026-12-04",
       "incidentId": 121,
+      "kind": "exposure",
       "date": "2026-12-04",
       "organization": "Telmex Argentina",
       "sector": "servicios",
@@ -158,6 +210,7 @@
     {
       "id": "banco-de-la-nacion-argentina-sucursal-catamarca-2026-12-02",
       "incidentId": 114,
+      "kind": "exposure",
       "date": "2026-12-02",
       "organization": "Banco de la Nación Argentina – sucursal Catamarca",
       "sector": "finanzas",
@@ -206,6 +259,7 @@
     {
       "id": "gobierno-del-chaco-ecom-chaco-2026-11-11",
       "incidentId": 113,
+      "kind": "exposure",
       "date": "2026-11-11",
       "organization": "Gobierno del Chaco / ECOM Chaco",
       "sector": "gobierno",
@@ -235,6 +289,7 @@
     {
       "id": "universidad-nacional-de-cordoba-y-universidad-tecnologica-nacional-2026-10-15",
       "incidentId": 115,
+      "kind": "exposure",
       "date": "2026-10-15",
       "organization": "Universidad Nacional de Córdoba y Universidad Tecnológica Nacional",
       "sector": "educacion",
@@ -279,6 +334,7 @@
     {
       "id": "gobierno-de-rio-negro-2026-06-24",
       "incidentId": 110,
+      "kind": "exposure",
       "date": "2026-06-24",
       "organization": "Gobierno de Río Negro",
       "sector": "gobierno",
@@ -302,6 +358,7 @@
     {
       "id": "pami-inssjp-2026-05-21",
       "incidentId": 1,
+      "kind": "exposure",
       "date": "2026-05-21",
       "organization": "PAMI (INSSJP)",
       "sector": "salud",
@@ -326,6 +383,7 @@
     {
       "id": "arca-anses-y-otros-organismos-2026-05-06",
       "incidentId": 120,
+      "kind": "exposure",
       "date": "2026-05-06",
       "organization": "ARCA, ANSES y otros organismos",
       "sector": "gobierno",
@@ -359,6 +417,7 @@
     {
       "id": "osep-mendoza-2026-04-05",
       "incidentId": 3,
+      "kind": "exposure",
       "date": "2026-04-05",
       "organization": "OSEP Mendoza",
       "sector": "salud",
@@ -382,6 +441,7 @@
     {
       "id": "suprema-corte-de-justicia-de-buenos-aires-2026-04-02",
       "incidentId": 109,
+      "kind": "exposure",
       "date": "2026-04-02",
       "organization": "Suprema Corte de Justicia de Buenos Aires",
       "sector": "gobierno",
@@ -405,6 +465,7 @@
     {
       "id": "ioma-2026-03-30",
       "incidentId": 2,
+      "kind": "exposure",
       "date": "2026-03-30",
       "organization": "IOMA",
       "sector": "salud",
@@ -434,6 +495,7 @@
     {
       "id": "fuerza-aerea-argentina-2026-02-09",
       "incidentId": 119,
+      "kind": "exposure",
       "date": "2026-02-09",
       "organization": "Fuerza Aérea Argentina",
       "sector": "gobierno",
@@ -457,6 +519,7 @@
     {
       "id": "work-management-2025-12-18",
       "incidentId": 118,
+      "kind": "exposure",
       "date": "2025-12-18",
       "organization": "Work Management",
       "sector": "servicios",
@@ -508,6 +571,7 @@
     {
       "id": "ministerio-de-educacion-de-la-nacion-2025-07-21",
       "incidentId": 117,
+      "kind": "exposure",
       "date": "2025-07-21",
       "organization": "Ministerio de Educación de la Nación",
       "sector": "gobierno",
@@ -534,6 +598,7 @@
     {
       "id": "policia-de-cordoba-2025-07-17",
       "incidentId": 71,
+      "kind": "exposure",
       "date": "2025-07-17",
       "organization": "Policía de Córdoba",
       "sector": "gobierno",
@@ -569,6 +634,7 @@
     {
       "id": "colegio-de-medicos-de-santiago-del-estero-2025-07-14",
       "incidentId": 116,
+      "kind": "exposure",
       "date": "2025-07-14",
       "organization": "Colegio de Médicos de Santiago del Estero",
       "sector": "salud",
@@ -599,6 +665,7 @@
     {
       "id": "mi-argentina-gobierno-nacional-2025-06-27",
       "incidentId": 4,
+      "kind": "exposure",
       "date": "2025-06-27",
       "organization": "Mi Argentina (Gobierno nacional)",
       "sector": "gobierno",
@@ -624,6 +691,7 @@
     {
       "id": "ejercito-argentino-2025-05-08",
       "incidentId": 157,
+      "kind": "exposure",
       "date": "2025-05-08",
       "organization": "Ejército Argentino",
       "sector": "gobierno",
@@ -649,6 +717,7 @@
     {
       "id": "informe-medico-2025-04-04",
       "incidentId": 68,
+      "kind": "exposure",
       "date": "2025-04-04",
       "organization": "Informe Médico",
       "sector": "salud",
@@ -690,6 +759,7 @@
     {
       "id": "hospital-el-cruce-2025-01-17",
       "incidentId": 123,
+      "kind": "exposure",
       "date": "2025-01-17",
       "organization": "Hospital El Cruce",
       "sector": "salud",
@@ -719,6 +789,7 @@
     {
       "id": "ocasa-2024-07-26",
       "incidentId": 122,
+      "kind": "exposure",
       "date": "2024-07-26",
       "organization": "Ocasa",
       "sector": "servicios",
@@ -742,6 +813,7 @@
     {
       "id": "municipalidad-de-santa-rosa-2024-06-20",
       "incidentId": 159,
+      "kind": "exposure",
       "date": "2024-06-20",
       "organization": "Municipalidad de Santa Rosa",
       "sector": "gobierno",
@@ -766,6 +838,7 @@
     {
       "id": "ansv-dnrpa-2024-04-16",
       "incidentId": 34,
+      "kind": "exposure",
       "date": "2024-04-16",
       "organization": "ANSV (DNRPA)",
       "sector": "gobierno",
@@ -790,6 +863,7 @@
     {
       "id": "telecentro-2024-03-06",
       "incidentId": 158,
+      "kind": "exposure",
       "date": "2024-03-06",
       "organization": "Telecentro",
       "sector": "servicios",
@@ -813,6 +887,7 @@
     {
       "id": "poder-judicial-del-chubut-2024-02-04",
       "incidentId": 70,
+      "kind": "exposure",
       "date": "2024-02-04",
       "organization": "Poder Judicial del Chubut",
       "sector": "gobierno",
@@ -848,6 +923,7 @@
     {
       "id": "poder-judicial-de-cordoba-2024-01-23",
       "incidentId": 106,
+      "kind": "exposure",
       "date": "2024-01-23",
       "organization": "Poder Judicial de Córdoba",
       "sector": "gobierno",
@@ -883,6 +959,7 @@
     {
       "id": "ministerio-de-las-mujeres-generos-y-diversidad-2023-08-12",
       "incidentId": 105,
+      "kind": "exposure",
       "date": "2023-08-12",
       "organization": "Ministerio de las Mujeres, Géneros y Diversidad",
       "sector": "gobierno",
@@ -913,6 +990,7 @@
     {
       "id": "cnv-comision-nacional-de-valores-2023-06-07",
       "incidentId": 35,
+      "kind": "exposure",
       "date": "2023-06-07",
       "organization": "CNV (Comisión Nacional de Valores)",
       "sector": "gobierno",
@@ -936,6 +1014,7 @@
     {
       "id": "hospital-castro-rendon-2023-06-07",
       "incidentId": 67,
+      "kind": "exposure",
       "date": "2023-06-07",
       "organization": "Hospital Castro Rendón",
       "sector": "salud",
@@ -965,6 +1044,7 @@
     {
       "id": "poder-judicial-de-san-juan-2023-01-03",
       "incidentId": 69,
+      "kind": "exposure",
       "date": "2023-01-03",
       "organization": "Poder Judicial de San Juan",
       "sector": "gobierno",
@@ -1001,6 +1081,7 @@
     {
       "id": "aerolineas-argentinas-2022-10-20",
       "incidentId": 102,
+      "kind": "exposure",
       "date": "2022-10-20",
       "organization": "Aerolíneas Argentinas",
       "sector": "servicios",
@@ -1037,6 +1118,7 @@
     {
       "id": "poder-judicial-de-santa-cruz-2022-09-23",
       "incidentId": 103,
+      "kind": "exposure",
       "date": "2022-09-23",
       "organization": "Poder Judicial de Santa Cruz",
       "sector": "gobierno",
@@ -1067,6 +1149,7 @@
     {
       "id": "suprema-corte-de-justicia-de-buenos-aires-2022-07-21",
       "incidentId": 101,
+      "kind": "exposure",
       "date": "2022-07-21",
       "organization": "Suprema Corte de Justicia de Buenos Aires",
       "sector": "gobierno",
@@ -1105,6 +1188,7 @@
     {
       "id": "hospital-garrahan-2022-07-14",
       "incidentId": 100,
+      "kind": "exposure",
       "date": "2022-07-14",
       "organization": "Hospital Garrahan",
       "sector": "salud",
@@ -1134,6 +1218,7 @@
     {
       "id": "osde-2022-06-27",
       "incidentId": 5,
+      "kind": "exposure",
       "date": "2022-06-27",
       "organization": "OSDE",
       "sector": "salud",
@@ -1157,6 +1242,7 @@
     {
       "id": "renaper-2021-10-12",
       "incidentId": 36,
+      "kind": "exposure",
       "date": "2021-10-12",
       "organization": "RENAPER",
       "sector": "gobierno",
@@ -1180,6 +1266,7 @@
     {
       "id": "ministerio-de-salud-de-san-juan-2020-07-28",
       "incidentId": 104,
+      "kind": "exposure",
       "date": "2020-07-28",
       "organization": "Ministerio de Salud de San Juan",
       "sector": "salud",
@@ -1213,6 +1300,7 @@
     {
       "id": "policia-federal-argentina-2019-08-12",
       "incidentId": 107,
+      "kind": "exposure",
       "date": "2019-08-12",
       "organization": "Policía Federal Argentina",
       "sector": "gobierno",
@@ -1249,6 +1337,7 @@
     {
       "id": "organizacion-veraz-equifax-2017-09-13",
       "incidentId": 108,
+      "kind": "exposure",
       "date": "2017-09-13",
       "organization": "Organización Veraz (Equifax)",
       "sector": "servicios",

@@ -21,11 +21,13 @@
 import type { Incident } from '../../src/types/incident.ts';
 
 /**
- * The fixtures as written, without a headline. A published record carries the
- * headline the panel approved; for fixtures the short summary doubles as the
- * headline, which is added below.
+ * The fixtures as written, without a headline and without a kind. A published
+ * record carries the headline the panel approved; for fixtures the short
+ * summary doubles as the headline, which is added below. Every fixture is an
+ * exposure: they exist to exercise the register, the risk levels and the
+ * charts, and all three are about exposed data.
  */
-const RECORDS: readonly Omit<Incident, 'headline'>[] = [
+const RECORDS: readonly Omit<Incident, 'headline' | 'kind'>[] = [
   // ---------------------------------------------------------------- 2023
   {
     id: 'ej-2023-01-municipio-costero',
@@ -758,5 +760,6 @@ const RECORDS: readonly Omit<Incident, 'headline'>[] = [
 /** Every fixture, with its summary doubling as the headline. */
 export const SYNTHETIC_INCIDENTS: readonly Incident[] = RECORDS.map((record) => ({
   ...record,
+  kind: 'exposure',
   headline: record.exposedSummary,
 }));

@@ -36,6 +36,7 @@ import {
 
 function make(partial: Partial<Incident> & Pick<Incident, 'id' | 'date'>): Incident {
   return {
+    kind: 'exposure',
     organization: 'Organización (ejemplo)',
     sector: 'otros',
     headline: 'Correos',

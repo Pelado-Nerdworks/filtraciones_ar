@@ -30,6 +30,13 @@ export type { CardSite, OgCard };
 export const OG_DIR = '/og/brecha';
 
 /**
+ * Dónde van las tarjetas de las interrupciones. Directorio aparte: la URL de la
+ * imagen viaja en la etiqueta `og:image`, y la foto de una interrupción no se
+ * sirve desde una ruta que dice «brecha».
+ */
+export const OG_DIR_INTERRUPCION = '/og/interrupcion';
+
+/**
  * Los colores de la tarjeta, los mismos que `tools/og-image.mjs` le da a la
  * imagen de marca: la tarjeta de una ficha y la del sitio tienen que leerse
  * como del mismo lugar.
@@ -82,9 +89,27 @@ export const sitioDeTarjetas = (huellaSvg: string): CardSite => ({
   look: cardLook(TEMA, huellaDeTarjeta(huellaSvg)),
 });
 
+/**
+ * El mismo dibujo, en el directorio de las interrupciones. Recibe el sitio ya
+ * armado en lugar de calcular otra huella digital: si las dos se calcularan por
+ * separado podrían separarse, y entonces una tarjeta cambiaría de nombre sin
+ * que haya cambiado el dibujo.
+ */
+export const sitioDeInterrupciones = (sitio: CardSite): CardSite => ({
+  dir: OG_DIR_INTERRUPCION,
+  look: sitio.look,
+});
+
 /** La tarjeta de una ficha. */
 export const tarjetaDeBrecha = (brecha: Incident): OgCard =>
   cardForIncident(brecha, BRAND);
+
+/**
+ * La tarjeta de una interrupción. Es la misma función del registro: `og-card.ts`
+ * mira el tipo de caso y arma los chips sin el nivel de riesgo, así que acá no
+ * hay nada que decidir.
+ */
+export const tarjetaDeInterrupcion = tarjetaDeBrecha;
 
 /** La ruta de la tarjeta dentro del sitio, con su digest. */
 export const tarjetaPath = (id: string, tarjeta: OgCard, sitio: CardSite): string =>

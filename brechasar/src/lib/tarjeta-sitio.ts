@@ -8,6 +8,13 @@
  */
 
 import huella from '../../public/huella.svg?raw';
-import { sitioDeTarjetas, type CardSite } from './tarjeta.ts';
+import {
+  sitioDeInterrupciones,
+  sitioDeTarjetas,
+  type CardSite,
+} from './tarjeta.ts';
 
 export const SITIO: CardSite = sitioDeTarjetas(huella);
+
+/** El mismo dibujo, para las tarjetas de las interrupciones. */
+export const SITIO_INTERRUPCION: CardSite = sitioDeInterrupciones(SITIO);

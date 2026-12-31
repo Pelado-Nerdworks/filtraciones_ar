@@ -85,11 +85,19 @@ export function cleanText(value: string): string {
  * carries no level at all — a bare «Muy alto» beside «Desmentido» contradicts
  * itself — and an unconfirmed case carries it with the prefix the chips of the
  * listing use.
+ *
+ * A disruption carries no level either, and says what it is instead. Its level
+ * is the floor the panel writes on a record with nothing exposed, so printing
+ * «Riesgo: bajo» next to it would be stating a finding about data that nobody
+ * says leaked — on the one surface a reader sees without the page around it.
  */
 function chipsFor(incident: Incident): readonly string[] {
   const verification =
     VERIFICATION_SHORT_LABEL[incident.verification] ??
     VERIFICATION_LABEL[incident.verification];
+  if (incident.kind === 'disruption') {
+    return ['Interrupción de servicio', verification];
+  }
   const tone = riskDisplay(incident.verification, 'listado');
   if (tone === 'oculto') return [verification];
   const prefix = tone === 'potencial' ? 'Riesgo potencial' : 'Riesgo';

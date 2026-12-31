@@ -54,6 +54,11 @@ export function fichaPath(id: string): string {
   return `/filtracion/${id}/`;
 }
 
+/** Path of the public page of one disruption. */
+export function interrupcionPath(id: string): string {
+  return `/interrupcion/${id}/`;
+}
+
 /** The most recent case date, used as `lastmod` of the pages that list them. */
 function newestDate(incidents: readonly Incident[]): string | null {
   const dates = incidents.map((incident) => incident.date).sort();
@@ -62,38 +67,59 @@ function newestDate(incidents: readonly Incident[]): string | null {
 
 /**
  * Every public URL of the site, in a stable order: the fixed pages first, then
- * the guides, then the fichas newest case first and the id breaking a tie, so
- * the file only changes when the register does.
+ * the guides, then the fichas, then the disruptions, each group newest case
+ * first with the id breaking a tie, so the file only changes when the register
+ * does.
  *
- * `lastmod` of a ficha is the date of its own case; `lastmod` of the fixed
- * pages and of the guides is the newest case date, because both list cases and
- * that is what changes them.
+ * `lastmod` of a page about one case is the date of that case; `lastmod` of the
+ * fixed pages and of the guides is the newest case date, because both list
+ * cases and that is what changes them.
+ *
+ * The disruptions come in as a second list because that is how the register
+ * hands them over (`exposuresOf` and `disruptionsOf` in `lib/register.ts`), and
+ * because they live under a path of their own. They are checked against the
+ * same id set: an id is unique across the whole register, not per kind.
+ *
+ * The second list is required, with no default: this module imports no data —
+ * that is what keeps it testable with a register of two records — so a default
+ * could only be the empty list, and a caller that forgot the argument would
+ * publish a sitemap without a single `/interrupcion/` page and say nothing.
  *
  * Throws when two records share an id: a duplicated URL in a sitemap is a data
  * error, and the build must stop instead of publishing it.
  */
-export function sitemapEntries(incidents: readonly Incident[]): SitemapEntry[] {
+export function sitemapEntries(
+  incidents: readonly Incident[],
+  disruptions: readonly Incident[],
+): SitemapEntry[] {
   const ids = new Set<string>();
-  for (const incident of incidents) {
-    if (ids.has(incident.id)) {
-      throw new Error(`sitemap: duplicated incident id "${incident.id}"`);
+  for (const record of [...incidents, ...disruptions]) {
+    if (ids.has(record.id)) {
+      throw new Error(`sitemap: duplicated incident id "${record.id}"`);
     }
-    ids.add(incident.id);
+    ids.add(record.id);
   }
 
-  const listingLastmod = newestDate(incidents) ?? '2026-01-01';
+  const listingLastmod = newestDate([...incidents, ...disruptions]) ?? '2026-01-01';
 
-  const fichas = [...incidents]
-    .sort((a, b) => (a.date === b.date ? a.id.localeCompare(b.id) : b.date.localeCompare(a.date)))
-    .map((incident) => ({
-      loc: `${SITE_ORIGIN}${fichaPath(incident.id)}`,
-      lastmod: incident.date,
-    }));
+  const byDateDesc = (a: Incident, b: Incident): number =>
+    a.date === b.date ? a.id.localeCompare(b.id) : b.date.localeCompare(a.date);
+
+  const fichas = [...incidents].sort(byDateDesc).map((incident) => ({
+    loc: `${SITE_ORIGIN}${fichaPath(incident.id)}`,
+    lastmod: incident.date,
+  }));
+
+  const interrupciones = [...disruptions].sort(byDateDesc).map((record) => ({
+    loc: `${SITE_ORIGIN}${interrupcionPath(record.id)}`,
+    lastmod: record.date,
+  }));
 
   return [
     ...STATIC_PATHS.map((path) => ({ loc: `${SITE_ORIGIN}${path}`, lastmod: listingLastmod })),
     ...GUIDE_PATHS.map((path) => ({ loc: `${SITE_ORIGIN}${path}`, lastmod: listingLastmod })),
     ...fichas,
+    ...interrupciones,
   ];
 }
 

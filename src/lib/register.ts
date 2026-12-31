@@ -19,6 +19,10 @@
  *
  *  - the schema version, so a snapshot written by a newer exporter is never
  *    read as if it were this one;
+ *  - the kind of each case. Since schema 3 the panel publishes interruptions
+ *    too, and the two are checked against different rules: an exposure must
+ *    name what it exposed, an interruption must name nothing, because nothing
+ *    was established. Mixing them up is what this check is for;
  *  - a non-empty headline within {@link HEADLINE_MAX}. The exported
  *    `exposedSummary` is the full approved paragraph, which the detail page
  *    prints verbatim but a heading cannot carry, and no heading is ever cut
@@ -30,11 +34,27 @@
  *  - unique ids, well-formed dates, and sources that are public links.
  */
 
-import type { DataCategory, Incident, IncidentSource } from '../types/incident.ts';
+import type {
+  DataCategory,
+  Incident,
+  IncidentKind,
+  IncidentSource,
+} from '../types/incident.ts';
 import { CATEGORY_LABEL, deriveRisk } from './taxonomy.ts';
 
 /** Snapshot shape this site knows how to read. */
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
+
+/** The kinds the exporter may send. A fourth one has to be handled, not guessed. */
+const KINDS: readonly IncidentKind[] = ['exposure', 'disruption'];
+
+/**
+ * Level a record with no exposed data is published at. The panel floors an
+ * interruption here because its scale has no step below the lowest one; the
+ * site refuses any other level on such a record rather than printing a figure
+ * the categories cannot support.
+ */
+const DISRUPTION_RISK = 'r1';
 
 /**
  * Longest a headline may be, in characters. Fits a heading and a `<title>`.
@@ -46,6 +66,7 @@ export const HEADLINE_MAX = 90;
 /** One record as the exporter writes it. */
 export interface SnapshotRecord {
   readonly id: string;
+  readonly kind: string;
   readonly date: string;
   readonly organization: string;
   readonly sector: string;
@@ -61,6 +82,8 @@ export interface SnapshotRecord {
 export interface Snapshot {
   readonly schemaVersion: number;
   readonly generatedAt: string;
+  /** How many of the records are exposures. The exporter counts them, not rows. */
+  readonly exposureCount?: number;
   readonly incidents: readonly SnapshotRecord[];
 }
 
@@ -131,7 +154,68 @@ function checkedCategories(
   return categories as readonly DataCategory[];
 }
 
-/** Validate a snapshot and return the published records. */
+function checkedKind(id: string, kind: string | null | undefined): IncidentKind {
+  if (kind === undefined || kind === null) {
+    fail(`«${id}» salió del panel sin decir si es exposición o interrupción`);
+  }
+  if (!KINDS.includes(kind as IncidentKind)) {
+    fail(`«${id}» trae un tipo de caso desconocido: ${kind}`);
+  }
+  return kind as IncidentKind;
+}
+
+/**
+ * The categories and the risk level of one record, checked against each other.
+ *
+ * An exposure must name what it exposed and its level must be exactly the one
+ * those categories derive. An interruption established no exposure at all, so
+ * the only thing it may carry is an empty list and the floor level: a category
+ * on an interruption, or a level above the floor, means the panel and the site
+ * disagree about what the case is, and that stops the build.
+ */
+function checkedExposure(
+  id: string,
+  kind: IncidentKind,
+  record: SnapshotRecord,
+): readonly DataCategory[] {
+  if (kind === 'disruption') {
+    // The shape is checked here too, for the same reason `checkedCategories`
+    // checks it: a malformed export carrying a string or an object where the
+    // list goes must stop the build, not be read as «no categories». That
+    // function cannot be reused on this branch — it refuses an empty list,
+    // which is the one thing an interruption is allowed to carry.
+    if (!Array.isArray(record.dataCategories)) {
+      fail(
+        `«${id}» es una interrupción y no trae una lista de categorías de datos. ` +
+          'Sin exposición acreditada el panel exporta una lista vacía, nunca otra cosa.',
+      );
+    }
+    if (record.dataCategories.length > 0) {
+      fail(
+        `«${id}» es una interrupción y trae categorías de datos expuestos: ` +
+          `${record.dataCategories.join(', ')}. Si hubo exposición, el caso no es una interrupción.`,
+      );
+    }
+    if (record.risk !== DISRUPTION_RISK) {
+      fail(
+        `«${id}» es una interrupción y quedó revisada como ${record.risk}. ` +
+          `Sin datos expuestos el nivel no se puede derivar y solo se publica ${DISRUPTION_RISK}.`,
+      );
+    }
+    return [];
+  }
+  const dataCategories = checkedCategories(id, record.dataCategories);
+  const derived = deriveRisk(dataCategories);
+  if (derived !== record.risk) {
+    fail(
+      `«${id}» quedó revisado como ${record.risk} y sus categorías dan ${derived}. ` +
+        'Corregí las categorías o revisá el nivel en el panel; acá no se cambia.',
+    );
+  }
+  return dataCategories;
+}
+
+/** Validate a snapshot and return the published records, exposures and interruptions alike. */
 export function buildRegister(snapshot: Snapshot): readonly Incident[] {
   if (snapshot.schemaVersion !== SCHEMA_VERSION) {
     fail(
@@ -139,23 +223,18 @@ export function buildRegister(snapshot: Snapshot): readonly Incident[] {
     );
   }
   const seen = new Set<string>();
-  return snapshot.incidents.map((record): Incident => {
+  const records = snapshot.incidents.map((record): Incident => {
     const id = record.id;
     if (seen.has(id)) fail(`el identificador «${id}» está repetido`);
     seen.add(id);
     if (!DATE.test(record.date)) fail(`«${id}» tiene una fecha inválida: ${record.date}`);
 
-    const dataCategories = checkedCategories(id, record.dataCategories);
-    const derived = deriveRisk(dataCategories);
-    if (derived !== record.risk) {
-      fail(
-        `«${id}» quedó revisado como ${record.risk} y sus categorías dan ${derived}. ` +
-          'Corregí las categorías o revisá el nivel en el panel; acá no se cambia.',
-      );
-    }
+    const kind = checkedKind(id, record.kind);
+    const dataCategories = checkedExposure(id, kind, record);
 
     return {
       id,
+      kind,
       date: record.date,
       organization: record.organization,
       sector: record.sector as Incident['sector'],
@@ -168,4 +247,31 @@ export function buildRegister(snapshot: Snapshot): readonly Incident[] {
       peopleAffected: record.peopleAffected,
     };
   });
+  // The exporter counts exposures itself. Comparing the two numbers catches a
+  // snapshot whose metadata and rows disagree — the kind of mismatch that would
+  // otherwise show up as a census that is off by one and nothing else.
+  const exposures = records.filter((record) => record.kind === 'exposure').length;
+  if (snapshot.exposureCount !== undefined && snapshot.exposureCount !== exposures) {
+    fail(
+      `el snapshot dice ${snapshot.exposureCount} exposiciones y trae ${exposures}`,
+    );
+  }
+  return records;
+}
+
+/**
+ * The exposures, which is what the census, the risk levels, the charts and the
+ * guides are about. Everything that counts or explains exposed data reads this.
+ */
+export function exposuresOf(records: readonly Incident[]): readonly Incident[] {
+  return records.filter((record) => record.kind === 'exposure');
+}
+
+/**
+ * The interruptions: confirmed intrusions with no established exposure. They
+ * are published, each on its own page, and deliberately kept out of every
+ * aggregate about exposed data.
+ */
+export function disruptionsOf(records: readonly Incident[]): readonly Incident[] {
+  return records.filter((record) => record.kind === 'disruption');
 }

@@ -15,6 +15,7 @@ import Graves from '../components/Graves.astro'
 import Guias from '../components/Guias.astro'
 import Huella from '../components/Huella.astro'
 import Icon from '../components/Icon.astro'
+import Interrupciones from '../components/Interrupciones.astro'
 import { BRECHAS, anios, cobertura, fecha, masGraves, sectores } from '../lib/registro.ts'
 import { resumen } from '../lib/estadisticas.ts'
 import { guiaPath } from '../lib/guias.ts'
@@ -67,6 +68,7 @@ const { ultima } = cobertura()
       <a href="/criterios/#riesgo">Cómo estimamos el riesgo</a>
     </p>
   </section>
+  <Interrupciones brechas={brechas} />
   <Guias />
   <Cifras />
 </Layout>
