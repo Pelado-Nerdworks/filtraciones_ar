@@ -796,6 +796,25 @@ describe('the loader', () => {
     );
   });
 
+  it('refuses an interruption that carries a figure of people', () => {
+    // The figure is the reach of an exposure: no page of an interruption and
+    // no record of the MCP bundle prints it, so one loaded here would be
+    // dropped without a word. The build stops instead, to send the decision
+    // back to the panel rather than keep a reviewed figure the site discards.
+    assert.throws(
+      () =>
+        buildRegister(
+          minimal({
+            kind: 'disruption',
+            dataCategories: [],
+            risk: 'r1',
+            peopleAffected: 40_000,
+          }),
+        ),
+      /interrupción y trae una cifra de 40000 personas/,
+    );
+  });
+
   it('refuses a snapshot whose exposure count disagrees with its rows', () => {
     const lying = { ...minimal(), exposureCount: 7 };
     assert.throws(() => buildRegister(lying), /dice 7 exposiciones y trae 1/);

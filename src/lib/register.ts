@@ -169,9 +169,10 @@ function checkedKind(id: string, kind: string | null | undefined): IncidentKind 
  *
  * An exposure must name what it exposed and its level must be exactly the one
  * those categories derive. An interruption established no exposure at all, so
- * the only thing it may carry is an empty list and the floor level: a category
- * on an interruption, or a level above the floor, means the panel and the site
- * disagree about what the case is, and that stops the build.
+ * the only thing it may carry is an empty list, the floor level and no figure
+ * of people: a category on an interruption, a level above the floor, or a
+ * reach where there is nothing to reach, means the panel and the site disagree
+ * about what the case is, and that stops the build.
  */
 function checkedExposure(
   id: string,
@@ -200,6 +201,19 @@ function checkedExposure(
       fail(
         `«${id}» es una interrupción y quedó revisada como ${record.risk}. ` +
           `Sin datos expuestos el nivel no se puede derivar y solo se publica ${DISRUPTION_RISK}.`,
+      );
+    }
+    // La cifra de personas es el alcance de una exposición: sin datos expuestos
+    // no hay a quién contar. Ninguna página ni el servidor MCP la imprimen en
+    // una interrupción, así que una cifra cargada acá no saldría mal publicada:
+    // se perdería en silencio. Mejor que pare el build, para que la decisión
+    // vuelva al panel —sacar la cifra o cargar el caso como exposición— en vez
+    // de quedar un dato revisado que el sitio descarta sin avisarle a nadie.
+    if (record.peopleAffected !== null) {
+      fail(
+        `«${id}» es una interrupción y trae una cifra de ${record.peopleAffected} ` +
+          'personas alcanzadas. Sin datos expuestos no hay a quién contar: ' +
+          'sacá la cifra en el panel, o cargá el caso como exposición.',
       );
     }
     return [];
