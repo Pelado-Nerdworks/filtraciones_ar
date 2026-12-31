@@ -79,8 +79,9 @@ export interface Incident {
   readonly sector: Sector;
   /**
    * Short headline, for the heading, the listing, the table and the page
-   * `<title>`. Written by hand in `data/headlines.ts` and length-checked at
-   * build time; it never states anything the record does not.
+   * `<title>`. Written in the panel, where it is required to approve a case,
+   * and length-checked again at build time; it never states anything the
+   * record does not.
    */
   readonly headline: string;
   /**

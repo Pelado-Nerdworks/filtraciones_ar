@@ -21,10 +21,9 @@
 import type { Incident } from '../../src/types/incident.ts';
 
 /**
- * The fixtures as written, without a headline. The published register gets its
- * headlines from `src/data/headlines.ts`, which is an editorial file with one
- * entry per real case; for fixtures the short summary doubles as the headline,
- * which is added below.
+ * The fixtures as written, without a headline. A published record carries the
+ * headline the panel approved; for fixtures the short summary doubles as the
+ * headline, which is added below.
  */
 const RECORDS: readonly Omit<Incident, 'headline'>[] = [
   // ---------------------------------------------------------------- 2023

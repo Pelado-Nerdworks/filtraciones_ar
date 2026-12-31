@@ -1,6 +1,6 @@
 {
-  "schemaVersion": 1,
-  "generatedAt": "2026-12-31T17:21:32+00:00",
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-31T19:10:05+00:00",
   "incidentCount": 42,
   "skippedWithoutDate": 0,
   "incidents": [
@@ -10,7 +10,11 @@
       "date": "2026-12-30",
       "organization": "Prisma Medios de Pago",
       "sector": "finanzas",
+      "headline": "Prisma reconoció un acceso no autorizado que comprometió datos de tarjetas",
       "exposedSummary": "Comprobado: Prisma Medios de Pago confirmó a la prensa un acceso no autorizado y que se comprometió información de algunas tarjetas; informó a sus clientes y trabaja con los bancos emisores para proteger las cuentas. Fuentes del sistema financiero citadas por iProUP dijeron que el aviso al Banco Central se emitió el miércoles 30 de diciembre y que varias entidades restringieron funciones y avisaron a sus usuarios. El acceso fue en el procesador y no en cada banco: las tarjetas son de distintos emisores y lo comprometido son credenciales de comercio electrónico. Atribuido y no confirmado: esas mismas fuentes estimaron un alcance cercano a un millón de tarjetas, pero no hay cifra oficial ni recuento de personas afectadas, y una tarjeta no equivale a una persona. Al 31 de diciembre de 2026 no se localizó un comunicado propio de la compañía. Para quien usa la tarjeta el riesgo es el fraude en compras online: conviene revisar los movimientos y atender los avisos del banco emisor.",
+      "dataCategories": [
+        "payment-card"
+      ],
       "risk": "r4",
       "verification": "reported",
       "peopleAffected": null,
@@ -35,7 +39,11 @@
       "date": "2026-12-21",
       "organization": "Hospital Español de Mendoza",
       "sector": "salud",
+      "headline": "El Hospital Español niega la sustracción de datos de pacientes ofrecidos",
       "exposedSummary": "Un actor identificado como Backdoor ofrece a la venta una base atribuida al Hospital Español de Mendoza con información clínica de 356.146 pacientes. ReconX examinó una muestra con datos identificatorios, consultas, diagnósticos y prescripciones, aunque no pudo verificar el origen. El hospital respondió: 'No tenemos registro de sustracción', y presentó una denuncia 'por protocolo'.",
+      "dataCategories": [
+        "health"
+      ],
       "risk": "r4",
       "verification": "denied",
       "peopleAffected": null,
@@ -66,7 +74,12 @@
       "date": "2026-12-16",
       "organization": "Despegar",
       "sector": "servicios",
+      "headline": "Despegar notifica a clientes un acceso no autorizado a datos de contacto",
       "exposedSummary": "Despegar notificó a clientes que detectó un acceso no autorizado a su plataforma que pudo haber expuesto datos de contacto de sus perfiles: nombre, apellido, correo electrónico y/o número de teléfono. La empresa confirmó a la prensa un incidente cibernético que involucró información de contacto de algunos clientes, aseguró que bloqueó el acceso el mismo día que lo detectó, que no se comprometieron datos financieros ni otros datos personales y que está contactando a los afectados. No precisó la cantidad de clientes alcanzados ni el origen del incidente.",
+      "dataCategories": [
+        "phone",
+        "email"
+      ],
       "risk": "r2",
       "verification": "org-confirmed",
       "peopleAffected": null,
@@ -85,7 +98,16 @@
       "date": "2026-12-04",
       "organization": "Banco San Juan",
       "sector": "finanzas",
+      "headline": "Alerta por una presunta filtración de datos de clientes del Banco San Juan",
       "exposedSummary": "Hechos reportados: el 4 de diciembre de 2026 el grupo de ransomware The Gentlemen incluyó al Banco San Juan en su listado de presuntas víctimas, sin publicar volumen ni plazo. El 14 de diciembre se ofreció en un foro una base atribuida al banco con 1.116.128 filas y campos como DNI, CUIT, domicilio, teléfono, correo electrónico, sexo, estado civil, sucursal, categoría de cliente y actividad económica; la cuenta que difundió el aviso aclaró que solo se mostró una descripción, sin registros de muestra que permitan verificar su autenticidad. La Mecha informó el 16 de diciembre que el banco endureció controles internos, que una fuente interna los vincula a un ataque aunque desconoce si se extrajo información y que el área de prensa no confirmó ni desmintió el ataque. La normativa del BCRA obliga a notificar incidentes críticos en una hora y se desconoce si hubo notificación. No confirmado: la intrusión, la autenticidad de la base, la cantidad real de personas (la cifra de filas supera la clientela estimada y puede incluir duplicados o datos históricos). Publicar con aviso visible y tratar las cifras como reclamo atribuido.",
+      "dataCategories": [
+        "national-id",
+        "tax-id",
+        "address",
+        "phone",
+        "email",
+        "profile"
+      ],
       "risk": "r3",
       "verification": "reported",
       "peopleAffected": null,
@@ -116,7 +138,11 @@
       "date": "2026-12-04",
       "organization": "Telmex Argentina",
       "sector": "servicios",
+      "headline": "Publican una supuesta base de deudores y nóminas atribuida a Telmex",
       "exposedSummary": "Un actor identificado como Synq1xxss afirma haber extraído todas las tablas de la base de datos de Telmex Argentina y haber publicado gratis unas 8,1 millones de filas de deudores y 410.000 de nóminas de empleados, según el relevamiento de DUPIN. La compañía no se pronunció sobre la presunta filtración.",
+      "dataCategories": [
+        "profile"
+      ],
       "risk": "r2",
       "verification": "reported",
       "peopleAffected": null,
@@ -135,7 +161,12 @@
       "date": "2026-12-02",
       "organization": "Banco de la Nación Argentina – sucursal Catamarca",
       "sector": "finanzas",
+      "headline": "Allanaron una sucursal del Banco Nación por la presunta venta de datos de clientes",
       "exposedSummary": "Hechos reportados: el 2 de diciembre de 2026 fuerzas federales allanaron la sucursal del Banco Nación en la esquina de San Martín y Rivadavia, en la capital de Catamarca, por orden del Juzgado Federal Nº 3 de la Ciudad de Buenos Aires, a cargo del juez Daniel Rafecas, en una causa por la presunta venta de información confidencial de clientes con deudas en tarjetas de crédito a estudios jurídicos. En el procedimiento se secuestraron elementos de trabajo de una empleada, que no está imputada, y se realizaron allanamientos simultáneos en Buenos Aires. El 3 y 4 de diciembre el Banco Nación confirmó la renovación preventiva de tarjetas de crédito y débito para un grupo reducido de clientes y no confirmó ni detalló un hackeo; tampoco se pronunció sobre el alcance de la causa. No confirmado: los campos exactos de información comprometida, la cantidad de clientes alcanzados y si hubo acceso externo o solo venta interna de datos. La investigación está bajo hermetismo. Publicar con aviso de caso en verificación y no identificar a la empleada señalada.",
+      "dataCategories": [
+        "bank-account",
+        "profile"
+      ],
       "risk": "r3",
       "verification": "in-review",
       "peopleAffected": null,
@@ -178,7 +209,11 @@
       "date": "2026-11-11",
       "organization": "Gobierno del Chaco / ECOM Chaco",
       "sector": "gobierno",
+      "headline": "Investigan en Chaco la presunta sustracción de datos estatales y sanitarios",
       "exposedSummary": "Hechos reportados: el Gobierno del Chaco denunció el 11 de noviembre de 2026 ante la Justicia Federal a un empleado legislativo del bloque del Partido Justicialista por la presunta sustracción de información estatal; la causa quedó a cargo del fiscal federal Patricio Sabadini. El presidente de ECOM Chaco, Adrián Veleff, declaró el 4 de diciembre que no hubo hackeo externo pero que \"es robo de datos\": una alerta del CERT por la venta de información estatal chaqueña en la deep web derivó en pericias que identificaron una cuenta vinculada al Sistema de Gestión de Trámites (SGT) y documentación sobre la presunta extracción de datos de personas vacunadas contra el COVID-19; reconoció que no les consta el contenido real de lo ofrecido. El bloque justicialista había denunciado el 27 de noviembre presuntos ciberataques y posible exposición de datos en Tu Gobierno Digital, el SGT, una base de vacunación contra el COVID-19, la Legislatura y la Administración Tributaria Provincial, con incidentes que se remontarían a 2024, y pidió investigar al Ministerio de Salud, a Coordinación de Gabinete y a ECOM. ECOM había suspendido preventivamente plataformas provinciales el 1 de noviembre por incidentes en provincias vecinas. No confirmado: el alcance, las categorías y la cantidad de personas afectadas; hay denuncias cruzadas entre oficialismo y oposición y el Gobierno provincial descarta una intrusión externa. Publicar con aviso de caso en verificación.",
+      "dataCategories": [
+        "health"
+      ],
       "risk": "r4",
       "verification": "in-review",
       "peopleAffected": null,
@@ -203,7 +238,14 @@
       "date": "2026-10-15",
       "organization": "Universidad Nacional de Córdoba y Universidad Tecnológica Nacional",
       "sector": "educacion",
+      "headline": "Dictan prisión preventiva por acceder a cuentas de estudiantes de Córdoba",
       "exposedSummary": "Hechos reportados: la Fiscalía de Instrucción Especializada en Cibercrimen de Córdoba, a cargo del fiscal Franco Pilnik, informó el 9 de diciembre de 2026 la prisión preventiva de un joven de 22 años, estudiante de la UTN, imputado por acceso ilegítimo a sistemas y datos informáticos, violación de comunicaciones electrónicas y daño informático, en un contexto de violencia digital contra las mujeres. La investigación comenzó con una denuncia de la Universidad Nacional de Córdoba (UNC), cuyo equipo técnico detectó intentos sistemáticos de ingreso a cuentas institucionales de estudiantes alojadas en Google Workspace. La Fiscalía tiene por acreditados accesos consumados a más de 1.400 cuentas de la UNC, la Escuela Superior de Comercio Manuel Belgrano, la UTN y otras instituciones, y más de 12.700 cuentas con intentos fallidos; más del 90 % pertenecían a mujeres. Según la prensa, el imputado accedía a correos y a contenido de Google Drive (fotos, documentos, trabajos académicos), en algunos casos usó la cuenta institucional para recuperar contraseñas personales y borró alertas de seguridad. A tener en cuenta: no es una filtración de una base institucional, sino un acceso no autorizado masivo a cuentas y datos personales; la UNC no confirmó exposición de su base. El imputado está detenido desde el 15 de octubre y no fue condenado. Publicar con aviso visible, sin identificar a víctimas ni al imputado.",
+      "dataCategories": [
+        "payment-card",
+        "password",
+        "email",
+        "profile"
+      ],
       "risk": "r4",
       "verification": "reported",
       "peopleAffected": null,
@@ -240,7 +282,11 @@
       "date": "2026-06-24",
       "organization": "Gobierno de Río Negro",
       "sector": "gobierno",
+      "headline": "Filtración de recibos de sueldo de integrantes del Ejecutivo de Río Negro",
       "exposedSummary": "El Gobierno de Río Negro informó que denunció ante la Justicia provincial una filtración de información de sus sistemas informáticos. Según el comunicado oficial, el Poder Ejecutivo impulsó la investigación del posible acceso indebido, por parte de al menos un empleado estatal, a documentación reservada alojada en los sistemas de la administración pública, y entre otra información se extrajeron datos de recibos de sueldos de integrantes del Ejecutivo, incluido el del gobernador. La provincia pidió asistencia técnica a la empresa estatal ALTEC, con la que se determinó desde qué equipo informático se habría producido el acceso; ese equipo fue resguardado y entregado a la Justicia para su peritaje. El Gobierno aclaró que el procedimiento judicial realizado en las instalaciones de ALTEC no fue un operativo en contra de la firma, sino una medida originada en su propia denuncia.",
+      "dataCategories": [
+        "profile"
+      ],
       "risk": "r2",
       "verification": "org-confirmed",
       "peopleAffected": null,
@@ -259,7 +305,12 @@
       "date": "2026-05-21",
       "organization": "PAMI (INSSJP)",
       "sector": "salud",
+      "headline": "Historias clínicas y copias de DNI de afiliados, visibles en el sitio de PAMI",
       "exposedSummary": "PAMI publicó en el buscador de compras de sus Unidades de Gestión Local expedientes con historias clínicas, diagnósticos, certificados de discapacidad y copias de DNI de al menos 40 afiliados. La obra social reconoció una anomalía grave y en junio dejó de mostrar los archivos. La investigación fue publicada por Chequeado el 21 de mayo de 2026.",
+      "dataCategories": [
+        "health",
+        "national-id"
+      ],
       "risk": "r4",
       "verification": "org-confirmed",
       "peopleAffected": null,
@@ -278,7 +329,15 @@
       "date": "2026-05-06",
       "organization": "ARCA, ANSES y otros organismos",
       "sector": "gobierno",
+      "headline": "Anuncian en un foro una megafiltración que incluiría a ARCA y ANSES",
       "exposedSummary": "Skull1172, integrante de EsqueleSquad, anunció en un foro una base consolidada de más de 80 millones de registros que atribuye a intrusiones en ARCA, ANSES, Crónica y otros organismos y universidades entre 2024 y 2026, con credenciales, documentos, teléfonos, correos y conversaciones de webmail. Ningún organismo confirmó ni desmintió este anuncio, y la publicación de más de 50 gigas quedó condicionada al apoyo del foro.",
+      "dataCategories": [
+        "national-id",
+        "tax-id",
+        "password",
+        "phone",
+        "email"
+      ],
       "risk": "r3",
       "verification": "reported",
       "peopleAffected": null,
@@ -303,7 +362,11 @@
       "date": "2026-04-05",
       "organization": "OSEP Mendoza",
       "sector": "salud",
+      "headline": "Datos filiatorios de afiliados robados en un ciberataque a OSEP",
       "exposedSummary": "OSEP Mendoza confirmó que el ciberataque sufrido por la obra social implicó el robo de datos filiatorios de afiliados. La entidad había negado inicialmente accesos indebidos el 30 de marzo; luego precisó que no se afectaron los servicios médicos y de farmacia y pidió cautela ante posibles estafas. La Fiscalía de Delitos Informáticos investiga el ataque, atribuido a Chronus Team.",
+      "dataCategories": [
+        "national-id"
+      ],
       "risk": "r3",
       "verification": "org-confirmed",
       "peopleAffected": null,
@@ -322,7 +385,11 @@
       "date": "2026-04-02",
       "organization": "Suprema Corte de Justicia de Buenos Aires",
       "sector": "gobierno",
+      "headline": "Filtran un repositorio con información de integrantes del Poder Judicial bonaerense",
       "exposedSummary": "La Suprema Corte de Justicia de la Provincia de Buenos Aires informó por comunicado que fue identificada la filtración de un repositorio de información sobre integrantes de ese Poder Judicial, en relación con hechos de público conocimiento vinculados a incidentes de ciberseguridad a nivel nacional. La Secretaría de Tecnología Informática realizó una evaluación técnica para determinar el alcance, se renovaron los datos de autenticación y se pidió a los usuarios reportar cualquier comportamiento inusual al área técnica. En una actualización posterior el Tribunal precisó que la injerencia no comprometió datos de usuarios o contraseñas, información sensible o contable de ninguna clase, ni el acceso a información que permita la suplantación de identidad en los sistemas de gestión digital, ni la plataforma de trabajo remoto, los puestos de trabajo, los sistemas de gestión jurisdiccional o los recursos de firma digital. El incidente fue denunciado ante la Fiscalía Nº 6 de La Plata.",
+      "dataCategories": [
+        "profile"
+      ],
       "risk": "r2",
       "verification": "org-confirmed",
       "peopleAffected": null,
@@ -341,7 +408,11 @@
       "date": "2026-03-30",
       "organization": "IOMA",
       "sector": "salud",
+      "headline": "Padrones de afiliación comprometidos en un ataque informático",
       "exposedSummary": "IOMA informó que detectó un ataque cibernético que involucra sus padrones de afiliación, atribuido en el comunicado al grupo Chronus Team, y aseguró que no se vulneraron datos personales sensibles. La obra social dispuso el resguardo de los datos afiliatorios e inició denuncias penales.",
+      "dataCategories": [
+        "national-id"
+      ],
       "risk": "r3",
       "verification": "org-confirmed",
       "peopleAffected": null,
@@ -366,7 +437,11 @@
       "date": "2026-02-09",
       "organization": "Fuerza Aérea Argentina",
       "sector": "gobierno",
+      "headline": "La Fuerza Aérea niega la sustracción de datos tras una alerta de filtración",
       "exposedSummary": "Una cuenta de ciberinteligencia difundió la filtración de una base que atribuye a la Fuerza Aérea Argentina, con accesos no autorizados a su webmail institucional. La Fuerza Aérea respondió que el episodio se limitó a una cuenta institucional que fue bloqueada de forma preventiva, que los servidores no fueron afectados y que no se sustrajo información de las bases de datos.",
+      "dataCategories": [
+        "profile"
+      ],
       "risk": "r2",
       "verification": "denied",
       "peopleAffected": null,
@@ -385,7 +460,15 @@
       "date": "2025-12-18",
       "organization": "Work Management",
       "sector": "servicios",
+      "headline": "Desmienten que la megafiltración saliera de los servidores de Work Management",
       "exposedSummary": "Especialistas y sitios de ciberseguridad difundieron un anuncio en foros que atribuye a Work Management (sucesora de SudamericaData) una base con datos de ANSES, ARCA, el registro automotor y telefonía, con cifras del propio anuncio. El dueño de la empresa, Mario Ares, reconoció una intrusión durante una actualización de seguridad, pero afirmó: 'Los archivos listados en la supuesta filtración no corresponden a archivos que estaban dentro de un servidor nuestro'. ARCA desmintió 'cualquier incidente que comprometa la seguridad de la información administrada por el organismo' y dijo no haber detectado accesos no autorizados. La AAIP inició una investigación de oficio y la causa quedó en el juzgado federal de Sebastián Casanello.",
+      "dataCategories": [
+        "tax-id",
+        "address",
+        "phone",
+        "email",
+        "profile"
+      ],
       "risk": "r3",
       "verification": "denied",
       "peopleAffected": null,
@@ -428,7 +511,14 @@
       "date": "2025-07-21",
       "organization": "Ministerio de Educación de la Nación",
       "sector": "gobierno",
+      "headline": "Ponen a la venta documentos del Ministerio de Educación con datos personales",
       "exposedSummary": "Un lote con más de 287.000 documentos PDF atribuidos al ex Ministerio de Educación fue puesto a la venta en foros, con documento, correos, teléfonos, domicilios y registros escolares, según el relevamiento de Perfil sobre foros y Mefiltraron. El organismo no confirmó el incidente.",
+      "dataCategories": [
+        "national-id",
+        "address",
+        "phone",
+        "email"
+      ],
       "risk": "r3",
       "verification": "reported",
       "peopleAffected": null,
@@ -447,7 +537,11 @@
       "date": "2025-07-17",
       "organization": "Policía de Córdoba",
       "sector": "gobierno",
+      "headline": "Ciberataque a la Policía de Córdoba: acceso a registros laborales del personal",
       "exposedSummary": "La Policía de la Provincia de Córdoba confirmó mediante un comunicado oficial que fue blanco de un ciberataque de origen externo, ocurrido el 17 de julio de 2025, que afectó únicamente a registros administrativos laborales del personal policial. La fuerza detalló que el incidente no comprometió datos sensibles, no afectó el diseño institucional ni las operaciones tecnológicas y que no se puso en riesgo la seguridad de la ciudadanía. El comunicado aclaró que el hecho no se debió a una vulnerabilidad propia ni a una falla estructural de los sistemas institucionales sino que se trató de un ataque cibernético intencional, actualmente bajo análisis técnico forense, y que se puso en conocimiento de la autoridad judicial competente.",
+      "dataCategories": [
+        "profile"
+      ],
       "risk": "r2",
       "verification": "org-confirmed",
       "peopleAffected": null,
@@ -478,7 +572,12 @@
       "date": "2025-07-14",
       "organization": "Colegio de Médicos de Santiago del Estero",
       "sector": "salud",
+      "headline": "Ofrecen a la venta datos del Colegio de Médicos de Santiago del Estero",
       "exposedSummary": "Se puso a la venta una base atribuida al Colegio de Médicos de Santiago del Estero con más de 1.700 registros de información personal, bancaria y profesional, según Mefiltraron y Perfil. La institución no se pronunció.",
+      "dataCategories": [
+        "bank-account",
+        "profile"
+      ],
       "risk": "r3",
       "verification": "reported",
       "peopleAffected": null,
@@ -503,7 +602,13 @@
       "date": "2025-06-27",
       "organization": "Mi Argentina (Gobierno nacional)",
       "sector": "gobierno",
+      "headline": "Datos personales en circulación tras el hackeo de cuentas de usuarios",
       "exposedSummary": "El Gobierno nacional confirmó el hackeo de 12.976 cuentas de Mi Argentina, el restablecimiento de contraseñas y la circulación de datos personales que incluyen DNI, domicilio, nacionalidad, código postal y correo electrónico. Sostuvo que no hubo acceso a la base oficial y que se trató de un ataque directo a usuarios, con mayor afectación entre personas mayores.",
+      "dataCategories": [
+        "national-id",
+        "address",
+        "email"
+      ],
       "risk": "r3",
       "verification": "org-confirmed",
       "peopleAffected": null,
@@ -522,7 +627,13 @@
       "date": "2025-05-08",
       "organization": "Ejército Argentino",
       "sector": "gobierno",
+      "headline": "Investigan una presunta exposición de datos de personal del Ejército",
       "exposedSummary": "El Ejército Argentino presentó una denuncia ante la Policía Federal el 8 de mayo de 2025 tras recibir un correo anónimo que afirmaba tener registros de personal. Se toma esa fecha de denuncia como referencia porque la fecha exacta de la presunta extracción no está confirmada. La exposición sigue sin confirmación oficial. La oferta atribuida al atacante menciona datos identificatorios y administrativos; la cantidad de unos cincuenta mil efectivos reportada en prensa es un reclamo atribuido, no un recuento confirmado de personas afectadas.",
+      "dataCategories": [
+        "national-id",
+        "address",
+        "profile"
+      ],
       "risk": "r3",
       "verification": "unconfirmed",
       "peopleAffected": null,
@@ -541,7 +652,11 @@
       "date": "2025-04-04",
       "organization": "Informe Médico",
       "sector": "salud",
+      "headline": "Ofrecen a la venta estudios médicos de un proveedor de software de salud",
       "exposedSummary": "El grupo D0T CUM puso a la venta en foros un lote de 665.128 estudios médicos que atribuye a Informe Médico, un proveedor de software de historias clínicas que trabaja con unos 30 centros de salud del país. La alerta la detectó Birmingham Cyber Arms y la relevaron INCIBE-CERT y la prensa. Ni la empresa ni los centros de salud confirmaron el incidente ni la autenticidad del material.",
+      "dataCategories": [
+        "health"
+      ],
       "risk": "r4",
       "verification": "reported",
       "peopleAffected": null,
@@ -578,7 +693,11 @@
       "date": "2025-01-17",
       "organization": "Hospital El Cruce",
       "sector": "salud",
+      "headline": "Aparecen a la venta documentos de pacientes tras el ciberataque al hospital El Cruce",
       "exposedSummary": "El grupo Medusa atribuyó al Hospital El Cruce un ciberataque con 761,6 gigas de información y amenazó con publicarla. El hospital bajó su sitio web tras el incidente, y terceros revisaron documentos reales del vuelco con historias clínicas y correspondencia jurídica. La institución no confirmó públicamente la sustracción de datos.",
+      "dataCategories": [
+        "health"
+      ],
       "risk": "r4",
       "verification": "reported",
       "peopleAffected": null,
@@ -603,7 +722,11 @@
       "date": "2024-07-26",
       "organization": "Ocasa",
       "sector": "servicios",
+      "headline": "Ocasa niega una filtración de datos sensibles reclamada por Akira",
       "exposedSummary": "El grupo Akira sumó a Ocasa entre sus víctimas y difundió un índice de archivos que, según Birmingham Cyber Arms, menciona a clientes, bancos y planillas con claves en texto plano. La empresa respondió a iProUP que 'no hemos sufrido filtraciones de datos sensibles' y calificó de 'imagen reciclada' la difusión; su comunicado inicial también desmentía la exigencia de rescate.",
+      "dataCategories": [
+        "password"
+      ],
       "risk": "r3",
       "verification": "denied",
       "peopleAffected": null,
@@ -622,7 +745,12 @@
       "date": "2024-06-20",
       "organization": "Municipalidad de Santa Rosa",
       "sector": "gobierno",
+      "headline": "Santa Rosa reconoce la publicación de un respaldo tras un ciberataque",
       "exposedSummary": "Tras el ciberataque de ransomware del 20 de junio de 2024, la Municipalidad de Santa Rosa reconoció la publicación de documentos provenientes de un respaldo, pero negó que incluyeran tarjetas o claves de vecinos. El volumen reclamado por Hunters International es una afirmación del atacante, no una cantidad verificada de personas afectadas. El alcance de los datos personales expuestos sigue en verificación.",
+      "dataCategories": [
+        "national-id",
+        "profile"
+      ],
       "risk": "r3",
       "verification": "in-review",
       "peopleAffected": null,
@@ -641,7 +769,12 @@
       "date": "2024-04-16",
       "organization": "ANSV (DNRPA)",
       "sector": "gobierno",
+      "headline": "Investigan la venta de datos de licencias de conducir extraídos de la DNRPA",
       "exposedSummary": "La Unidad Fiscal Especializada en Ciberdelincuencia (UFECI) abrió una investigación preliminar tras la denuncia de la Agencia Nacional de Seguridad Vial (ANSV) por la venta en Telegram de un lote de 1,2 TB con datos de licencias de conducir extraídos de la Dirección Nacional del Registro de la Propiedad Automotor (DNRPA). Según la UFECI y la ANSV, el paquete incluía datos de licencias de políticos, funcionarios y ciudadanía en general. La ANSV y la prensa especializada reportaron credenciales de ambos lados con nombre, foto, DNI, domicilio, grupo sanguíneo y condición de donante, entre otros datos. La UFECI se encontraba verificando la autenticidad de la base.",
+      "dataCategories": [
+        "national-id",
+        "address"
+      ],
       "risk": "r3",
       "verification": "org-confirmed",
       "peopleAffected": null,
@@ -660,7 +793,11 @@
       "date": "2024-03-06",
       "organization": "Telecentro",
       "sector": "servicios",
+      "headline": "Akira reclama datos operativos y de empleados de Telecentro",
       "exposedSummary": "Akira atribuyó a Telecentro una extracción de información operativa, financiera y de recursos humanos en un listado publicado el 6 de marzo de 2024. Se toma esa fecha de listado como referencia porque la fecha exacta del ataque no está confirmada; fuentes internas citadas por Dark News indicaron que ocurrió aproximadamente dos semanas antes. La publicación no aportó confirmación oficial de la extracción ni una cantidad comprobada de personas afectadas.",
+      "dataCategories": [
+        "profile"
+      ],
       "risk": "r2",
       "verification": "unconfirmed",
       "peopleAffected": null,
@@ -679,7 +816,11 @@
       "date": "2024-02-04",
       "organization": "Poder Judicial del Chubut",
       "sector": "gobierno",
+      "headline": "Acceso no autorizado a una cuenta del sistema de expedientes del Chubut",
       "exposedSummary": "El Superior Tribunal de Justicia del Chubut informó que durante la madrugada del 4 de febrero de 2024 la Fiscalía Especializada en Cibercrimen alertó de un acceso no autorizado al Sistema de Consulta de Expedientes SERCONEX, específicamente a la cuenta de una abogada. El secretario de Informática Jurídica explicó que se bloqueó la cuenta, se generó una nueva contraseña y se inició una auditoría interna, y que el acceso habría ocurrido desde el extranjero, probablemente mediante phishing. La Justicia señaló que el ataque no tuvo mayores consecuencias, que no hubo compromiso de los datos de la red interna y que la cuenta fue restaurada.",
+      "dataCategories": [
+        "profile"
+      ],
       "risk": "r2",
       "verification": "org-confirmed",
       "peopleAffected": null,
@@ -710,7 +851,11 @@
       "date": "2024-01-23",
       "organization": "Poder Judicial de Córdoba",
       "sector": "gobierno",
+      "headline": "Acceso a la ficha personal de una funcionaria del Poder Judicial de Córdoba",
       "exposedSummary": "El Poder Judicial de Córdoba informó que la Fiscalía Especializada en Cibercrimen de Feria investigaba un incidente aislado por el que se accedió a los datos de la ficha personal de una prosecretaria letrada. El comunicado aclaró que no se expusieron datos ni credenciales de acceso al Sistema de Administración de Causas (SAC) y que en ningún momento se vio afectado el servicio de justicia. Por seguridad, el Tribunal Superior de Justicia ordenó bloquear a todos los usuarios y solicitar el cambio de contraseñas a empleados y abogados para el ingreso a la intranet y extranet desde el 23 de enero de 2024. La prensa local precisó que el hecho no fue una filtración masiva y que la Fiscalía descartó un ataque a la infraestructura del Poder Judicial.",
+      "dataCategories": [
+        "profile"
+      ],
       "risk": "r2",
       "verification": "org-confirmed",
       "peopleAffected": null,
@@ -741,7 +886,12 @@
       "date": "2023-08-12",
       "organization": "Ministerio de las Mujeres, Géneros y Diversidad",
       "sector": "gobierno",
+      "headline": "Hackean el correo y la línea de mensajes del Ministerio de las Mujeres",
       "exposedSummary": "El Ministerio de las Mujeres, Géneros y Diversidad confirmó mediante un comunicado que el sábado 12 de agosto de 2023 fue hackeada su cuenta de correo de prensa y que también se enviaron mensajes desde la línea telefónica 40004 a su base de datos de contactos. La cartera precisó que el acceso ocurrió a través de un servicio tercerizado contratado para el envío de correos informativos a medios y periodistas, y que los equipos técnicos confirmaron que no se accedió ni se violó la seguridad de la base de datos del Ministerio: el problema quedó circunscrito al proveedor. La Dirección de Tecnologías de la Información y las Comunicaciones y la Dirección Nacional de Ciberseguridad trabajaron en el incidente y la cartera pidió disculpas.",
+      "dataCategories": [
+        "phone",
+        "email"
+      ],
       "risk": "r2",
       "verification": "org-confirmed",
       "peopleAffected": null,
@@ -766,7 +916,11 @@
       "date": "2023-06-07",
       "organization": "CNV (Comisión Nacional de Valores)",
       "sector": "gobierno",
+      "headline": "Ransomware Medusa: publican archivos de la CNV con información personal y de trabajo",
       "exposedSummary": "La Comisión Nacional de Valores (CNV) confirmó que el 7 de junio de 2023 detectó un ataque de ransomware Medusa que dejó fuera de línea sus plataformas y que lo denunció ante la UFECI. La UFECI informó que la organización criminal publicó 233 archivos comprimidos en Telegram y en su sitio de la dark web tras reclamar un rescate de USD 500.000. La CNV precisó que la evaluación del material concluyó que se vieron afectados fragmentos de discos internos con información personal de su personal profesional y archivos de trabajo sobre sujetos regulados e inversores, notificó a la AAIP y habilitó un correo de consulta. Infobae y análisis de seguridad reportaron alrededor de 500.000 documentos y archivos en texto plano con claves del organismo.",
+      "dataCategories": [
+        "password"
+      ],
       "risk": "r3",
       "verification": "org-confirmed",
       "peopleAffected": null,
@@ -785,7 +939,11 @@
       "date": "2023-06-07",
       "organization": "Hospital Castro Rendón",
       "sector": "salud",
+      "headline": "Fuga de historias clínicas de pacientes del hospital Castro Rendón",
       "exposedSummary": "El Hospital Castro Rendón de Neuquén confirmó mediante un comunicado oficial que ciberdelincuentes vulneraron una cuenta de usuario y accedieron de forma no autorizada al registro de sus usuarios de salud. El nosocomio afirmó haber dimensionado el alcance de la fuga y la naturaleza de los datos comprometidos, y que notificaría a las personas afectadas. La causa la investiga la Unidad Fiscal Especializada en Cibercrimen. La prensa local informó que se publicaron en un foro de venta de datos robados las historias clínicas de los pacientes del hospital, con 102.500 registros.",
+      "dataCategories": [
+        "health"
+      ],
       "risk": "r4",
       "verification": "org-confirmed",
       "peopleAffected": null,
@@ -810,7 +968,12 @@
       "date": "2023-01-03",
       "organization": "Poder Judicial de San Juan",
       "sector": "gobierno",
+      "headline": "Datos de personal del Poder Judicial filtrados desde una plataforma externa",
       "exposedSummary": "La Corte de Justicia de San Juan informó mediante un comunicado oficial que el Poder Judicial recibió el 3 de enero de 2023 una alerta del Director de Investigación de Cibercriminalidad del Ministerio de Seguridad por una posible filtración de datos, y que activó su protocolo de actuación ante incidentes de alto impacto. La Dirección de Informática determinó que el evento, ocurrido en noviembre de 2022, se limitó a una filtración en una plataforma externa contratada por el Poder Judicial, de la que se extrajo una copia de la base de datos del personal de planta, con 1.983 registros vinculados al concurso interno de ascensos de 2019. El comunicado señaló que no hubo afectación en los sistemas del Poder Judicial ni en la prestación del servicio, y que los DNI de los empleados no estaban entre los datos filtrados. La prensa local informó que los registros incluían nombre, apellido, domicilio y correo electrónico, y que los datos luego circularon en foros de filtración.",
+      "dataCategories": [
+        "address",
+        "email"
+      ],
       "risk": "r2",
       "verification": "org-confirmed",
       "peopleAffected": null,
@@ -841,7 +1004,12 @@
       "date": "2022-10-20",
       "organization": "Aerolíneas Argentinas",
       "sector": "servicios",
+      "headline": "Documentación técnica y correos de clientes de Aerolíneas, filtrados",
       "exposedSummary": "Aerolíneas Argentinas reconoció a la prensa que sufrió dos filtraciones de datos, aunque aseguró que «no se vulneró ningún dato confidencial». Según el análisis de seguridad citado por Clarín, el mismo actor publicó documentación técnica de la aerolínea y de Austral junto con registros de servidores FTP que incluían credenciales en texto plano, y en una segunda publicación ofreció casi 65.000 direcciones de correo electrónico de clientes, muchas con dominios oficiales o gubernamentales. El material estaba disponible sin costo en un foro especializado en compra y venta de datos robados. La empresa no había comunicado el incidente públicamente y respondió a la consulta periodística.",
+      "dataCategories": [
+        "password",
+        "email"
+      ],
       "risk": "r3",
       "verification": "org-confirmed",
       "peopleAffected": null,
@@ -872,7 +1040,12 @@
       "date": "2022-09-23",
       "organization": "Poder Judicial de Santa Cruz",
       "sector": "gobierno",
+      "headline": "Intrusión a un servidor del Poder Judicial de Santa Cruz",
       "exposedSummary": "El Poder Judicial de Santa Cruz confirmó a la prensa que se registró una intrusión en uno de sus servidores web, que tenía 250 usuarios internos y se utilizaba para compartir información entre dependencias judiciales. La entidad indicó que cambió las claves de los usuarios de OWNCLOUD, suspendió preventivamente los accesos remotos y realizó una denuncia penal ante la fiscalía de turno. La intrusión ocurrió el 23 de septiembre de 2022; el sindicato de judiciales la denunció ante la Fiscalía Federal y especialistas en seguridad informática reportaron que un actor ofrecía acceso total a la red, bases de datos y credenciales RDP en un foro. El Tribunal Superior de Justicia también había denunciado el hecho en la Justicia provincial.",
+      "dataCategories": [
+        "password",
+        "profile"
+      ],
       "risk": "r3",
       "verification": "org-confirmed",
       "peopleAffected": null,
@@ -897,7 +1070,14 @@
       "date": "2022-07-21",
       "organization": "Suprema Corte de Justicia de Buenos Aires",
       "sector": "gobierno",
+      "headline": "Datos de jueces y empleados de la Suprema Corte bonaerense a la venta",
       "exposedSummary": "La Suprema Corte de Justicia de la Provincia de Buenos Aires emitió un comunicado en el que confirmó que su Subsecretaría de Tecnología Informática identificó un sitio web donde se ofrecían datos aparentemente sustraídos de la Mesa de Entradas Virtual (MEV). El organismo atribuyó el hecho a un acceso no autorizado al formulario de ingreso a la MEV, señaló que la situación fue detectada y remediada y que se ordenó el cambio de contraseñas de los usuarios alcanzados, que no superan el 10% de las cuentas activas. La prensa especializada informó que el lote ofrecido tenía unos 15.000 registros con nombre, DNI, correo electrónico, claves, IP y navegador de jueces, funcionarios y empleados. El Ministerio Público Fiscal inició actuaciones investigativas.",
+      "dataCategories": [
+        "national-id",
+        "password",
+        "email",
+        "profile"
+      ],
       "risk": "r3",
       "verification": "org-confirmed",
       "peopleAffected": null,
@@ -928,7 +1108,11 @@
       "date": "2022-07-14",
       "organization": "Hospital Garrahan",
       "sector": "salud",
+      "headline": "Filtración de datos de pacientes y personal del hospital Garrahan",
       "exposedSummary": "El Hospital Pediátrico Garrahan reconoció mediante un comunicado que al menos dos de sus servidores fueron víctimas de un hackeo y que, tras confirmar la intrusión, se tomaron medidas para eliminar el acceso advertido y elevar los niveles de protección de la infraestructura. La institución radicó una denuncia ante la Dirección de Ciberseguridad del Ministerio de Seguridad. Un investigador de seguridad informática informó que en un foro se ofrecía un lote de unos 12 millones de registros y 5,5 GB con información de pacientes y sus tutores —DNI, domicilio, teléfonos, condiciones médicas y coberturas—, datos de tratamientos y legajos del personal médico, además de usuarios y claves de acceso.",
+      "dataCategories": [
+        "health"
+      ],
       "risk": "r4",
       "verification": "org-confirmed",
       "peopleAffected": null,
@@ -953,7 +1137,11 @@
       "date": "2022-06-27",
       "organization": "OSDE",
       "sector": "salud",
+      "headline": "Historias clínicas de pacientes publicadas tras el ataque de LockBit",
       "exposedSummary": "OSDE reconoció en junio de 2022 haber sido víctima de un ataque informático. El grupo LockBit publicó 140 GB de datos que, según la UFECI y análisis de seguridad, incluyen historias clínicas y datos personales de pacientes. La UFECI documentó la evidencia, pidió investigar penalmente a los atacantes y denunció a OSDE ante la Dirección Nacional de Protección de Datos Personales.",
+      "dataCategories": [
+        "health"
+      ],
       "risk": "r4",
       "verification": "org-confirmed",
       "peopleAffected": null,
@@ -972,7 +1160,11 @@
       "date": "2021-10-12",
       "organization": "RENAPER",
       "sector": "gobierno",
+      "headline": "Fotos y números de DNI filtrados con claves del Ministerio de Salud",
       "exposedSummary": "El Registro Nacional de las Personas (RENAPER) denunció penalmente en octubre de 2021 que, mediante claves otorgadas al Ministerio de Salud, se filtraron imágenes de trámites de DNI correspondientes a ciudadanas y ciudadanos. En abril de 2024 se volvieron a publicar más de 116.000 fotos y números de DNI y pasaporte que, según el Ministerio del Interior y fuentes oficiales citadas por la prensa, provienen de ese incidente. El organismo sostuvo que no hubo una nueva vulneración de su base de datos y que el acceso se produjo por un uso indebido de credenciales habilitadas.",
+      "dataCategories": [
+        "national-id"
+      ],
       "risk": "r3",
       "verification": "org-confirmed",
       "peopleAffected": null,
@@ -991,7 +1183,15 @@
       "date": "2020-07-28",
       "organization": "Ministerio de Salud de San Juan",
       "sector": "salud",
+      "headline": "Sanción al Ministerio de Salud de San Juan por exponer datos personales",
       "exposedSummary": "La Agencia de Acceso a la Información Pública sancionó al Ministerio de Salud de San Juan por la vulneración de una base de datos personales del sistema Andes Salud, accesible desde el portal de permisos de circulación. La investigación de oficio determinó que existían datos personales sin las debidas condiciones de seguridad y que se incumplió el deber de confidencialidad. Según la resolución y el análisis jurídico del caso, la alerta se recibió el 28 de julio de 2020 y la base contenía 115.282 registros con nombre completo, DNI, CUIL, género, fecha de nacimiento, foto, teléfono y correo electrónico. El Ministerio sostuvo que la base no contenía datos de pacientes con COVID-19.",
+      "dataCategories": [
+        "national-id",
+        "tax-id",
+        "phone",
+        "email",
+        "profile"
+      ],
       "risk": "r3",
       "verification": "verified",
       "peopleAffected": null,
@@ -1016,7 +1216,12 @@
       "date": "2019-08-12",
       "organization": "Policía Federal Argentina",
       "sector": "gobierno",
+      "headline": "La AAIP apercibió a la Policía Federal por la filtración de datos",
       "exposedSummary": "La Agencia de Acceso a la Información Pública investigó de oficio el incidente conocido como «La Gorra Leaks» y apercibió a la Policía Federal Argentina por incumplimientos a la Ley de Protección de Datos Personales: no haber cumplido con los protocolos de seguridad, con el deber de confidencialidad y por no responder a una intimación de la Dirección Nacional de Protección de Datos Personales. El organismo indicó que la filtración se produjo mediante un portal web de la fuerza que fue hackeado y que en varias dependencias no se usaban cuentas oficiales para enviar información confidencial. En agosto de 2019 se habían publicado unos 700 GB de archivos con legajos, escuchas, datos personales de efectivos y sus familias, material de investigaciones y fichas de agentes.",
+      "dataCategories": [
+        "phone",
+        "profile"
+      ],
       "risk": "r2",
       "verification": "verified",
       "peopleAffected": null,
@@ -1047,7 +1252,12 @@
       "date": "2017-09-13",
       "organization": "Organización Veraz (Equifax)",
       "sector": "servicios",
+      "headline": "Veraz reconoció una vulnerabilidad que expuso datos de reclamos",
       "exposedSummary": "Organización Veraz, filial local de Equifax, reconoció que se había descubierto una potencial vulnerabilidad en un portal interno de empleados, aunque aseguró que no afectaba la información comercial ni crediticia de sus bases de datos. La firma de seguridad Hold Security y la prensa especializada informaron que el portal usaba usuario y contraseña «admin» y que exponía unos 14.000 registros de personas que habían hecho reclamos ante el centro de atención al público, con datos personales y DNI en texto plano, además de datos de empleados. La empresa sostuvo que la base de datos no fue vulnerada ni sufrió un ciberataque y que el incidente no guardaba relación con la brecha de Equifax en Estados Unidos.",
+      "dataCategories": [
+        "national-id",
+        "profile"
+      ],
       "risk": "r3",
       "verification": "org-confirmed",
       "peopleAffected": null,
