@@ -2,10 +2,16 @@
  * One social card per published ficha, prerendered into
  * `dist/og/filtracion/<id>.<digest>.png` by the static build.
  *
- * The digest in the name is of exactly what the picture says (see
- * `lib/og-card.ts`), so the path only changes when the picture does. That is
- * what lets these objects be served immutable and cached for a year: a network
- * that cached the old card is looking at a URL nothing points at any more.
+ * The digest in the name covers both what the picture says and how this site
+ * draws it (see `lib/og-card.ts` and `cardLook` in `lib/og-draw.ts`), so the
+ * path only changes when the picture does. That is what lets these objects be
+ * served immutable: a network holding the old card is looking at a URL nothing
+ * points at any more.
+ *
+ * The cache rule itself is not here and cannot be: the site is served from S3
+ * behind the CDN, and the header goes on each object as it is uploaded. It
+ * lives in `infrastructure/{prod,brechasar}/site.tf` of the private repository,
+ * where `og/` is one of the immutable prefixes.
  *
  * `sharp` is imported here and nowhere else in the site. It rasterises the SVG
  * at build time; the published bundle is still plain static files, and nothing

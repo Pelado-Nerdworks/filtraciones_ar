@@ -6,11 +6,12 @@
  * card per ficha means one PNG per ficha, emitted by the build and named after
  * its own content.
  *
- * The name carries a digest of exactly what the picture says, which buys three
- * things. The same content keeps the same path, so nothing is redrawn or
- * re-uploaded. Changed content gets a new path, so no network can ever show the
- * old picture. And every path is immutable, so the objects are served with a
- * one-year cache and the CDN never needs an invalidation for them.
+ * The name carries a digest of exactly what the picture is — what it says and
+ * how the site draws it — which buys three things. The same picture keeps the
+ * same path, so nothing is redrawn or re-uploaded. A changed one gets a new
+ * path, so no network can ever show the old picture. And every path is
+ * immutable, so the objects are served with a one-year cache and the CDN never
+ * needs an invalidation for them.
  *
  * This module is deliberately free of `sharp` and of any drawing: it is what
  * the tests and the page templates read, and it has to run wherever the

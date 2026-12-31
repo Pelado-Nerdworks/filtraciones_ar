@@ -2,11 +2,16 @@
  * Una tarjeta social por ficha publicada, prerenderizada en
  * `dist/og/brecha/<id>.<digest>.png` por el build estático.
  *
- * El digest del nombre es de exactamente lo que dice la imagen (ver
- * `registro-ar/lib/og-card.ts`), así que la ruta solo cambia cuando cambia el
- * dibujo. Eso es lo que permite servir estos objetos con una cache de un año:
- * una red que guardó la tarjeta vieja está mirando una URL que ya no apunta
- * nadie.
+ * El digest del nombre cubre lo que dice la imagen y cómo la dibuja este sitio
+ * (ver `registro-ar/lib/og-card.ts` y `cardLook` en `og-draw.ts`), así que la
+ * ruta solo cambia cuando cambia el dibujo. Eso es lo que permite servir estos
+ * objetos como inmutables: una red que guardó la tarjeta vieja está mirando una
+ * URL a la que ya no apunta nadie.
+ *
+ * La regla de cache no está acá ni puede estar: el sitio se sirve desde S3
+ * detrás del CDN y el header se le pone a cada objeto al subirlo. Vive en
+ * `infrastructure/brechasar/site.tf` del repo privado, donde `og/` es uno de
+ * los prefijos inmutables.
  *
  * `sharp` se importa acá y en ningún otro lado del sitio. Rasteriza el SVG en
  * el build; lo que se publica siguen siendo archivos estáticos y nada de lo que
