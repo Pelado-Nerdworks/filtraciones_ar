@@ -87,13 +87,20 @@ class BrechasarMcpTests(unittest.TestCase):
         self.assertNotIn("filtraciones.ar", descriptions)
 
     def test_search_and_detail_link_to_brechasar_and_keep_verification(self):
-        response, data = call_tool("search_incidents", {"organization": "hospital espanol"})
+        response, data = call_tool(
+            "search_incidents",
+            {
+                "organization": "hospital espanol",
+                "dateFrom": "2026-12-21",
+                "dateTo": "2026-12-21",
+            },
+        )
         self.assertEqual(response["statusCode"], 200)
         found = data["result"]["structuredContent"]
         self.assertGreaterEqual(found["total"], 1)
-        # Matched against the whole answer, with the miss reported as a miss: a
-        # bare next() would raise StopIteration if a default limit left the
-        # case off this page, which reads like a regression and is not one.
+        # Bounded by the date of the case, so a register that grows past
+        # DEFAULT_RESULTS cannot push it off this page; and the miss, if there
+        # is one, is reported as a miss rather than as a StopIteration.
         case = next(
             (
                 item

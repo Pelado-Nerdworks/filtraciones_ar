@@ -171,15 +171,22 @@ class ToolTests(unittest.TestCase):
         self.assertGreater(result["incidents"][0]["sourceCount"], 0)
 
     def test_search_filters_and_accent_folding(self):
-        _, data = call_tool("search_incidents", {"organization": "hospital espanol"})
+        _, data = call_tool(
+            "search_incidents",
+            {
+                "organization": "hospital espanol",
+                "dateFrom": "2026-12-21",
+                "dateTo": "2026-12-21",
+            },
+        )
         result = data["result"]["structuredContent"]
         # Found among the matches, not assumed to be the only one: a second
         # case at the same organization is a thing the register may hold.
         self.assertGreaterEqual(result["total"], 1)
-        # With a default limit the case could sit on a page this answer does
-        # not carry, so a bare next() would fail for pagination and say so
-        # obscurely. The name is matched against the whole answer, and a miss
-        # is reported as a miss.
+        # The date bounds are what keep the case on this page: without them a
+        # register that grows past DEFAULT_RESULTS could push it off and the
+        # test would fail for pagination, not for a regression. The miss is
+        # still reported as a miss rather than as a StopIteration.
         case = next(
             (
                 item
