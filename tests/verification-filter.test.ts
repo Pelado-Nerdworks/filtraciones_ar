@@ -56,10 +56,10 @@ describe('verification groups', () => {
     assert.deepEqual(Object.fromEntries(counted), {
       confirmados: 24,
       'en-verificacion': 3,
-      'sin-confirmar': 10,
+      'sin-confirmar': 11,
       desmentidos: 4,
     });
-    assert.equal(INCIDENTS.length, 41);
+    assert.equal(INCIDENTS.length, 42);
   });
 });
 

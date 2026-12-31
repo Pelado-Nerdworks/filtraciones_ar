@@ -432,6 +432,7 @@ describe('unconfirmedNotice', () => {
     // of the two notices the page must print: `denied` is the record the
     // organization answered and denied, the rest nobody confirmed.
     const withNotice = new Map([
+      ['prisma-medios-de-pago-2026-12-30', 'unconfirmed'],
       ['hospital-espanol-de-mendoza-2026-12-21', 'denied'],
       ['banco-san-juan-2026-12-04', 'unconfirmed'],
       ['telmex-argentina-2026-12-04', 'unconfirmed'],

@@ -25,6 +25,13 @@
 export const HEADLINE_MAX = 90;
 
 export const HEADLINES: Readonly<Record<string, string>> = {
+  // Prisma told the press it had an unauthorized access and that data of some
+  // cards was compromised. The heading says that and no more: the figure near
+  // a million cards comes from financial-system sources, not from the company,
+  // and a card is not a person.
+  'prisma-medios-de-pago-2026-12-30':
+    'Prisma reconoció un acceso no autorizado que comprometió datos de tarjetas',
+
   // The hospital denied the theft, so the denial is the heading: it is the
   // only statement on the record from the organization itself. The offer and
   // the sample a researcher reviewed are in the summary, and the ficha opens

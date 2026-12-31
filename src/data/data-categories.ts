@@ -23,6 +23,13 @@
 import type { DataCategory } from '../types/incident.ts';
 
 export const DATA_CATEGORIES: Readonly<Record<string, readonly DataCategory[]>> = {
+  // What the sources describe as compromised are e-commerce card credentials:
+  // card numbers and their codes, of cards from several issuers. That is card
+  // data and nothing else — the sources state that contactless, direct debits
+  // and cards tokenized in MODO were not affected, and no document number,
+  // address or account was named. Card data alone puts it at r4.
+  'prisma-medios-de-pago-2026-12-30': ['payment-card'],
+
   // Despegar's notice names what was in the contact data of the profiles:
   // first name, surname, e-mail address and/or telephone number. Name and
   // surname have no category of their own; e-mail and phone carry it, and the
