@@ -34,6 +34,7 @@ import {
 } from '../../registro-ar/lib/incident-detail.ts'
 import { guiaDeCategoria, guiaPath } from '../../lib/guias.ts'
 import { descripcionBrecha, tituloBrecha } from '../../lib/textos.ts'
+import { tarjetaDeBrecha, tarjetaPath, textoAlternativo } from '../../lib/tarjeta.ts'
 import type { Incident } from '../../lib/registro.ts'
 
 export function getStaticPaths() {
@@ -51,6 +52,11 @@ const pasos = adviceSteps(brecha)
  * con el aviso a la vista. Es el mismo texto que publica filtraciones.ar.
  */
 const aviso = unconfirmedNotice(brecha)
+/**
+ * La tarjeta que ve quien comparte el enlace: la dibuja el build en
+ * `/og/brecha/` y la nombra el digest de lo que dice, no esta página.
+ */
+const tarjeta = tarjetaDeBrecha(brecha)
 const regla = VERIFICATION_RULE[brecha.verification]
 /**
  * Cómo se publica el nivel en esta página. En la ficha hay lugar para la
@@ -74,6 +80,8 @@ const mismaOrganizacion = BRECHAS.filter(
     sources: brecha.sources.map((fuente) => fuente.url),
   }}
   modified={brecha.date}
+  ogImage={tarjetaPath(brecha.id, tarjeta)}
+  ogImageAlt={textoAlternativo(tarjeta)}
 >
   <article>
     <a class="back" href="/brechas/">

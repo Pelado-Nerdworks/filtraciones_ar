@@ -34,8 +34,9 @@ const DESTINO = resolve(here, '../src/registro-ar');
 
 /**
  * Entry points. Everything else is pulled in by following their imports:
- * the register itself, the risk vocabulary, the aggregates, the guides and the
- * advice shown on a case page.
+ * the register itself, the risk vocabulary, the aggregates, the guides, the
+ * advice shown on a case page and the social card — what it says and how it is
+ * laid out, which this app draws with its own theme and its own mark.
  */
 const ENTRADAS = [
   'data/incidents.ts',
@@ -44,6 +45,8 @@ const ENTRADAS = [
   'lib/guides.ts',
   'lib/incident-detail.ts',
   'lib/data-search.ts',
+  'lib/og-card.ts',
+  'lib/og-draw.ts',
 ];
 
 const IMPORTS = /(?:from|import)\s*(?:\(\s*)?['"](\.[^'"]+)['"]/g;

@@ -15,7 +15,7 @@ import Huella from './Huella.astro'
 import Icon from './Icon.astro'
 import Externo from './Externo.astro'
 import { codigoTema } from '../data/tema'
-import { SITE_ORIGIN, TAGLINE } from '../lib/seo.ts'
+import { BRAND, SITE_ORIGIN, TAGLINE } from '../lib/seo.ts'
 import type { IconName } from '../data/iconos'
 
 interface Props {
@@ -26,11 +26,18 @@ interface Props {
   modified?: string
   /** Ficha o guía: añade el nodo Article al JSON-LD. */
   article?: { headline: string; published: string; sources?: readonly string[] }
+  /** Ruta de la tarjeta social propia de la página, si tiene una. */
+  ogImage?: string
+  /** Qué dice esa tarjeta, para quien la lea con un lector de pantalla. */
+  ogImageAlt?: string
 }
-const { title, description, noindex, modified, article } = Astro.props
+const { title, description, noindex, modified, article, ogImage: ogImagePath, ogImageAlt } = Astro.props
 const ruta = Astro.url.pathname.replace(/\/*$/, '/')
 const canonical = new URL(ruta, SITE_ORIGIN).href
-const ogImage = new URL('/registro.png', SITE_ORIGIN).href
+/** Lo que dice la tarjeta de marca, la que lleva toda página sin la suya. */
+const MARCA_ALT = `${BRAND} · ${TAGLINE}`
+const ogImage = new URL(ogImagePath ?? '/registro.png', SITE_ORIGIN).href
+const ogAlt = ogImagePath === undefined ? MARCA_ALT : (ogImageAlt ?? MARCA_ALT)
 
 /** Secciones del menú y del pie. Solo páginas que existen. */
 const secciones: [titulo: string, enlaces: [texto: string, href: string, icono: IconName][]][] = [
@@ -103,7 +110,10 @@ const grafo: Record<string, unknown>[] = [
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
+    <meta property="og:image:alt" content={ogAlt} />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={ogAlt} />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/icon-192.png" />
