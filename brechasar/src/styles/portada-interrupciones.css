@@ -1,0 +1,61 @@
+/*
+ * El bloque de interrupciones de la portada.
+ *
+ * Sigue la misma separación que «¿Se filtraron tus datos?» —margen, filete
+ * arriba y el mismo tamaño de título— para que se lea como otra sección del
+ * mismo registro. Lo que no lleva, a propósito, es nada del color del riesgo:
+ * una interrupción no tiene nivel, y una barra o un punto de color acá la
+ * haría ver como una brecha más.
+ */
+.interr {
+  margin-top: 88px;
+  padding-top: 44px;
+  border-top: 1px solid var(--line);
+}
+.interr h2 {
+  font-size: clamp(30px, 4vw, 40px);
+}
+.interr > p {
+  margin-top: 12px;
+  font: 400 19px/1.5 var(--serif);
+  letter-spacing: -0.015em;
+  text-wrap: pretty;
+}
+.interr__l {
+  margin: 26px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.interr__l li {
+  border-top: 1px solid var(--line);
+}
+.interr__l li:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.interr__l a {
+  display: block;
+  padding: 16px 0;
+  text-decoration: none;
+  color: inherit;
+}
+.interr__l strong {
+  display: block;
+  font: 600 18px/1.35 var(--serif);
+  letter-spacing: -0.015em;
+  text-wrap: pretty;
+}
+.interr__l a:hover strong {
+  color: var(--red);
+}
+.interr__l span {
+  display: block;
+  margin-top: 5px;
+  font: 400 14px/1.5 var(--sans);
+  color: var(--muted);
+}
+@media (max-width: 760px) {
+  .interr {
+    margin-top: 60px;
+    padding-top: 34px;
+  }
+}

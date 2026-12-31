@@ -12,7 +12,12 @@ import { describe, it } from 'node:test';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { BRECHAS, brechaPath } from '../src/lib/registro.ts';
+import {
+  BRECHAS,
+  INTERRUPCIONES,
+  brechaPath,
+  interrupcionPath,
+} from '../src/lib/registro.ts';
 import { GUIA_PATHS, SITE_ORIGIN, STATIC_PATHS, renderSitemap, sitemapEntries } from '../src/lib/seo.ts';
 import { GUIAS, guiaPath } from '../src/lib/guias.ts';
 
@@ -41,6 +46,7 @@ const RUTAS = new Set<string>([
     .map((ruta) => ruta.replace(/\/\/+/g, '/')),
   ...PAGE_FILES.filter((archivo) => archivo.endsWith('.ts')).map((archivo) => '/' + archivo.slice(0, -3)),
   ...BRECHAS.map((brecha) => brechaPath(brecha)),
+  ...INTERRUPCIONES.map((interrupcion) => interrupcionPath(interrupcion)),
   ...GUIAS.map((guia) => guiaPath(guia.slug)),
 ]);
 
@@ -55,7 +61,11 @@ describe('las rutas del sitio', () => {
   });
 
   it('renderiza una ficha por caso del registro y una guía por dato', () => {
-    for (const ruta of [...BRECHAS.map(brechaPath), ...GUIA_PATHS]) {
+    for (const ruta of [
+      ...BRECHAS.map(brechaPath),
+      ...INTERRUPCIONES.map(interrupcionPath),
+      ...GUIA_PATHS,
+    ]) {
       assert.ok(RUTAS.has(ruta), `falta la página ${ruta}`);
     }
   });
@@ -76,7 +86,13 @@ describe('el sitemap', () => {
   it('lista cada página una sola vez', () => {
     const rutas = entradas.map((entrada) => entrada.path);
     assert.equal(new Set(rutas).size, rutas.length);
-    assert.equal(rutas.length, STATIC_PATHS.length + GUIA_PATHS.length + BRECHAS.length);
+    assert.equal(
+      rutas.length,
+      STATIC_PATHS.length +
+        GUIA_PATHS.length +
+        BRECHAS.length +
+        INTERRUPCIONES.length,
+    );
   });
 
   it('no promete una URL que el sitio no sirve', () => {

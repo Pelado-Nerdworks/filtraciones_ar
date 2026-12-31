@@ -18,21 +18,16 @@
  *  - Every risk level and every verification state appears at least once.
  */
 
-import type { Incident, IncidentKind } from '../../src/types/incident.ts';
+import type { Incident } from '../../src/types/incident.ts';
 
 /**
- * The fixtures as written, without a headline. A published record carries the
- * headline the panel approved; for fixtures the short summary doubles as the
- * headline, which is added below.
- *
- * `kind` may be left out: almost every fixture is an exposure, so omitting it
- * means `'exposure'` and only the interruptions have to say so.
+ * The fixtures as written, without a headline and without a kind. A published
+ * record carries the headline the panel approved; for fixtures the short
+ * summary doubles as the headline, which is added below. Every fixture is an
+ * exposure: they exist to exercise the register, the risk levels and the
+ * charts, and all three are about exposed data.
  */
-type Record = Omit<Incident, 'headline' | 'kind'> & {
-  readonly kind?: IncidentKind;
-};
-
-const RECORDS: readonly Record[] = [
+const RECORDS: readonly Omit<Incident, 'headline' | 'kind'>[] = [
   // ---------------------------------------------------------------- 2023
   {
     id: 'ej-2023-01-municipio-costero',
@@ -760,34 +755,11 @@ const RECORDS: readonly Record[] = [
     peopleAffected: null,
     synthetic: true,
   },
-  // Una interrupción: el servicio estuvo caído y la organización dijo que no se
-  // vieron datos. Se publica igual, sin categorías y con el riesgo más bajo.
-  {
-    id: 'ej-2026-12-billetera-virtual',
-    date: '2026-12-27',
-    organization: 'Billetera virtual (ejemplo)',
-    sector: 'finanzas',
-    kind: 'disruption',
-    exposedSummary: 'Servicio suspendido tras un acceso no autorizado',
-    dataCategories: [],
-    risk: 'r1',
-    verification: 'org-confirmed',
-    sources: [
-      {
-        outlet: 'Medio de ejemplo',
-        title: 'Carta pública de la empresa (ejemplo)',
-        url: 'https://medio.ejemplo.local/ej-2026-12-billetera-virtual',
-        publishedOn: '2026-12-29',
-      },
-    ],
-    peopleAffected: null,
-    synthetic: true,
-  },
 ];
 
 /** Every fixture, with its summary doubling as the headline. */
 export const SYNTHETIC_INCIDENTS: readonly Incident[] = RECORDS.map((record) => ({
   ...record,
-  kind: record.kind ?? 'exposure',
+  kind: 'exposure',
   headline: record.exposedSummary,
 }));

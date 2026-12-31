@@ -65,25 +65,16 @@ export interface Coverage {
 }
 
 export interface HomeStats {
-  /** Every published case, of either kind. The unit the listing shows. */
   readonly incidentCount: number;
-  /**
-   * Cases that exposed data. This, and never {@link incidentCount}, is the
-   * figure behind the word «filtraciones».
-   */
-  readonly exposureCount: number;
-  /** Cases published as an interruption, with no exposure on record. */
-  readonly disruptionCount: number;
   readonly organizationCount: number;
   /** Organizations appearing in more than one incident. */
   readonly repeatOrganizationCount: number;
   /**
-   * Sum of the reported lower bounds, over the exposures. `null` when no
-   * incident reports a figure, so the interface can say "sin dato" rather than
-   * show a misleading zero.
+   * Sum of the reported lower bounds. `null` when no incident reports a figure,
+   * so the interface can say "sin dato" rather than show a misleading zero.
    */
   readonly peopleAffectedLowerBound: number | null;
-  /** How many exposures contributed a figure to the sum above. */
+  /** How many incidents contributed a figure to the sum above. */
   readonly peopleAffectedFrom: number;
   /** First year the register covers, so the copy never names a wrong year. */
   readonly firstYear: number;
@@ -98,16 +89,6 @@ export function assertUniqueIds(incidents: readonly Incident[]): void {
     }
     seen.add(incident.id);
   }
-}
-
-/**
- * Only the exposures. Everything that counts *filtraciones* — the headline
- * figure, the people figures, the categories of exposed data — goes through
- * here first, so an interruption published in the register can never be read
- * as a leak of somebody's data.
- */
-export function onlyExposures(incidents: readonly Incident[]): Incident[] {
-  return incidents.filter((incident) => incident.kind === 'exposure');
 }
 
 /** Remove repeated ids, keeping the first occurrence. */
@@ -300,8 +281,7 @@ export function homeStats(incidents: readonly Incident[]): HomeStats {
     perOrganization.set(key, (perOrganization.get(key) ?? 0) + 1);
   }
 
-  const exposures = onlyExposures(unique);
-  const withFigure = exposures.filter((incident) => incident.peopleAffected !== null);
+  const withFigure = unique.filter((incident) => incident.peopleAffected !== null);
   const lowerBound = withFigure.reduce(
     (total, incident) => total + (incident.peopleAffected ?? 0),
     0,
@@ -309,8 +289,6 @@ export function homeStats(incidents: readonly Incident[]): HomeStats {
 
   return {
     incidentCount: unique.length,
-    exposureCount: exposures.length,
-    disruptionCount: unique.length - exposures.length,
     organizationCount: perOrganization.size,
     repeatOrganizationCount: [...perOrganization.values()].filter((n) => n > 1)
       .length,

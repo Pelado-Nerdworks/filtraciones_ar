@@ -9,21 +9,22 @@
  * a "muy alto" incident can still be "reportado" and we say so.
  */
 
-/** Risk level, derived from the kinds of data exposed. Ordered, 4 is the worst. */
-export type RiskLevel = 'r1' | 'r2' | 'r3' | 'r4';
-
 /**
- * What kind of case the record is.
+ * What kind of case a record is.
  *
- * An `exposure` is what the register is named after: data of real people left
- * where it should not be. A `disruption` is an attack that took a service down
- * without any exposure of personal data on record — it is published because
- * «qué pasó en esta empresa» is a question the public asks first, and silence
- * is a worse answer than a labelled page. What keeps the two from being read as
- * the same thing is the label: an interruption carries no data categories, so
- * nothing that counts *filtraciones* may count it.
+ * The register was only ever about exposed data, and most of this site still
+ * is: the census, the risk levels, the charts and the guides all count and
+ * explain exposures. Since 2026-12-31 the panel also publishes a service
+ * interruption — a case where an organization confirmed an intrusion and no
+ * exposure of personal data is established — and that has to be said, not
+ * implied. A `disruption` carries no data categories, so it has no derived risk
+ * level and never enters an aggregate about exposed data; it gets its own page,
+ * which states plainly what is and is not known.
  */
 export type IncidentKind = 'exposure' | 'disruption';
+
+/** Risk level, derived from the kinds of data exposed. Ordered, 4 is the worst. */
+export type RiskLevel = 'r1' | 'r2' | 'r3' | 'r4';
 
 /** How much we could actually confirm. Independent from {@link RiskLevel}. */
 export type VerificationState =
@@ -82,6 +83,11 @@ export interface Incident {
   /** Stable slug. Unique across the register; duplicates are a data error. */
   readonly id: string;
   /**
+   * Exposure or interruption. Every surface that counts or explains exposed
+   * data reads only `exposure` records; see {@link IncidentKind}.
+   */
+  readonly kind: IncidentKind;
+  /**
    * Date of the case as the review established it, `YYYY-MM-DD`. It is not the
    * date of the note we cite: a source published weeks later keeps its own date
    * in {@link IncidentSource.publishedOn}.
@@ -90,11 +96,6 @@ export interface Incident {
   /** Organization label shown to the public. */
   readonly organization: string;
   readonly sector: Sector;
-  /**
-   * Exposure or interruption. Decided in the panel; this site never infers it
-   * from an empty list of categories.
-   */
-  readonly kind: IncidentKind;
   /**
    * Short headline, for the heading, the listing, the table and the page
    * `<title>`. Written in the panel, where it is required to approve a case,
@@ -109,11 +110,13 @@ export interface Incident {
    * for.
    */
   readonly exposedSummary: string;
-  /**
-   * Categories of data the case exposed. Empty exactly when {@link kind} is
-   * `disruption`: an interruption has nothing exposed to list.
-   */
+  /** Empty only on a `disruption`, where nothing was established as exposed. */
   readonly dataCategories: readonly DataCategory[];
+  /**
+   * Derived from {@link dataCategories}. On a `disruption` there are none, so
+   * the level means nothing: the panel floors it at `r1`, this site never
+   * prints it for such a record, and no aggregate about risk ever sees one.
+   */
   readonly risk: RiskLevel;
   readonly verification: VerificationState;
   /**

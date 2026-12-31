@@ -91,6 +91,21 @@ export function tituloBrecha(brecha: Incident): string {
 }
 
 /**
+ * Las frases enteras del resumen que entran en el límite, o `''` cuando no
+ * entra ni la primera. Nunca corta una frase al medio.
+ */
+function frasesEnteras(resumen: string, limite: number): string {
+  if (resumen.length <= limite) return resumen;
+  let texto = '';
+  for (const frase of resumen.split(/(?<=\.)\s+/)) {
+    const siguiente = texto ? `${texto} ${frase}` : frase;
+    if (siguiente.length > limite) break;
+    texto = siguiente;
+  }
+  return texto;
+}
+
+/**
  * Descripción de una ficha: las frases enteras del resumen aprobado que entran
  * en el límite. Si ni la primera entra, se usa el titular, que también es del
  * registro. No agrega ni una palabra de nuestra parte.
@@ -104,18 +119,47 @@ export function descripcionBrecha(brecha: Incident): string {
   const conAviso = (texto: string): string =>
     aviso === null ? texto : `${aviso} ${texto}`;
 
-  const resumen = brecha.exposedSummary;
-  if (resumen.length <= limite) return conAviso(resumen);
-  const frases = resumen.split(/(?<=\.)\s+/);
-  let texto = '';
-  for (const frase of frases) {
-    const siguiente = texto ? `${texto} ${frase}` : frase;
-    if (siguiente.length > limite) break;
-    texto = siguiente;
-  }
+  const texto = frasesEnteras(brecha.exposedSummary, limite);
   if (texto) return conAviso(texto);
   // Ni una frase entera entra: queda el titular, que también es del registro, y
   // si tampoco entra, el aviso solo. Nunca una frase cortada al medio.
   if (brecha.headline.length <= limite) return conAviso(brecha.headline);
   return aviso ?? brecha.headline;
+}
+
+/**
+ * Lo primero que tiene que decir el fragmento de una interrupción, y por eso
+ * tiene lugar reservado en el título y en la descripción: quien ve el enlace en
+ * WhatsApp o en un buscador casi nunca abre la página, y la confusión que hay
+ * que evitar es justo esa, que lea «brecha» donde no hubo exposición.
+ */
+const AVISO_INTERRUPCION =
+  'Interrupción de servicio, sin exposición de datos acreditada.';
+
+/**
+ * Título de una interrupción. El tipo de caso va adelante y no se achica: antes
+ * un título que el buscador corte que uno que la haga pasar por una brecha.
+ */
+export function tituloInterrupcion(interrupcion: Incident): string {
+  const año = anio(interrupcion.date);
+  return elegir(
+    LIMITES.titulo,
+    `Interrupción de servicio en ${interrupcion.organization} (${año})`,
+    `Interrupción en ${interrupcion.organization} (${año})`,
+    `Interrupción: ${interrupcion.organization}`,
+  );
+}
+
+/**
+ * Descripción de una interrupción: el aviso del tipo de caso y, en lo que
+ * sobra, las frases enteras del resumen aprobado. Como en las fichas, nada se
+ * redacta acá.
+ */
+export function descripcionInterrupcion(interrupcion: Incident): string {
+  const limite = LIMITES.descripcion - AVISO_INTERRUPCION.length - 1;
+  const resumen = frasesEnteras(interrupcion.exposedSummary, limite);
+  const texto =
+    resumen ||
+    (interrupcion.headline.length <= limite ? interrupcion.headline : '');
+  return texto ? `${AVISO_INTERRUPCION} ${texto}` : AVISO_INTERRUPCION;
 }

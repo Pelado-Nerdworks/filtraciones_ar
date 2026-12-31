@@ -36,17 +36,6 @@ a.chip-dato:hover {
   color: var(--red);
   border-color: var(--borde-fuerte);
 }
-/* Donde una brecha lista sus datos, una interrupción dice que no los tuvo. Sin
-   píldora: no es un tipo de dato más, es la ausencia de todos. */
-.chip-int {
-  display: inline-flex;
-  align-items: center;
-  font-size: 11.5px;
-  font-weight: 600;
-  letter-spacing: 0.01em;
-  text-transform: uppercase;
-  color: var(--ink);
-}
 .titular-fila {
   display: block;
 }

@@ -30,14 +30,6 @@ export interface Conteo {
   readonly nivel?: number;
 }
 
-/**
- * Sólo los casos que expusieron datos. Todo lo que cuenta datos expuestos pasa
- * por acá: una interrupción se publica igual, pero no es una filtración.
- */
-export const soloExposiciones = (
-  brechas: readonly Incident[] = BRECHAS,
-): Incident[] => brechas.filter((brecha) => brecha.kind === 'exposure');
-
 const contar = <T>(valores: readonly T[]): Map<T, number> => {
   const conteo = new Map<T, number>();
   for (const valor of valores) conteo.set(valor, (conteo.get(valor) ?? 0) + 1);
@@ -81,12 +73,7 @@ export function porSector(brechas: readonly Incident[] = BRECHAS): Conteo[] {
  * total: a case that exposed a DNI and a telephone is counted in both.
  */
 export function porDato(brechas: readonly Incident[] = BRECHAS): Conteo[] {
-  // Las interrupciones no expusieron nada, así que no aportan ninguna fila:
-  // contarlas abajo haría que cada categoría pareciera más rara de lo que es
-  // entre los casos que sí expusieron datos.
-  const todas = soloExposiciones(brechas).flatMap((brecha) => [
-    ...brecha.dataCategories,
-  ]);
+  const todas = brechas.flatMap((brecha) => [...brecha.dataCategories]);
   const conteo = contar(todas);
   return [...conteo.entries()]
     .sort(

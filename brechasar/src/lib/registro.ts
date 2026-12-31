@@ -19,6 +19,7 @@
 
 import {
   DATA_SOURCE_SHORT,
+  DISRUPTIONS,
   INCIDENTS,
   REGISTER_GENERATED_AT,
 } from '../registro-ar/data/incidents.ts';
@@ -46,6 +47,7 @@ import type {
 import type {
   DataCategory,
   Incident,
+  IncidentKind,
   RiskLevel,
   Sector,
   VerificationState,
@@ -54,6 +56,7 @@ import type {
 export type {
   DataCategory,
   Incident,
+  IncidentKind,
   RiskDisplay,
   RiskLevel,
   RiskSurface,
@@ -80,9 +83,27 @@ export {
   verificationGroupOf,
 };
 
-/** Every published record, newest first. */
-export const BRECHAS: readonly Incident[] = [...INCIDENTS].sort((a, b) =>
-  a.date === b.date ? a.id.localeCompare(b.id) : b.date.localeCompare(a.date),
+const porFecha = (a: Incident, b: Incident): number =>
+  a.date === b.date ? a.id.localeCompare(b.id) : b.date.localeCompare(a.date);
+
+/**
+ * Every published breach, newest first.
+ *
+ * Breaches only: the panel also publishes interruptions — a service that fell
+ * over with no exposure of personal data that the review could establish — and
+ * those are a different kind of record, kept apart in `INTERRUPCIONES`. Every
+ * figure, filter, listing and feed of this site counts breaches, so a case with
+ * nothing exposed never lands in a count of exposures.
+ */
+export const BRECHAS: readonly Incident[] = [...INCIDENTS].sort(porFecha);
+
+/**
+ * The interruptions, newest first. They have a page of their own and a block on
+ * the home page; they are in no statistic, no listing and no filter of this
+ * site, because they are not breaches.
+ */
+export const INTERRUPCIONES: readonly Incident[] = [...DISRUPTIONS].sort(
+  porFecha,
 );
 
 /** Risk levels in the order brechas.es prints them, worst first. */
@@ -101,6 +122,15 @@ export function nivelRiesgo(riesgo: RiskLevel): number {
 /** Path of a case, with the id of the snapshot as its slug. */
 export const brechaPath = (brecha: Pick<Incident, 'id'>): string =>
   `/brecha/${brecha.id}/`;
+
+/**
+ * Path of an interruption. A directory of its own, not `/brecha/`: the URL is
+ * the first thing a reader sees of a shared link, and it should not call an
+ * interruption a breach.
+ */
+export const interrupcionPath = (
+  interrupcion: Pick<Incident, 'id'>,
+): string => `/interrupcion/${interrupcion.id}/`;
 
 const formatoLargo = /* @__PURE__ */ new Intl.DateTimeFormat('es-AR', {
   timeZone: 'UTC',

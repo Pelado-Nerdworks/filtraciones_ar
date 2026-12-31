@@ -21,7 +21,7 @@ import { describe, it } from 'node:test';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { sep } from 'node:path';
 
-import { INCIDENTS } from '../src/data/incidents.ts';
+import { DISRUPTIONS, INCIDENTS } from '../src/data/incidents.ts';
 import { cardForIncident, cardPath, type CardSite } from '../src/lib/og-card.ts';
 import { SITE_THEME, cardLook } from '../src/lib/og-draw.ts';
 import { SITE_DOMAIN, SITE_ORIGIN } from '../src/lib/seo.ts';
@@ -42,6 +42,13 @@ const SITE: CardSite = {
   dir: '/og/filtracion',
   look: cardLook(SITE_THEME, readFileSync('public/isotipo.svg', 'utf8')),
 };
+
+/**
+ * The cards of the interruptions, which keep the same look in a directory of
+ * their own: their page is not a ficha, so it must not fall back to the brand
+ * card either.
+ */
+const DISRUPTION_SITE: CardSite = { dir: '/og/interrupcion', look: SITE.look };
 
 /** Every path `readdirSync` returns, with this platform's separator removed. */
 function pagesUnder(dir: string): readonly string[] {
@@ -134,7 +141,10 @@ describe('the built site', { skip: built ? false : 'run npm run build first' }, 
 
   it('gives every page that is not a ficha the brand card', () => {
     const pages = pagesUnder('dist').filter(
-      (entry) => entry !== '404.html' && !entry.startsWith('filtracion/'),
+      (entry) =>
+        entry !== '404.html' &&
+        !entry.startsWith('filtracion/') &&
+        !entry.startsWith('interrupcion/'),
     );
     assert.ok(pages.length > 0);
     for (const page of pages) {
@@ -153,6 +163,22 @@ describe('the built site', { skip: built ? false : 'run npm run build first' }, 
       assert.ok(
         html.includes(`<meta property="og:image" content="${SITE_ORIGIN}${expected}">`),
         `${incident.id} does not point at ${expected}`,
+      );
+      assert.deepEqual(pngSize(`dist${expected}`), { width: 1200, height: 630 });
+    }
+  });
+
+  it('gives every interruption its own card, from its own directory', () => {
+    for (const disruption of DISRUPTIONS) {
+      const html = readFileSync(`dist/interrupcion/${disruption.id}/index.html`, 'utf8');
+      const expected = cardPath(
+        disruption.id,
+        cardForIncident(disruption, SITE_DOMAIN),
+        DISRUPTION_SITE,
+      );
+      assert.ok(
+        html.includes(`<meta property="og:image" content="${SITE_ORIGIN}${expected}">`),
+        `${disruption.id} does not point at ${expected}`,
       );
       assert.deepEqual(pngSize(`dist${expected}`), { width: 1200, height: 630 });
     }

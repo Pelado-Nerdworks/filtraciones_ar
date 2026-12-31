@@ -67,48 +67,26 @@ export function categoryLabels(incident: Incident): string[] {
  * What we can say we know. Every bullet is a restatement of a field, so the
  * list is never empty and never ahead of the record.
  */
-/**
- * The one line that tells a reader which kind of case this is, in the words the
- * whole site uses for it. `null` for an exposure: there the data categories say
- * it, and a notice on every page would say nothing.
- */
-export const DISRUPTION_LABEL =
-  'Interrupción del servicio, sin exposición de datos registrada';
-
-export function disruptionNotice(incident: Incident): string | null {
-  if (incident.kind !== 'disruption') return null;
-  return 'Este caso entró al registro como una interrupción: el ataque dejó servicios caídos y no hay exposición de datos personales registrada. No lo contamos como una filtración.';
-}
-
 export function knownFacts(incident: Incident): string[] {
   // Labels like «DNI» or «CBU o alias» are acronyms: they are never lowercased.
   // The approved summary is not repeated here: the page prints it whole under
   // the heading, so a bullet restating it would say the same thing twice.
-  const facts: string[] = [];
+  const facts: string[] = [
+    `Categorías de datos involucradas: ${joinWithAnd(categoryLabels(incident))}.`,
+  ];
 
-  if (incident.kind === 'disruption') {
-    facts.push(
-      'No hay datos personales expuestos registrados: lo que documentamos es la caída del servicio.',
-      `El riesgo queda en el nivel más bajo del registro, ${RISK_LABEL[incident.risk].toLocaleLowerCase('es-AR')}, justamente porque no hay datos expuestos que lo sostengan. No es una evaluación de la gravedad del ataque.`,
-    );
-  } else {
-    facts.push(
-      `Categorías de datos involucradas: ${joinWithAnd(categoryLabels(incident))}.`,
-    );
-
-    const triggers = riskTriggers(incident).map((c) => CATEGORY_LABEL[c]);
-    // «es» for a confirmed case, «sería» for one nobody confirmed: the level is
-    // derived from the data the case claims, so without a confirmation it is a
-    // consequence waiting on one, not something the register found.
-    const verb = CONFIRMED_VERIFICATIONS.includes(incident.verification)
-      ? `es ${RISK_LABEL[incident.risk].toLocaleLowerCase('es-AR')}`
-      : `sería ${RISK_LABEL[incident.risk].toLocaleLowerCase('es-AR')}, si el caso se confirma,`;
-    facts.push(
-      triggers.length > 0
-        ? `El riesgo ${verb} porque entre esos datos hay ${joinWithAnd(triggers)}. La regla vale para todas las fichas: ${RISK_RULE[incident.risk]}`
-        : `El riesgo ${verb.replace(/,$/, '')}.`,
-    );
-  }
+  const triggers = riskTriggers(incident).map((c) => CATEGORY_LABEL[c]);
+  // «es» for a confirmed case, «sería» for one nobody confirmed: the level is
+  // derived from the data the case claims, so without a confirmation it is a
+  // consequence waiting on one, not something the register found.
+  const verb = CONFIRMED_VERIFICATIONS.includes(incident.verification)
+    ? `es ${RISK_LABEL[incident.risk].toLocaleLowerCase('es-AR')}`
+    : `sería ${RISK_LABEL[incident.risk].toLocaleLowerCase('es-AR')}, si el caso se confirma,`;
+  facts.push(
+    triggers.length > 0
+      ? `El riesgo ${verb} porque entre esos datos hay ${joinWithAnd(triggers)}. La regla vale para todas las fichas: ${RISK_RULE[incident.risk]}`
+      : `El riesgo ${verb.replace(/,$/, '')}.`,
+  );
 
   if (incident.peopleAffected !== null) {
     facts.push(
@@ -152,17 +130,6 @@ const OPEN_BY_VERIFICATION: Record<VerificationState, string> = {
 
 export function openQuestions(incident: Incident): string[] {
   const open: string[] = [OPEN_BY_VERIFICATION[incident.verification]];
-
-  if (incident.kind === 'disruption') {
-    // The question a reader of an interruption actually has is whether data
-    // got out after all. Saying «no» would be a claim the record does not
-    // hold: what it holds is that nothing of the sort is on record.
-    open.push(
-      'Si además de la caída quedaron datos expuestos. En lo que vimos no hay exposición de datos registrada, y lo que no vimos no lo afirmamos: si aparece, la ficha pasa a ser una filtración y lo decimos.',
-      'Qué pasó exactamente adentro. El detalle técnico del ataque no suele hacerse público, y no lo reconstruimos por nuestra cuenta.',
-    );
-    return open;
-  }
 
   if (incident.peopleAffected === null) {
     open.push(
@@ -284,26 +251,6 @@ export function adviceSteps(incident: Incident): AdviceStep[] {
   const has = (...categories: DataCategory[]): boolean =>
     categories.some((category) => incident.dataCategories.includes(category));
 
-  // An interruption exposed nothing, so the advice that follows from exposed
-  // data does not apply. Printing it anyway would suggest the reader has
-  // something to clean up.
-  if (incident.kind === 'disruption') {
-    return [
-      {
-        title: 'No hay datos expuestos registrados en este caso',
-        body: 'Por eso esta ficha no trae los pasos que siguen a una filtración: no hay un dato puntual del que cuidarse. Que no haya exposición registrada no es lo mismo que una investigación cerrada, así que seguí lo que informe la organización —y lo que diga el organismo que esté mirando el caso— y volvé a esta ficha: si aparece una exposición, la actualizamos.',
-      },
-      {
-        title: 'Desconfiá de quien te escriba por la caída',
-        body: 'Un servicio caído que fue noticia es una excusa cómoda para un engaño: nadie de la organización te va a pedir claves, códigos ni pagos por teléfono o por mensaje para «restablecer» tu cuenta. Ante cualquier mensaje que te apure, entrá al sitio oficial por tu cuenta.',
-      },
-      {
-        title: 'Podés pedir información sobre tus datos',
-        body: 'Acreditá tu identidad y pedile a la organización información sobre los datos que tiene sobre vos y sobre qué pasó. El plazo para responderte es de 10 días corridos desde la intimación fehaciente, por el artículo 14 de la Ley 25.326. Si no te responden, el reclamo va a la Agencia de Acceso a la Información Pública.',
-      },
-    ];
-  }
-
   const steps: AdviceStep[] = [
     {
       title: 'Pedí acceso a tus datos personales',
@@ -383,7 +330,7 @@ export function organizationLink(
     href: `/?${query.toString()}#listado`,
     label:
       count > 1
-        ? `Ver los ${formatCount(count)} casos de esta organización`
+        ? `Ver las ${formatCount(count)} filtraciones de esta organización`
         : 'Ver esta organización en el listado',
   };
 }
@@ -401,9 +348,6 @@ export function standfirst(incident: Incident): string {
   );
   const level = RISK_LABEL[incident.risk].toLocaleLowerCase('es-AR');
   const confirmed = CONFIRMED_VERIFICATIONS.includes(incident.verification);
-  if (incident.kind === 'disruption') {
-    return `${SECTOR_LABEL[incident.sector]}. Sobre la verificación, lo que podemos decir hoy es: ${state}; el riesgo queda en ${level} porque no hay exposición de datos registrada.`;
-  }
   return confirmed
     ? `${SECTOR_LABEL[incident.sector]}. Sobre la verificación, lo que podemos decir hoy es: ${state}; el riesgo es ${level} por el tipo de datos expuestos.`
     : `${SECTOR_LABEL[incident.sector]}. Sobre la verificación, lo que podemos decir hoy es: ${state}; el riesgo sería ${level} por el tipo de datos denunciados, si el caso se confirma.`;
@@ -420,11 +364,6 @@ export function standfirst(incident: Incident): string {
 export function potentialRiskNote(incident: Incident): string | null {
   if (CONFIRMED_VERIFICATIONS.includes(incident.verification)) return null;
   const level = RISK_LABEL[incident.risk].toLocaleLowerCase('es-AR');
-  // An interruption has no reported exposure to be confirmed: its level says
-  // there is nothing exposed, and that does not hang on a confirmation.
-  if (incident.kind === 'disruption') {
-    return `Riesgo ${level}: no hay exposición de datos registrada en este caso.`;
-  }
   const data =
     incident.verification === 'denied' ? 'denunciados' : 'reportados';
   return `Riesgo potencial: ${level}, en caso de confirmarse la exposición de los datos ${data}.`;

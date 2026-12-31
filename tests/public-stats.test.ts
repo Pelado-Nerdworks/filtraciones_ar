@@ -29,9 +29,9 @@ function make(
   partial: Partial<Incident> & Pick<Incident, 'id' | 'date'>,
 ): Incident {
   return {
+    kind: 'exposure',
     organization: 'Organización (ejemplo)',
     sector: 'otros',
-    kind: 'exposure',
     headline: 'Correos',
     exposedSummary: 'Correos',
     dataCategories: ['email'],
@@ -166,44 +166,6 @@ describe('countByCategory overlaps on purpose', () => {
   });
 });
 
-describe('an interruption never enters a figure about exposed data', () => {
-  // It is published, and it counts as a case, but nothing of anybody's was out:
-  // leaving it in the denominator would make every category look rarer, and
-  // leaving it among the cases "without a figure" would read as a leak whose
-  // scope we could not establish.
-  const mixed = [
-    make({
-      id: 'a',
-      date: '2026-01-01',
-      dataCategories: ['national-id'],
-      risk: 'r3',
-      peopleAffected: 200,
-    }),
-    make({
-      id: 'b',
-      date: '2026-02-01',
-      kind: 'disruption',
-      dataCategories: [],
-      risk: 'r1',
-      peopleAffected: null,
-    }),
-  ];
-
-  it('is not in the denominator of the categories', () => {
-    assert.deepEqual(
-      countByCategory(mixed).map((row) => [row.key, row.count, row.share]),
-      [['national-id', 1, 100]],
-    );
-  });
-
-  it('is not counted as an exposure without a figure', () => {
-    const figures = peopleFigures(mixed);
-    assert.equal(figures.withFigure, 1);
-    assert.equal(figures.withoutFigure, 0);
-    assert.equal(figures.lowerBound, 200);
-  });
-});
-
 describe('share', () => {
   it('rounds to one decimal', () => {
     assert.equal(share(1, 3), 33.3);
@@ -268,12 +230,7 @@ describe('peopleFigures', () => {
     // is 0: same fact, two ways of saying it.
     assert.equal(figures.lowerBound, home.peopleAffectedLowerBound ?? 0);
     assert.equal(figures.withFigure, home.peopleAffectedFrom);
-    // Las cifras de personas sólo salen de las filtraciones: una interrupción
-    // no expuso a nadie, así que no entra en este reparto.
-    assert.equal(
-      figures.withFigure + figures.withoutFigure,
-      homeStats(INCIDENTS).exposureCount,
-    );
+    assert.equal(figures.withFigure + figures.withoutFigure, TOTAL);
   });
 });
 

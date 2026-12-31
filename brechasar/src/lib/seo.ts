@@ -7,7 +7,12 @@
  * exists in `dist/`.
  */
 
-import { BRECHAS, brechaPath } from './registro.ts';
+import {
+  BRECHAS,
+  INTERRUPCIONES,
+  brechaPath,
+  interrupcionPath,
+} from './registro.ts';
 import { GUIAS, guiaPath } from './guias.ts';
 import type { Incident } from './registro.ts';
 
@@ -40,20 +45,33 @@ export interface SitemapEntry {
 }
 
 /** Newest case date of the register, used as the lastmod of the listings. */
-function ultimaFecha(brechas: readonly Incident[]): string | undefined {
-  return [...brechas].map((brecha) => brecha.date).sort().at(-1);
+function ultimaFecha(casos: readonly Incident[]): string | undefined {
+  return [...casos].map((caso) => caso.date).sort().at(-1);
 }
 
+/**
+ * Every URL the site publishes.
+ *
+ * The interruptions come last and with a path of their own: they are not
+ * breaches, so they are not in the listing — but they do have a page, and a
+ * page without a URL in the sitemap is a page nobody finds. The lastmod of the
+ * static pages looks at both lists, because the home page shows both.
+ */
 export function sitemapEntries(
   brechas: readonly Incident[] = BRECHAS,
+  interrupciones: readonly Incident[] = INTERRUPCIONES,
 ): SitemapEntry[] {
-  const lastmod = ultimaFecha(brechas);
+  const lastmod = ultimaFecha([...brechas, ...interrupciones]);
   return [
     ...STATIC_PATHS.map((path) => ({ path, ...(lastmod ? { lastmod } : {}) })),
     ...GUIA_PATHS.map((path) => ({ path, ...(lastmod ? { lastmod } : {}) })),
     ...brechas.map((brecha) => ({
       path: brechaPath(brecha),
       lastmod: brecha.date,
+    })),
+    ...interrupciones.map((interrupcion) => ({
+      path: interrupcionPath(interrupcion),
+      lastmod: interrupcion.date,
     })),
   ];
 }

@@ -8,12 +8,12 @@
 
 import type { APIRoute } from 'astro';
 
-import { INCIDENTS } from '../data/incidents.ts';
+import { DISRUPTIONS, INCIDENTS } from '../data/incidents.ts';
 import { renderSitemap, sitemapEntries } from '../lib/seo.ts';
 
 export const prerender = true;
 
 export const GET: APIRoute = () =>
-  new Response(renderSitemap(sitemapEntries(INCIDENTS)), {
+  new Response(renderSitemap(sitemapEntries(INCIDENTS, DISRUPTIONS)), {
     headers: { 'content-type': 'application/xml; charset=utf-8' },
   });

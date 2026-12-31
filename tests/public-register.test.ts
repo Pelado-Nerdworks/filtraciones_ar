@@ -15,7 +15,6 @@ import { join } from 'node:path';
 
 import { DATA_SOURCE_SHORT, INCIDENTS, REGISTER_GENERATED_AT } from '../src/data/incidents.ts';
 import { formatLongDate } from '../src/lib/format.ts';
-import { onlyExposures } from '../src/lib/stats.ts';
 import {
   buildRegister,
   HEADLINE_MAX,
@@ -45,13 +44,6 @@ const APPROVED = [
     risk: 'r4',
     organization: 'Prisma Medios de Pago',
     outlet: 'iProUP',
-  },
-  {
-    id: 'ripio-2026-12-27',
-    date: '2026-12-27',
-    risk: 'r1',
-    organization: 'Ripio',
-    outlet: 'La Nación Tecnología',
   },
   {
     id: 'hospital-espanol-de-mendoza-2026-12-21',
@@ -355,10 +347,10 @@ function minimal(overrides: Partial<Snapshot['incidents'][number]> = {}) {
     incidents: [
       {
         id: 'caso-2026-01-01',
+        kind: 'exposure',
         date: '2026-01-01',
         organization: 'Caso',
         sector: 'salud',
-        kind: 'exposure',
         headline: 'Un titular breve',
         exposedSummary: 'Algo quedó expuesto',
         dataCategories: ['national-id'],
@@ -477,7 +469,7 @@ describe('the published dataset', () => {
   });
 
   it('derives every risk level from the categories on the record', () => {
-    for (const incident of onlyExposures(INCIDENTS)) {
+    for (const incident of INCIDENTS) {
       assert.equal(incident.risk, deriveRisk(incident.dataCategories), incident.id);
     }
   });
@@ -495,7 +487,7 @@ describe('the published dataset', () => {
     // There is nothing to compare against any more: the categories come with
     // the record, and the panel refuses an approval without them. What is
     // worth checking here is that none arrived empty.
-    for (const incident of onlyExposures(INCIDENTS)) {
+    for (const incident of INCIDENTS) {
       assert.ok(incident.dataCategories.length > 0, incident.id);
     }
   });
@@ -643,63 +635,6 @@ describe('the loader', () => {
     assert.deepEqual(built[0]?.dataCategories, ['national-id']);
   });
 
-  it('accepts an interruption with nothing exposed', () => {
-    // Since 2026-12-31 an interruption is published too: no categories, and
-    // the lowest risk, because nothing was exposed to sustain a higher one.
-    const built = buildRegister(
-      minimal({ kind: 'disruption', dataCategories: [], risk: 'r1' }),
-    );
-    assert.equal(built.length, 1);
-    assert.equal(built[0]?.kind, 'disruption');
-    assert.deepEqual(built[0]?.dataCategories, []);
-  });
-
-  it('refuses a record with no kind', () => {
-    const without = minimal();
-    delete (without.incidents[0] as { kind?: unknown }).kind;
-    assert.throws(() => buildRegister(without), /sin tipo de caso/);
-  });
-
-  it('refuses a kind nobody defined', () => {
-    assert.throws(
-      () => buildRegister(minimal({ kind: 'incidente' as never })),
-      /tipo de caso desconocido/,
-    );
-  });
-
-  it('refuses an interruption that brings categories', () => {
-    // If data was exposed the case is an exposure, and it is loaded as one.
-    assert.throws(
-      () => buildRegister(minimal({ kind: 'disruption', risk: 'r1' })),
-      /interrupción y trae categorías/,
-    );
-  });
-
-  it('refuses an interruption reviewed above the lowest risk', () => {
-    assert.throws(
-      () => buildRegister(minimal({ kind: 'disruption', dataCategories: [] })),
-      /interrupción y quedó revisado como r3/,
-    );
-  });
-
-  it('refuses an interruption that carries a figure of people', () => {
-    // The figure is the reach of an exposure, and the detail page publishes it
-    // as people reached: on an interruption the same page would say that no
-    // data was exposed and that so many people were reached by it.
-    assert.throws(
-      () =>
-        buildRegister(
-          minimal({
-            kind: 'disruption',
-            dataCategories: [],
-            risk: 'r1',
-            peopleAffected: 40000,
-          }),
-        ),
-      /interrupción y trae una cifra de 40000 personas/,
-    );
-  });
-
   it('refuses a schema version it does not know', () => {
     const future = { ...minimal(), schemaVersion: SCHEMA_VERSION + 1 };
     assert.throws(() => buildRegister(future), /esquema/);
@@ -798,6 +733,72 @@ describe('the loader', () => {
       ],
     });
     assert.throws(() => buildRegister(insecure), /enlace público/);
+  });
+
+  it('accepts an interruption with nothing exposed', () => {
+    const built = buildRegister(
+      minimal({ kind: 'disruption', dataCategories: [], risk: 'r1' }),
+    );
+    assert.equal(built.length, 1);
+    assert.equal(built[0]?.kind, 'disruption');
+    assert.deepEqual(built[0]?.dataCategories, []);
+  });
+
+  it('refuses a record that does not say which kind of case it is', () => {
+    const without = minimal();
+    delete (without.incidents[0] as { kind?: unknown }).kind;
+    assert.throws(() => buildRegister(without), /sin decir si es exposición o interrupción/);
+  });
+
+  it('refuses a kind nobody defined', () => {
+    assert.throws(
+      () => buildRegister(minimal({ kind: 'incidente' as never })),
+      /tipo de caso desconocido/,
+    );
+  });
+
+  it('refuses an interruption that carries exposed data', () => {
+    // This is the contradiction that matters: the panel would be saying both
+    // that nothing was exposed and which categories were. The build stops
+    // instead of publishing a page that drops the categories silently.
+    assert.throws(
+      () =>
+        buildRegister(
+          minimal({ kind: 'disruption', dataCategories: ['national-id'], risk: 'r1' }),
+        ),
+      /trae categorías de datos expuestos/,
+    );
+  });
+
+  it('refuses an interruption whose categories are not a list', () => {
+    // The empty list is the one thing an interruption may carry, so the shape
+    // has to be checked on this branch too: read as «no categories», a string
+    // or an object there would reach the site as a record whose type the rest
+    // of the code trusts.
+    for (const broken of [null, 7, 'national-id', {}]) {
+      assert.throws(
+        () =>
+          buildRegister(
+            minimal({ kind: 'disruption', dataCategories: broken as never, risk: 'r1' }),
+          ),
+        /no trae una lista de categorías de datos/,
+        JSON.stringify(broken),
+      );
+    }
+  });
+
+  it('refuses an interruption with a risk level above the floor', () => {
+    // With no categories there is nothing to derive a level from, so a level
+    // over the floor could only come from somebody typing it.
+    assert.throws(
+      () => buildRegister(minimal({ kind: 'disruption', dataCategories: [], risk: 'r3' })),
+      /Sin datos expuestos el nivel no se puede derivar/,
+    );
+  });
+
+  it('refuses a snapshot whose exposure count disagrees with its rows', () => {
+    const lying = { ...minimal(), exposureCount: 7 };
+    assert.throws(() => buildRegister(lying), /dice 7 exposiciones y trae 1/);
   });
 
   it('refuses a source with no outlet', () => {

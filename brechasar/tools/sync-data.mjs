@@ -35,8 +35,13 @@ const DESTINO = resolve(here, '../src/registro-ar');
 /**
  * Entry points. Everything else is pulled in by following their imports:
  * the register itself, the risk vocabulary, the aggregates, the guides, the
- * advice shown on a case page and the social card — what it says and how it is
- * laid out, which this app draws with its own theme and its own mark.
+ * advice shown on a case page, what the page of a disruption says, and the
+ * social card — what it says and how it is laid out, which this app draws with
+ * its own theme and its own mark.
+ *
+ * `lib/disruption-detail.ts` is listed by hand because no other entry point
+ * imports it: the two sites read it straight from their own page of a
+ * disruption, and the closure only follows imports.
  */
 const ENTRADAS = [
   'data/incidents.ts',
@@ -44,6 +49,7 @@ const ENTRADAS = [
   'lib/stats.ts',
   'lib/guides.ts',
   'lib/incident-detail.ts',
+  'lib/disruption-detail.ts',
   'lib/data-search.ts',
   'lib/og-card.ts',
   'lib/og-draw.ts',

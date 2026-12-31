@@ -1,0 +1,186 @@
+---
+/**
+ * La página de una interrupción de servicio, una por registro publicado.
+ *
+ * Una interrupción es el otro tipo de caso que publica el panel: un servicio que
+ * se cayó, se suspendió o quedó degradado, sin datos personales expuestos que la
+ * revisión haya podido acreditar. No es una brecha, y esta página es a propósito
+ * más pobre que `brecha/[id].astro`: no lleva nivel de riesgo, ni categorías de
+ * datos, ni guías, ni los pasos de «qué podés hacer» —esos pasos salen de los
+ * datos que se filtraron, y acá no se filtró nada—. Lo que sí lleva es el cartel
+ * que lo dice, el resumen aprobado tal cual, qué informó la organización, qué no
+ * verificó nadie y las fuentes.
+ *
+ * Nada se redacta por caso: los textos los deriva `disruption-detail.ts` del
+ * registro, el mismo módulo que lee filtraciones.ar.
+ */
+import Layout from '../../components/Layout.astro'
+import '../../styles/articulo.css'
+import Externo from '../../components/Externo.astro'
+import Icon from '../../components/Icon.astro'
+import Monograma from '../../components/Monograma.astro'
+import Verificacion from '../../components/Verificacion.astro'
+import {
+  BRECHAS,
+  INTERRUPCIONES,
+  SECTOR_LABEL,
+  VERIFICATION_RULE,
+  brechaPath,
+  fecha,
+} from '../../lib/registro.ts'
+import {
+  DISRUPTION_NOTICE,
+  disruptionFacts,
+  disruptionOpenQuestions,
+} from '../../registro-ar/lib/disruption-detail.ts'
+import { descripcionInterrupcion, tituloInterrupcion } from '../../lib/textos.ts'
+import { SITIO_INTERRUPCION } from '../../lib/tarjeta-sitio.ts'
+import {
+  tarjetaDeInterrupcion,
+  tarjetaPath,
+  textoAlternativo,
+} from '../../lib/tarjeta.ts'
+import type { Incident } from '../../lib/registro.ts'
+
+export function getStaticPaths() {
+  return INTERRUPCIONES.map((interrupcion) => ({
+    params: { id: interrupcion.id },
+    props: { interrupcion },
+  }))
+}
+
+interface Props {
+  interrupcion: Incident
+}
+const { interrupcion } = Astro.props
+const hechos = disruptionFacts(interrupcion)
+const falta = disruptionOpenQuestions(interrupcion)
+const regla = VERIFICATION_RULE[interrupcion.verification]
+/**
+ * La tarjeta que ve quien comparte el enlace. La dibuja el build en
+ * `/og/interrupcion/` y la nombra el digest de lo que dice; los chips los arma
+ * el registro, que en una interrupción no imprime nivel de riesgo.
+ */
+const tarjeta = tarjetaDeInterrupcion(interrupcion)
+/**
+ * Las brechas de la misma organización, si tiene alguna. Una interrupción no
+ * está en el listado, así que esto puede ser legítimamente nada: antes eso que
+ * mandar a quien lee a un listado vacío.
+ */
+const mismaOrganizacion = BRECHAS.filter(
+  (brecha) => brecha.organization === interrupcion.organization,
+)
+---
+
+<Layout
+  title={tituloInterrupcion(interrupcion)}
+  description={descripcionInterrupcion(interrupcion)}
+  article={{
+    headline: interrupcion.headline,
+    published: interrupcion.date,
+    sources: interrupcion.sources.map((fuente) => fuente.url),
+  }}
+  modified={interrupcion.date}
+  ogImage={tarjetaPath(interrupcion.id, tarjeta, SITIO_INTERRUPCION)}
+  ogImageAlt={textoAlternativo(tarjeta)}
+>
+  <article>
+    <a class="back" href="/#interrupciones">
+      <Icon name="back" />
+      Todas las interrupciones
+    </a>
+    <div class="meta ficha-meta">
+      <span class="organizacion">
+        <Monograma organizacion={interrupcion.organization} size={30} />
+        {interrupcion.organization}
+      </span>
+      <span>{SECTOR_LABEL[interrupcion.sector]}</span>
+      <span>
+        Caso del <time datetime={interrupcion.date}>{fecha(interrupcion.date)}</time>
+      </span>
+    </div>
+    <h1>{interrupcion.headline}</h1>
+    {/* El cartel va antes que nada: quien llega desde un enlace compartido tiene
+        que saber en la primera línea que esto no es una brecha. */}
+    <aside class="aviso-sc aviso-sc--info" role="note" aria-labelledby="aviso-sc-t">
+      <p class="aviso-sc__t" id="aviso-sc-t">
+        <span class="aviso-sc__g" aria-hidden="true">i</span>
+        {DISRUPTION_NOTICE.statement}
+      </p>
+      <p class="aviso-sc__d">
+        {DISRUPTION_NOTICE.detail} <a href="/criterios/#verificacion">Cómo verificamos</a>.
+      </p>
+    </aside>
+    <div class="rating">
+      Verificación <Verificacion estado={interrupcion.verification} />
+      <a href="/criterios/#verificacion">¿Qué significa?</a>
+    </div>
+    {/* Donde una ficha publica el nivel, esta publica qué tipo de caso es. El
+        nivel que el panel le escribe a un caso sin nada expuesto es un piso, no
+        una conclusión, así que no se muestra en ninguna parte de esta página. */}
+    <div class="rating">
+      Datos expuestos <span class="risk">Ninguno acreditado</span>
+      <span class="rating-nota">
+        Por eso esta página no lleva riesgo estimado: el riesgo se estima a partir de los datos que
+        quedaron expuestos.
+      </span>
+    </div>
+    <h2>Qué pasó</h2>
+    <p>{interrupcion.exposedSummary}</p>
+    <h2>Qué se sabe</h2>
+    <ul>
+      {hechos.map((hecho) => <li>{hecho}</li>)}
+    </ul>
+    <h2>Qué falta confirmar</h2>
+    <ul>
+      {falta.map((pregunta) => <li>{pregunta}</li>)}
+    </ul>
+    <h2>Qué pudimos verificar</h2>
+    <p>
+      Estado de verificación: <strong><Verificacion estado={interrupcion.verification} /></strong>{regla
+        ? `: ${regla}`
+        : '.'}{' '}
+      Una interrupción de servicio y una brecha de datos son dos cosas distintas: esta página
+      documenta la primera, y el registro de brechas no la cuenta.
+    </p>
+    <h2>Fuentes</h2>
+    {interrupcion.sources.length > 0 ? (
+      <ul class="sources">
+        {interrupcion.sources.map((fuente) => (
+          <li>
+            <Externo href={fuente.url}>{fuente.title}</Externo>
+            <span class="medio">
+              {fuente.outlet} · <time datetime={fuente.publishedOn}>{fecha(fuente.publishedOn)}</time>
+            </span>
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p>
+        Todavía no enlazamos una fuente pública para este caso. Preferimos decirlo antes que enlazar
+        cualquier cosa.
+      </p>
+    )}
+    {mismaOrganizacion.length > 0 && (
+      <>
+        <h2>Brechas de {interrupcion.organization}</h2>
+        <ul>
+          {mismaOrganizacion.map((brecha) => (
+            <li>
+              <a href={brechaPath(brecha)}>{brecha.headline}</a> · {fecha(brecha.date)}
+            </li>
+          ))}
+        </ul>
+      </>
+    )}
+    <p class="aviso">
+      Este sitio no guarda los datos filtrados ni ningún identificador de las personas afectadas.
+      Publica el resumen del caso y las fuentes públicas que lo documentan, nunca el material ni una
+      muestra de él. <a href="/criterios/">Qué publicamos y qué no</a>.
+    </p>
+    <p class="note">
+      Si alguna vez se acredita que hubo datos expuestos, este caso pasa a ser una brecha, entra al
+      registro con su riesgo estimado y lo vas a encontrar en <a href="/brechas/">el listado</a>.
+    </p>
+  </article>
+</Layout>

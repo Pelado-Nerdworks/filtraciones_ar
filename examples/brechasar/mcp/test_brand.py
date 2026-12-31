@@ -80,18 +80,41 @@ class BrechasarMcpTests(unittest.TestCase):
         _, listed = post({"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}})
         self.assertEqual(
             [tool["name"] for tool in listed["result"]["tools"]],
-            ["search_incidents", "get_incident", "register_stats"],
+            [
+                "search_incidents",
+                "get_incident",
+                "register_stats",
+                "list_disruptions",
+            ],
         )
         descriptions = " ".join(tool["description"] for tool in listed["result"]["tools"])
         self.assertIn("brechasar.com", descriptions)
         self.assertNotIn("filtraciones.ar", descriptions)
 
     def test_search_and_detail_link_to_brechasar_and_keep_verification(self):
-        response, data = call_tool("search_incidents", {"organization": "hospital espanol"})
+        response, data = call_tool(
+            "search_incidents",
+            {
+                "organization": "hospital espanol",
+                "dateFrom": "2026-12-21",
+                "dateTo": "2026-12-21",
+            },
+        )
         self.assertEqual(response["statusCode"], 200)
         found = data["result"]["structuredContent"]
-        self.assertEqual(found["total"], 1)
-        case = found["incidents"][0]
+        self.assertGreaterEqual(found["total"], 1)
+        # Bounded by the date of the case, so a register that grows past
+        # DEFAULT_RESULTS cannot push it off this page; and the miss, if there
+        # is one, is reported as a miss rather than as a StopIteration.
+        case = next(
+            (
+                item
+                for item in found["incidents"]
+                if item["id"] == "hospital-espanol-de-mendoza-2026-12-21"
+            ),
+            None,
+        )
+        self.assertIsNotNone(case, [item["id"] for item in found["incidents"]])
         self.assertEqual(
             case["url"],
             "https://brechasar.com/brecha/hospital-espanol-de-mendoza-2026-12-21/",
@@ -103,14 +126,45 @@ class BrechasarMcpTests(unittest.TestCase):
         self.assertGreater(len(detail["result"]["structuredContent"]["sources"]), 0)
 
     def test_stats_and_search_cover_the_whole_register(self):
+        # The total is read from the register the bundle carries, not written
+        # down: the register comes from the panel and grows with each batch.
+        total = len(server.INCIDENTS)
+        self.assertGreater(total, 10)
         _, result = call_tool("search_incidents", {"limit": 10})
-        self.assertEqual(result["result"]["structuredContent"]["total"], 43)
+        self.assertEqual(result["result"]["structuredContent"]["total"], total)
         self.assertEqual(len(result["result"]["structuredContent"]["incidents"]), 10)
         _, stats = call_tool("register_stats")
         aggregates = stats["result"]["structuredContent"]
-        self.assertEqual(aggregates["incidentCount"], 43)
-        self.assertEqual(sum(row["count"] for row in aggregates["byVerification"]), 43)
-        self.assertEqual(sum(row["total"] for row in aggregates["byYear"]), 43)
+        self.assertEqual(aggregates["incidentCount"], total)
+        self.assertEqual(sum(row["count"] for row in aggregates["byVerification"]), total)
+        self.assertEqual(sum(row["total"] for row in aggregates["byYear"]), total)
+
+    def test_interruptions_link_to_brechasar_and_stay_out_of_the_counts(self):
+        _, listed = call_tool("list_disruptions")
+        served = listed["result"]["structuredContent"]
+        self.assertEqual(served["total"], len(server.DISRUPTIONS))
+        self.assertGreaterEqual(served["total"], 1)
+        breaches = {incident["id"] for incident in server.INCIDENTS}
+        for interruption in served["disruptions"]:
+            self.assertEqual(interruption["kind"], "disruption")
+            self.assertTrue(
+                interruption["url"].startswith("https://brechasar.com/interrupcion/"),
+                interruption["url"],
+            )
+            self.assertNotIn(interruption["id"], breaches)
+            # No risk and no exposed data: a client reading this cannot publish
+            # a level nobody estimated.
+            self.assertNotIn("risk", interruption)
+            self.assertNotIn("dataCategories", interruption)
+            # The id resolves in get_incident too, and comes back as what it is.
+            _, detail = call_tool("get_incident", {"id": interruption["id"]})
+            found = detail["result"]["structuredContent"]
+            self.assertEqual(found["kind"], "disruption")
+            self.assertEqual(found["url"], interruption["url"])
+        _, stats = call_tool("register_stats")
+        aggregates = stats["result"]["structuredContent"]
+        self.assertEqual(aggregates["incidentCount"], len(server.INCIDENTS))
+        self.assertEqual(aggregates["disruptionCount"], served["total"])
 
     def test_html_get_redirects_to_the_local_connection_guide(self):
         response = server.handler(

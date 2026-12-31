@@ -31,9 +31,9 @@ import {
 
 function make(partial: Partial<Incident> & Pick<Incident, 'id' | 'date'>): Incident {
   return {
+    kind: 'exposure',
     organization: 'Organización (ejemplo)',
     sector: 'otros',
-    kind: 'exposure',
     headline: 'Correos',
     exposedSummary: 'Correos',
     dataCategories: ['email'],
@@ -271,7 +271,7 @@ describe('what the search box and the empty state say', () => {
     assert.ok(table.includes('href="/guia/dni/"'));
     assert.ok(table.includes('href="/guia/cuil-o-cuit/"'));
     // The generic message stays, and stops suggesting a number.
-    assert.ok(table.includes('No encontramos casos con esos filtros.'));
+    assert.ok(table.includes('No encontramos filtraciones con esos filtros.'));
     assert.ok(table.includes('o un tipo de dato (DNI, CUIT, contraseña…)'));
   });
 

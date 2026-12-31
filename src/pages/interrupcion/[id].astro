@@ -1,0 +1,288 @@
+---
+/**
+ * Public page of one disruption, one static page per record.
+ *
+ * A disruption is a service that fell over or was suspended with no exposure of
+ * personal data that the review could establish. It is not a filtración, and
+ * this page is deliberately poorer than `filtracion/[id].astro`: no risk chip,
+ * no data categories, no guides and no steps to take — the steps of a ficha
+ * come from the data that leaked, and here nothing leaked. What it does carry
+ * is the notice saying so, the approved summary verbatim, what the
+ * organization said, what nobody verified, and the sources.
+ *
+ * Nothing here is typed per record: everything is derived in
+ * `lib/disruption-detail.ts`, the same way the ficha derives its own sections.
+ */
+import type { GetStaticPaths } from 'astro';
+
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import VerificationChip from '../../components/VerificationChip.astro';
+
+import { DISRUPTIONS, INCIDENTS } from '../../data/incidents.ts';
+import { assertUniqueIds } from '../../lib/stats.ts';
+import { SECTOR_LABEL, VERIFICATION_RULE } from '../../lib/taxonomy.ts';
+import { formatLongDate } from '../../lib/format.ts';
+import { cardAlt, cardForIncident, cardPath } from '../../lib/og-card.ts';
+import { OG_DISRUPTION_SITE } from '../../lib/og-site.ts';
+import { SITE_DOMAIN } from '../../lib/seo.ts';
+import {
+  DISRUPTION_NOTICE,
+  disruptionFacts,
+  disruptionOpenQuestions,
+  disruptionStandfirst,
+  organizationExposures,
+} from '../../lib/disruption-detail.ts';
+
+export const getStaticPaths = (() => {
+  assertUniqueIds(DISRUPTIONS);
+  return DISRUPTIONS.map((record) => ({
+    params: { id: record.id },
+    props: { record },
+  }));
+}) satisfies GetStaticPaths;
+
+const { record } = Astro.props;
+
+const facts = disruptionFacts(record);
+const open = disruptionOpenQuestions(record);
+/**
+ * Exposures of the same organization, if it has any. A disruption is not in
+ * the listing, so this can legitimately be no link at all.
+ */
+const exposures = organizationExposures(record, INCIDENTS);
+const verificationRule = VERIFICATION_RULE[record.verification];
+/**
+ * The card the build drew for this record, at
+ * `/og/interrupcion/<id>.<digest>.png` (see
+ * `pages/og/interrupcion/[file].png.ts`). Both sides derive the name from the
+ * same record, so the tag cannot point at a file the build did not emit.
+ */
+const card = cardForIncident(record, SITE_DOMAIN);
+---
+
+<BaseLayout
+  title={`Interrupción de servicio: ${record.headline} — ${record.organization} — filtraciones.ar`}
+  description={`Interrupción de servicio en ${record.organization}, sin exposición de datos acreditada. ${record.headline} Registro de interrupciones de filtraciones.ar.`}
+  ogImage={cardPath(record.id, card, OG_DISRUPTION_SITE)}
+  ogImageAlt={cardAlt(card)}
+>
+  <Breadcrumb
+    crumbs={[
+      { label: 'Inicio', href: '/' },
+      // No `isListing`: that flag marks the step the back script rewrites to
+      // the filtered listing, and a disruption is never in the listing. This
+      // step goes to the block of the home page that lists them.
+      { label: 'Interrupciones', href: '/#interrupciones' },
+      { label: record.organization },
+    ]}
+  />
+
+  <article class="f-art" aria-labelledby="ficha-t">
+    <p class="f-org">
+      <span class="org-link">{record.organization}</span>
+      <span class="sector">{SECTOR_LABEL[record.sector]}</span>
+    </p>
+    <h1 id="ficha-t">{record.headline}</h1>
+
+    {/* The notice goes before anything else: a reader arriving from a shared
+        link has to know in the first line that this is not a filtración. */}
+    <aside class="aviso-sc" role="note" aria-labelledby="aviso-sc-t">
+      <p class="aviso-sc__t" id="aviso-sc-t">
+        <span class="aviso-sc__g" aria-hidden="true">i</span>
+        {DISRUPTION_NOTICE.statement}
+      </p>
+      <p class="aviso-sc__d">
+        {DISRUPTION_NOTICE.detail}{' '}
+        <a href="/metodologia#verificacion">Cómo verificamos</a>.
+      </p>
+    </aside>
+
+    {/* The approved summary, verbatim. The heading above is the short
+        editorial title; this is the paragraph the review wrote. */}
+    <p class="f-resumen">{record.exposedSummary}</p>
+
+    <p class="f-entrada">{disruptionStandfirst(record)}</p>
+
+    <h2 class="sr-only" id="estado-t">Estado de la ficha</h2>
+    <dl class="estado" aria-labelledby="estado-t">
+      <div class="e-item">
+        <dt>Verificación</dt>
+        <dd>
+          <VerificationChip state={record.verification} />
+          <a class="e-ayuda" href="/metodologia#verificacion">Cómo verificamos</a>
+        </dd>
+      </div>
+      {/* Where a ficha prints the risk, this prints what the record is. The
+          level the panel writes on a case with nothing exposed is a floor, not
+          a finding, so it is not shown anywhere on this page. */}
+      <div class="e-item">
+        <dt>Datos expuestos</dt>
+        <dd>
+          Ninguno acreditado
+          <span class="e-nota">
+            Por eso esta ficha no lleva riesgo estimado: el riesgo se estima a
+            partir de los datos que quedaron expuestos.
+          </span>
+        </dd>
+      </div>
+      <div class="e-item">
+        <dt>Fecha del caso</dt>
+        <dd>
+          <time datetime={record.date}>{formatLongDate(record.date)}</time>
+        </dd>
+      </div>
+    </dl>
+
+    <p class="aviso-ejes">
+      Una interrupción de servicio y una filtración de datos son dos cosas
+      distintas. Esta ficha documenta la primera; el censo de filtraciones no la
+      cuenta.
+    </p>
+
+    <div class="f-cols">
+      <div class="f-texto">
+        <h2 id="sabe-t">Qué se sabe</h2>
+        <ul class="lista-marca sabe" aria-labelledby="sabe-t">
+          {facts.map((fact) => <li>{fact}</li>)}
+        </ul>
+
+        <h2 id="falta-t">Qué falta confirmar</h2>
+        <ul class="lista-marca falta" aria-labelledby="falta-t">
+          {open.map((item) => <li>{item}</li>)}
+        </ul>
+        <p class="nota-falta">
+          Esta sección no se borra aunque quede corta. Si algún día no falta
+          nada, lo vamos a decir con todas las letras.
+        </p>
+
+        <h2 id="crono-t">Cronología</h2>
+        <p class="sub-h2">
+          Una entrada por hecho con fecha, separando lo que dijo la organización
+          de lo que comprobamos nosotros.
+        </p>
+        <ol class="crono" aria-labelledby="crono-t">
+          <li>
+            <time datetime={record.date}>{formatLongDate(record.date)}</time>
+            <div>
+              <p>
+                Fecha del caso según la revisión. Las notas que lo documentan
+                están más abajo, cada una con su propia fecha.
+              </p>
+              <p class="quien">Hecho por nosotros</p>
+            </div>
+          </li>
+        </ol>
+        <p class="nota-falta">
+          Por ahora cada ficha entra con una sola fecha. La cronología completa
+          y el historial de cambios todavía no viajan en la exportación del
+          panel, así que no los mostramos.
+        </p>
+
+        <h2 id="fuentes-t">Fuentes</h2>
+        <p class="sub-h2">
+          Nunca enlazamos ni nombramos el lugar donde se publicó el material
+          filtrado: sería ayudar a difundir datos de personas.
+        </p>
+        <ol class="fuentes" aria-labelledby="fuentes-t">
+          {
+            record.sources.map((source) => (
+              <li>
+                <p class="fu-t">
+                  <a href={source.url} rel="noreferrer">{source.title}</a>
+                </p>
+                <p class="fu-m">
+                  {source.outlet}
+                  {' · '}
+                  <time datetime={source.publishedOn}>
+                    {formatLongDate(source.publishedOn)}
+                  </time>
+                </p>
+              </li>
+            ))
+          }
+        </ol>
+        {
+          record.sources.length === 0 && (
+            <p class="nota-falta">
+              Esta ficha todavía no tiene una fuente pública enlazada. Hasta que
+              la tenga, lo decimos acá en lugar de poner un enlace cualquiera.
+            </p>
+          )
+        }
+      </div>
+
+      <aside class="f-side" aria-labelledby="datos-t">
+        <h2 id="datos-t">Datos de la ficha</h2>
+        <dl class="side-dl" aria-labelledby="datos-t">
+          <div>
+            <dt>Tipo de caso</dt>
+            <dd>
+              Interrupción de servicio
+              <span class="dd-nota">
+                Sin exposición de datos personales acreditada.
+              </span>
+            </dd>
+          </div>
+          <div>
+            <dt>Organización</dt>
+            <dd>{record.organization}</dd>
+          </div>
+          <div>
+            <dt>Sector</dt>
+            <dd>{SECTOR_LABEL[record.sector]}</dd>
+          </div>
+          <div>
+            <dt>Fecha del caso</dt>
+            <dd>
+              <time datetime={record.date}>{formatLongDate(record.date)}</time>
+            </dd>
+          </div>
+          <div>
+            <dt>Verificación</dt>
+            <dd>
+              <VerificationChip state={record.verification} />
+              {verificationRule && <span class="dd-nota">{verificationRule}</span>}
+            </dd>
+          </div>
+          <div>
+            <dt>Datos expuestos</dt>
+            <dd>
+              Ninguno acreditado
+              <span class="dd-nota">
+                Si alguna vez se acredita una exposición, la ficha pasa a ser una
+                filtración y lleva su riesgo estimado.
+              </span>
+            </dd>
+          </div>
+          <div>
+            <dt>Identificador</dt>
+            <dd class="mono">{record.id}</dd>
+          </div>
+        </dl>
+
+        <ul class="side-acc">
+          <li><a href="/metodologia#verificacion">Cómo verificamos</a></li>
+          <li><a href="/metodologia#riesgo">Cómo estimamos el riesgo</a></li>
+          <li><a href="/metodologia#correcciones">Avisarnos de un error</a></li>
+        </ul>
+
+        <p class="side-hist">
+          {
+            exposures.href === null ? (
+              exposures.label
+            ) : (
+              <a href={exposures.href}>{exposures.label}</a>
+            )
+          }
+        </p>
+      </aside>
+    </div>
+
+    <p class="volver-pie">
+      <a class="volver" href="/#interrupciones">
+        <span aria-hidden="true">←</span> Volver al inicio
+      </a>
+    </p>
+  </article>
+</BaseLayout>

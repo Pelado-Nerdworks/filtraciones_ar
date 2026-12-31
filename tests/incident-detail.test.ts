@@ -19,8 +19,6 @@ import {
   categoryLabels,
   describeFilters,
   detailPath,
-  disruptionNotice,
-  DISRUPTION_LABEL,
   hasFilters,
   joinWithAnd,
   knownFacts,
@@ -36,16 +34,16 @@ import {
   deriveRisk,
   RISK_LABEL,
 } from '../src/lib/taxonomy.ts';
-import { onlyExposures, uniqueById } from '../src/lib/stats.ts';
+import { uniqueById } from '../src/lib/stats.ts';
 import { SYNTHETIC_INCIDENTS } from './fixtures/synthetic-incidents.ts';
 
 function make(
   partial: Partial<Incident> & Pick<Incident, 'id' | 'date'>,
 ): Incident {
   return {
+    kind: 'exposure',
     organization: 'Organización (ejemplo)',
     sector: 'otros',
-    kind: 'exposure',
     headline: 'Correos',
     exposedSummary: 'Correos',
     dataCategories: ['email'],
@@ -74,9 +72,7 @@ describe('detailPath', () => {
 
 describe('riskTriggers', () => {
   it('names at least one category for every fixture', () => {
-    // Una interrupción no expuso nada, así que no hay categoría que nombrar:
-    // su texto se prueba en el bloque de interrupciones, más abajo.
-    for (const incident of onlyExposures(INCIDENTS)) {
+    for (const incident of INCIDENTS) {
       assert.ok(
         riskTriggers(incident).length > 0,
         `${incident.id} publishes a risk level no exposed category explains`,
@@ -93,7 +89,7 @@ describe('riskTriggers', () => {
   });
 
   it('agrees with the rule that derives the level', () => {
-    for (const incident of onlyExposures(INCIDENTS)) {
+    for (const incident of INCIDENTS) {
       assert.equal(deriveRisk(incident.dataCategories), incident.risk);
       // The trigger must belong to the published level, not to a milder one.
       assert.equal(deriveRisk(riskTriggers(incident)), incident.risk);
@@ -169,7 +165,7 @@ describe('openQuestions', () => {
 
 describe('adviceSteps', () => {
   it('always opens with the right of access and closes with the complaint', () => {
-    for (const incident of onlyExposures(INCIDENTS)) {
+    for (const incident of INCIDENTS) {
       const steps = adviceSteps(incident);
       assert.match(steps[0]?.title ?? '', /Pedí acceso/);
       assert.match(steps[steps.length - 1]?.title ?? '', /podés reclamar/);
@@ -212,71 +208,6 @@ describe('adviceSteps', () => {
   });
 });
 
-describe('an interruption, with nothing exposed', () => {
-  const caida = make({
-    id: 'n',
-    date: '2026-12-27',
-    kind: 'disruption',
-    dataCategories: [],
-    risk: 'r1',
-    verification: 'org-confirmed',
-    headline: 'La billetera suspendió el servicio tras un acceso no autorizado',
-    exposedSummary: 'La empresa confirmó el acceso y dijo que no se vieron datos.',
-  });
-
-  it('carries a notice saying it is not a filtración', () => {
-    const notice = disruptionNotice(caida);
-    assert.ok(notice);
-    assert.match(notice, /interrupción/);
-    assert.match(notice, /no la contamos|No lo contamos/);
-  });
-
-  it('says nothing of the sort on an exposure', () => {
-    assert.equal(disruptionNotice(make({ id: 'o', date: '2026-01-01' })), null);
-  });
-
-  it('never claims a category was exposed', () => {
-    const facts = knownFacts(caida);
-    assert.ok(facts.length >= 3, 'la ficha necesita hechos que mostrar');
-    for (const fact of facts) {
-      assert.doesNotMatch(fact, /Categorías de datos involucradas/);
-    }
-    assert.ok(
-      facts.some((fact) => /No hay datos personales expuestos registrados/.test(fact)),
-    );
-  });
-
-  it('explains that the lowest risk is not a judgement of the attack', () => {
-    assert.ok(
-      knownFacts(caida).some((fact) => /no es una evaluación de la gravedad/i.test(fact)),
-    );
-  });
-
-  it('still has questions open and advice to give', () => {
-    assert.ok(openQuestions(caida).length >= 2);
-    assert.ok(adviceSteps(caida).length >= 2);
-    assert.notEqual(standfirst(caida).trim(), '');
-  });
-
-  it('does not promise the reader that there is nothing to check', () => {
-    // Que no haya exposición registrada no prueba que no haya pasado nada: el
-    // caso de Ripio llegó con el acceso confirmado por la empresa y sin nadie
-    // que verificara de forma independiente que los datos no se vieron. El
-    // consejo puede decir que acá no hay pasos derivados de datos expuestos;
-    // no puede decirle a nadie que no revise su cuenta.
-    const advice = adviceSteps(caida)
-      .map((step) => `${step.title} ${step.body}`)
-      .join(' ');
-    assert.doesNotMatch(advice, /no hace falta que (cambies|revises)/i);
-    assert.doesNotMatch(advice, /nada que cambiar/i);
-    assert.match(advice, /no es lo mismo que una investigación cerrada/i);
-  });
-
-  it('names the kind the same way everywhere', () => {
-    assert.match(DISRUPTION_LABEL, /sin exposición de datos/i);
-  });
-});
-
 describe('organizationLink', () => {
   it('counts the incidents of the same organization, this one included', () => {
     const incidents = [
@@ -286,7 +217,7 @@ describe('organizationLink', () => {
     ];
     const link = organizationLink(incidents[0]!, incidents);
     assert.equal(link.count, 2);
-    assert.match(link.label, /los 2 casos/);
+    assert.match(link.label, /las 2 filtraciones/);
     assert.match(link.href, /^\/\?org=repetida\+%28ejemplo%29#listado$/);
   });
 
@@ -565,14 +496,7 @@ describe('the whole interface, over the synthetic fixtures', () => {
     assert.ok(states.size >= 5);
 
     for (const incident of SYNTHETIC_INCIDENTS) {
-      if (incident.kind === 'disruption') {
-        // Nothing was exposed, so there are no categories to derive from: the
-        // fixture carries the lowest level and the copy is exercised all the same.
-        assert.deepEqual(incident.dataCategories, [], incident.id);
-        assert.equal(incident.risk, 'r1', incident.id);
-      } else {
-        assert.equal(incident.risk, deriveRisk(incident.dataCategories), incident.id);
-      }
+      assert.equal(incident.risk, deriveRisk(incident.dataCategories), incident.id);
       assert.ok(knownFacts(incident).length >= 3, incident.id);
       assert.ok(openQuestions(incident).length >= 2, incident.id);
       assert.ok(adviceSteps(incident).length >= 2, incident.id);

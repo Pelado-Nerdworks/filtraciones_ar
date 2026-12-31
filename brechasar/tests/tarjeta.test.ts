@@ -15,14 +15,22 @@ import { describe, it } from 'node:test';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { sep } from 'node:path';
 
-import { BRECHAS, brechaPath } from '../src/lib/registro.ts';
+import {
+  BRECHAS,
+  INTERRUPCIONES,
+  brechaPath,
+  interrupcionPath,
+} from '../src/lib/registro.ts';
 import { BRAND, SITE_ORIGIN } from '../src/lib/seo.ts';
 import {
   OG_DIR,
+  OG_DIR_INTERRUPCION,
   TEMA,
   huellaDeTarjeta,
+  sitioDeInterrupciones,
   sitioDeTarjetas,
   tarjetaDeBrecha,
+  tarjetaDeInterrupcion,
   tarjetaPath,
   textoAlternativo,
 } from '../src/lib/tarjeta.ts';
@@ -40,6 +48,9 @@ const huella = readFileSync('public/huella.svg', 'utf8');
  * de un build. Así que se rearma con el archivo del disco.
  */
 const SITIO = sitioDeTarjetas(huella);
+
+/** El mismo dibujo en el directorio de las interrupciones. */
+const SITIO_INTERRUPCION = sitioDeInterrupciones(SITIO);
 
 /** Las rutas de `readdirSync`, sin el separador de esta plataforma. */
 function paginasDe(dir: string): readonly string[] {
@@ -176,7 +187,10 @@ describe('el sitio construido', { skip: construido ? false : 'corré npm run bui
 
   it('le da la tarjeta de marca a toda página que no sea una ficha', () => {
     const paginas = paginasDe('dist').filter(
-      (entrada) => entrada !== '404.html' && !entrada.startsWith('brecha/'),
+      (entrada) =>
+        entrada !== '404.html' &&
+        !entrada.startsWith('brecha/') &&
+        !entrada.startsWith('interrupcion/'),
     );
     assert.ok(paginas.length > 0);
     for (const pagina of paginas) {
@@ -195,6 +209,26 @@ describe('el sitio construido', { skip: construido ? false : 'corré npm run bui
       assert.ok(
         html.includes(`<meta property="og:image" content="${SITE_ORIGIN}${esperada}">`),
         `${brecha.id} no apunta a ${esperada}`,
+      );
+      assert.deepEqual(tamañoPng(`dist${esperada}`), { width: 1200, height: 630 });
+    }
+  });
+
+  it('le da a cada interrupción su tarjeta, desde su propio directorio', () => {
+    for (const interrupcion of INTERRUPCIONES) {
+      const html = readFileSync(`dist${interrupcionPath(interrupcion)}index.html`, 'utf8');
+      const esperada = tarjetaPath(
+        interrupcion.id,
+        tarjetaDeInterrupcion(interrupcion),
+        SITIO_INTERRUPCION,
+      );
+      assert.ok(
+        esperada.startsWith(`${OG_DIR_INTERRUPCION}/`),
+        `la tarjeta de ${interrupcion.id} sale de ${esperada}`,
+      );
+      assert.ok(
+        html.includes(`<meta property="og:image" content="${SITE_ORIGIN}${esperada}">`),
+        `${interrupcion.id} no apunta a ${esperada}`,
       );
       assert.deepEqual(tamañoPng(`dist${esperada}`), { width: 1200, height: 630 });
     }

@@ -36,9 +36,9 @@ function caso(
   partial: Partial<Incident> & Pick<Incident, 'id' | 'date'>,
 ): Incident {
   return {
+    kind: 'exposure',
     organization: 'Organización (ejemplo)',
     sector: 'otros',
-    kind: 'exposure',
     headline: 'Correos',
     exposedSummary: 'Correos.',
     dataCategories: ['email'],

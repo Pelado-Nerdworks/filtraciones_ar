@@ -315,27 +315,18 @@ form {
   font: 400 13.5px/1.6 var(--sans);
   color: var(--gris);
 }
-
 /*
- * Cartel de interrupción. A propósito no usa la paleta de advertencia del
- * cartel de arriba: no le avisa nada a quien lee sobre sus datos, dice que
- * este caso no es sobre sus datos.
+ * El cartel de una interrupción de servicio. Mismo cartel, otro color: el
+ * ámbar del de arriba advierte sobre un caso que nadie confirmó, y este no
+ * advierte nada —dice qué tipo de caso se está leyendo, que no hubo exposición
+ * de datos acreditada—. Por eso va en el azul del sitio.
  */
-.aviso-int {
-  margin: 0 0 22px;
-  padding: 14px 18px;
-  border: 1px solid var(--borde);
-  border-left: 5px solid var(--gris);
-  border-radius: 4px;
-  max-width: 48em;
+.aviso-sc--info {
+  border-color: light-dark(#cbdced, #2b3d4e);
+  border-left-color: var(--huella);
+  background: light-dark(#f4f9fd, #0f1821);
 }
-.aviso-int__t {
-  margin: 0;
-  font: 600 19px/1.35 var(--serif);
-  color: var(--ink);
-}
-.aviso-int__d {
-  margin: 8px 0 0;
-  font: 400 13.5px/1.6 var(--sans);
-  color: var(--gris);
+.aviso-sc--info .aviso-sc__g {
+  background: var(--huella);
+  color: light-dark(#fff, #0e0d0c);
 }

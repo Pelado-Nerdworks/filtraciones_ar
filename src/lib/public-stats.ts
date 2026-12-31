@@ -25,7 +25,7 @@ import {
   SECTOR_LABEL,
   VERIFICATION_ORDER,
 } from './taxonomy.ts';
-import { firstYearOf, onlyExposures, uniqueById, yearOf } from './stats.ts';
+import { firstYearOf, uniqueById, yearOf } from './stats.ts';
 
 /** One row of any "count by something" cut. */
 export interface Slice<K> {
@@ -109,15 +109,11 @@ export function countByVerification(
  * How many incidents exposed each category of data. These overlap: one incident
  * with DNI and domicile counts in both rows, so the column does not add up to
  * the register and must never be presented as if it did.
- *
- * Interruptions are left out of the share as well as of the counts: they
- * exposed nothing, so counting them in the denominator would make every
- * category look rarer than it is among the cases that did expose data.
  */
 export function countByCategory(
   incidents: readonly Incident[],
 ): Slice<DataCategory>[] {
-  const unique = onlyExposures(uniqueById(incidents));
+  const unique = uniqueById(incidents);
   const total = unique.length;
   const counts = new Map<DataCategory, number>();
   for (const incident of unique) {
@@ -208,9 +204,9 @@ export function repeatOrganizations(
 export interface PeopleFigures {
   /** Sum of the reported lower bounds. */
   readonly lowerBound: number;
-  /** Exposures that reported a figure. */
+  /** Incidents that reported a figure. */
   readonly withFigure: number;
-  /** Exposures that did not. `withFigure + withoutFigure` is the exposures. */
+  /** Incidents that did not. `withFigure + withoutFigure` is the register. */
   readonly withoutFigure: number;
   /** Largest single reported figure, or `null` when nobody reported one. */
   readonly largest: number | null;
@@ -222,10 +218,7 @@ export interface PeopleFigures {
  * reported as such instead of being treated as zero.
  */
 export function peopleFigures(incidents: readonly Incident[]): PeopleFigures {
-  // Over the exposures: an interruption has nobody's data out, so counting it
-  // as a case "without a figure" would read as a leak whose scope we could not
-  // establish.
-  const unique = onlyExposures(uniqueById(incidents));
+  const unique = uniqueById(incidents);
   const figures = unique
     .map((incident) => incident.peopleAffected)
     .filter((value): value is number => value !== null);

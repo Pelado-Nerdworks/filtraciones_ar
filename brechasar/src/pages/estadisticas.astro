@@ -27,24 +27,13 @@ import {
   porSector,
   porVerificacion,
   resumen,
-  soloExposiciones,
 } from '../lib/estadisticas.ts'
 import { conMarca } from '../lib/seo.ts'
 
 const { brechas, organizaciones, sectores, anios, primera, ultima } = resumen()
-const expuestos = soloExposiciones().length
-const interrupciones = brechas - expuestos
 const actualizado = REGISTER_GENERATED_AT.slice(0, 10)
 const claves: [valor: string, titulo: string, nota: string][] = [
-  [
-    String(brechas),
-    'casos documentados',
-    interrupciones === 0
-      ? 'Casos con resumen revisado y fuentes públicas.'
-      : interrupciones === 1
-        ? `${expuestos} con datos expuestos y 1 interrupción sin exposición registrada.`
-        : `${expuestos} con datos expuestos y ${interrupciones} interrupciones sin exposición registrada.`,
-  ],
+  [String(brechas), 'brechas documentadas', 'Casos con resumen revisado y fuentes públicas.'],
   [String(organizaciones), 'organizaciones', 'Empresas y organismos alcanzados.'],
   [String(sectores), 'sectores', 'Actividades alcanzadas por algún caso.'],
   [
@@ -105,11 +94,10 @@ const claves: [valor: string, titulo: string, nota: string][] = [
     <section aria-labelledby="por-dato">
       <h2 id="por-dato">Por tipo de dato expuesto</h2>
       <p>
-        Estas cifras suman más que el total de casos: uno que expuso el DNI y el teléfono cuenta en los
-        dos. El porcentaje es sobre los {expuestos} casos con datos expuestos, no sobre la suma de las
-        filas ni sobre las interrupciones, que no expusieron nada.
+        Estas cifras suman más que el total de brechas: un caso que expuso el DNI y el teléfono cuenta
+        en los dos. El porcentaje es sobre las {brechas} brechas, no sobre la suma de las filas.
       </p>
-      <Barras datos={porDato()} total={expuestos} />
+      <Barras datos={porDato()} total={brechas} />
     </section>
 
     <section aria-labelledby="por-verificacion">
@@ -123,7 +111,7 @@ const claves: [valor: string, titulo: string, nota: string][] = [
 
     <p class="note">
       Última actualización del registro: <time datetime={actualizado}>{fecha(actualizado)}</time>.{' '}
-      <a href="/brechas/">Ver los {BRECHAS.length} casos</a> o leer{' '}
+      <a href="/brechas/">Ver las {BRECHAS.length} brechas</a> o leer{' '}
       <a href="/criterios/">cómo trabajamos</a>.
     </p>
   </article>

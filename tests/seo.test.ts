@@ -23,7 +23,10 @@ import {
 import { SYNTHETIC_INCIDENTS } from './fixtures/synthetic-incidents.ts';
 
 const robots = readFileSync('public/robots.txt', 'utf8');
-const entries = sitemapEntries(INCIDENTS);
+// Only the exposures: what this file checks is the sitemap of the fichas and
+// of the fixed pages. The `/interrupcion/` entries have their own checks in
+// `disruptions.test.ts`, against the same function.
+const entries = sitemapEntries(INCIDENTS, []);
 const xml = renderSitemap(entries);
 const locs = entries.map((entry) => entry.loc);
 
@@ -104,13 +107,13 @@ describe('sitemap URLs', () => {
 
   it('refuses a register with a duplicated id instead of emitting it twice', () => {
     const twice = [INCIDENTS[0]!, INCIDENTS[0]!];
-    assert.throws(() => sitemapEntries(twice), /duplicated incident id/);
+    assert.throws(() => sitemapEntries(twice, []), /duplicated incident id/);
   });
 
   it('is empty of fichas, but still valid, without records', () => {
     // The guides do not depend on the register: they stay, and each one says on
     // its own page that it has no published case yet.
-    const bare = sitemapEntries([]);
+    const bare = sitemapEntries([], []);
     assert.deepEqual(
       bare.map((entry) => entry.loc),
       [...STATIC_PATHS, ...GUIDE_PATHS].map((path) => `${SITE_ORIGIN}${path}`),
@@ -136,7 +139,7 @@ describe('sitemap lastmod', () => {
 
   it('uses plain ISO dates and never the build clock', () => {
     for (const entry of entries) assert.match(entry.lastmod, /^\d{4}-\d{2}-\d{2}$/);
-    assert.equal(renderSitemap(sitemapEntries(INCIDENTS)), xml);
+    assert.equal(renderSitemap(sitemapEntries(INCIDENTS, [])), xml);
   });
 });
 

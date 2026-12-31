@@ -59,7 +59,7 @@ class ProtocolTests(unittest.TestCase):
         tools = parse(response)["result"]["tools"]
         self.assertEqual(
             [tool["name"] for tool in tools],
-            ["search_incidents", "get_incident", "register_stats"],
+            ["search_incidents", "get_incident", "register_stats", "list_disruptions"],
         )
         for tool in tools:
             self.assertTrue(tool["annotations"]["readOnlyHint"])
@@ -163,7 +163,7 @@ class ToolTests(unittest.TestCase):
         response, data = call_tool("search_incidents", {})
         self.assertEqual(response["statusCode"], 200)
         result = data["result"]["structuredContent"]
-        self.assertEqual(result["total"], 43)
+        self.assertEqual(result["total"], len(server.INCIDENTS))
         self.assertEqual(len(result["incidents"]), 5)
         dates = [item["date"] for item in result["incidents"]]
         self.assertEqual(dates, sorted(dates, reverse=True))
@@ -171,11 +171,31 @@ class ToolTests(unittest.TestCase):
         self.assertGreater(result["incidents"][0]["sourceCount"], 0)
 
     def test_search_filters_and_accent_folding(self):
-        _, data = call_tool("search_incidents", {"organization": "hospital espanol"})
+        _, data = call_tool(
+            "search_incidents",
+            {
+                "organization": "hospital espanol",
+                "dateFrom": "2026-12-21",
+                "dateTo": "2026-12-21",
+            },
+        )
         result = data["result"]["structuredContent"]
-        self.assertEqual(result["total"], 1)
-        case = result["incidents"][0]
-        self.assertEqual(case["id"], "hospital-espanol-de-mendoza-2026-12-21")
+        # Found among the matches, not assumed to be the only one: a second
+        # case at the same organization is a thing the register may hold.
+        self.assertGreaterEqual(result["total"], 1)
+        # The date bounds are what keep the case on this page: without them a
+        # register that grows past DEFAULT_RESULTS could push it off and the
+        # test would fail for pagination, not for a regression. The miss is
+        # still reported as a miss rather than as a StopIteration.
+        case = next(
+            (
+                item
+                for item in result["incidents"]
+                if item["id"] == "hospital-espanol-de-mendoza-2026-12-21"
+            ),
+            None,
+        )
+        self.assertIsNotNone(case, [item["id"] for item in result["incidents"]])
         self.assertEqual(case["verification"], "denied")
         self.assertEqual(case["verificationNotice"]["statement"], "La organización desmintió este caso.")
         self.assertIn("url", case)
@@ -264,15 +284,92 @@ class ToolTests(unittest.TestCase):
         self.assertNotIn("_untrusted", stats["result"]["structuredContent"])
 
     def test_stats_add_up(self):
+        # Every breakdown accounts for the register once. The register itself
+        # comes from the panel, so the total is read from it rather than
+        # written down here: a frozen number would only date the test.
+        total = len(server.INCIDENTS)
         _, data = call_tool("register_stats")
         stats = data["result"]["structuredContent"]
-        self.assertEqual(stats["incidentCount"], 43)
-        self.assertEqual(sum(row["count"] for row in stats["byRisk"]), 43)
-        self.assertEqual(sum(row["count"] for row in stats["byVerification"]), 43)
-        self.assertEqual(sum(row["count"] for row in stats["bySector"]), 43)
-        self.assertEqual(sum(row["total"] for row in stats["byYear"]), 43)
-        self.assertEqual(stats["period"]["from"], "2017-09-13")
-        self.assertEqual(stats["period"]["to"], "2026-12-30")
+        self.assertGreater(total, 0)
+        self.assertEqual(stats["incidentCount"], total)
+        self.assertEqual(sum(row["count"] for row in stats["byRisk"]), total)
+        self.assertEqual(sum(row["count"] for row in stats["byVerification"]), total)
+        self.assertEqual(sum(row["count"] for row in stats["bySector"]), total)
+        self.assertEqual(sum(row["total"] for row in stats["byYear"]), total)
+        dates = [incident["date"] for incident in server.INCIDENTS]
+        self.assertEqual(stats["period"]["from"], min(dates))
+        self.assertEqual(stats["period"]["to"], max(dates))
+
+    def test_disruptions_are_served_apart_from_the_register(self):
+        # The published interruptions are a separate kind of record: they are
+        # in no count, they never come back from a search, and every one of
+        # them carries the notice saying no exposure was established.
+        _, data = call_tool("list_disruptions")
+        result = data["result"]["structuredContent"]
+        self.assertEqual(result["total"], len(server.DISRUPTIONS))
+        self.assertEqual(len(result["disruptions"]), len(server.DISRUPTIONS))
+        ids = {record["id"] for record in server.INCIDENTS}
+        for record in result["disruptions"]:
+            self.assertEqual(record["kind"], "disruption")
+            self.assertNotIn(record["id"], ids)
+            self.assertTrue(record["kindNotice"]["statement"])
+            self.assertTrue(record["kindNotice"]["detail"])
+            self.assertIn("/interrupcion/", record["url"])
+            # Nothing that could be read as an exposure of data.
+            for field in ("risk", "riskLabel", "dataCategories", "exposedData", "peopleAffected"):
+                self.assertNotIn(field, record)
+
+    def test_an_interruption_id_resolves_in_get_incident(self):
+        # Answering "not found" for a published case invites the caller to
+        # describe it from memory. It comes back labelled instead.
+        if not server.DISRUPTIONS:
+            self.skipTest("the register has no disruptions right now")
+        wanted = server.DISRUPTIONS[0]["id"]
+        _, data = call_tool("get_incident", {"id": wanted})
+        record = data["result"]["structuredContent"]
+        self.assertEqual(record["id"], wanted)
+        self.assertEqual(record["kind"], "disruption")
+        self.assertTrue(record["kindNotice"]["statement"])
+        self.assertNotIn("risk", record)
+        _, search = call_tool("search_incidents", {"organization": record["organization"]})
+        found = search["result"]["structuredContent"]
+        self.assertNotIn(wanted, [item["id"] for item in found["incidents"]])
+
+    def test_stats_leave_the_interruptions_out(self):
+        _, data = call_tool("register_stats")
+        stats = data["result"]["structuredContent"]
+        self.assertEqual(stats["disruptionCount"], len(server.DISRUPTIONS))
+        self.assertEqual(stats["incidentCount"], len(server.INCIDENTS))
+        self.assertTrue(stats["disruptionNote"])
+
+    def test_a_disruption_missing_a_field_stops_the_server_from_starting(self):
+        # The register is generated, but this server reads it from disk, so the
+        # failure has to happen when the Lambda starts and name the field. A
+        # missing key discovered inside a tool call would be a 500 answering a
+        # question that the register could have answered.
+        import importlib.util
+        import shutil
+        import tempfile
+
+        here = os.path.dirname(__file__)
+        with open(os.path.join(here, "register.json"), encoding="utf-8") as handle:
+            register = json.load(handle)
+        register["disruptions"] = [
+            {key: value for key, value in record.items() if key != "kindNotice"}
+            for record in register["disruptions"]
+        ] or [{"id": "sin-nada-2026-12-27"}]
+
+        with tempfile.TemporaryDirectory(prefix="mcp-broken-register-") as bundle:
+            shutil.copy(os.path.join(here, "mcp_server.py"), os.path.join(bundle, "mcp_server.py"))
+            with open(os.path.join(bundle, "register.json"), "w", encoding="utf-8") as handle:
+                json.dump(register, handle)
+            spec = importlib.util.spec_from_file_location(
+                "mcp_server_broken_register", os.path.join(bundle, "mcp_server.py")
+            )
+            module = importlib.util.module_from_spec(spec)
+            with self.assertRaises(ValueError) as caught:
+                spec.loader.exec_module(module)
+            self.assertIn("register.json", str(caught.exception))
 
     def test_unknown_tool_is_protocol_error(self):
         response, data = call_tool("delete_everything", {})

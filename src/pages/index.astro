@@ -17,7 +17,7 @@ import IncidentTable from '../components/IncidentTable.astro';
 import MethodBoxes from '../components/MethodBoxes.astro';
 import SelfCheckGuides from '../components/SelfCheckGuides.astro';
 
-import { DATA_SOURCE_SHORT, INCIDENTS } from '../data/incidents.ts';
+import { DATA_SOURCE_SHORT, DISRUPTIONS, INCIDENTS } from '../data/incidents.ts';
 import {
   assertUniqueIds,
   availableYears,
@@ -31,6 +31,8 @@ import {
   sortByDateDesc,
 } from '../lib/stats.ts';
 import { formatCount, formatLongDate } from '../lib/format.ts';
+import { VERIFICATION_LABEL } from '../lib/taxonomy.ts';
+import { disruptionPath } from '../lib/disruption-detail.ts';
 import { REPORT_ADDRESS } from '../lib/report-mailto.ts';
 
 // Fail the build rather than publish double-counted figures.
@@ -51,6 +53,12 @@ const earlier = countBefore(INCIDENTS, SEARCH_START_YEAR);
 const years = availableYears(INCIDENTS);
 const ordered = sortByDateDesc(INCIDENTS);
 const latest = ordered.slice(0, 4);
+/**
+ * The interruptions, listed apart from the register and after it. They are not
+ * exposures, so they are in none of the figures above: not in the census, not
+ * in the chart, not in the table.
+ */
+const disruptions = sortByDateDesc(DISRUPTIONS);
 ---
 
 <BaseLayout
@@ -82,9 +90,43 @@ const latest = ordered.slice(0, 4);
 
     {/* Announced on every filter change, so the count is not only visual. */}
     <p class="tabla-pie" data-result-count aria-live="polite" role="status">
-      Mostrando los {formatCount(stats.incidentCount)} casos del registro.
+      Mostrando las {formatCount(stats.incidentCount)} filtraciones del registro.
     </p>
   </section>
+
+  {
+    disruptions.length > 0 && (
+      <section class="interr" aria-labelledby="interrupciones-t" id="interrupciones">
+        <h2 class="seccion" id="interrupciones-t">Interrupciones de servicio</h2>
+        <p class="alcance">
+          <b>No son filtraciones.</b> Acá van los casos en los que un servicio se
+          cayó, se suspendió o quedó degradado sin exposición de datos personales
+          que hayamos podido acreditar. No llevan riesgo estimado ni categorías de
+          datos, y no cuentan en las {formatCount(stats.incidentCount)}{' '}
+          filtraciones del registro. Si alguna vez se acredita que hubo datos
+          expuestos, el caso pasa al listado con su riesgo.
+        </p>
+        <ul class="interr__l">
+          {
+            disruptions.map((record) => (
+              <li>
+                <a href={disruptionPath(record)}>
+                  <span class="interr__t">{record.headline}</span>
+                  <span class="interr__m">
+                    {record.organization}
+                    {' · '}
+                    <time datetime={record.date}>{formatLongDate(record.date)}</time>
+                    {' · '}
+                    {VERIFICATION_LABEL[record.verification]}
+                  </span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+    )
+  }
 
   <MethodBoxes />
 

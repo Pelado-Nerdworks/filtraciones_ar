@@ -34,9 +34,7 @@ import { OG_SITE } from '../../lib/og-site.ts';
 import { SITE_DOMAIN } from '../../lib/seo.ts';
 import { guideForCategory, guidePath } from '../../lib/guides.ts';
 import {
-  DISRUPTION_LABEL,
   adviceSteps,
-  disruptionNotice,
   knownFacts,
   openQuestions,
   organizationLink,
@@ -80,11 +78,6 @@ const verificationRule = VERIFICATION_RULE[incident.verification];
  * serves, so it cannot fail to appear.
  */
 const notice = unconfirmedNotice(incident);
-/**
- * Printed on an interruption, where an exposure prints its data categories.
- * `null` on an exposure: the list of categories already says what it is.
- */
-const disruption = disruptionNotice(incident);
 /**
  * How the risk may be printed here. On a ficha a denial keeps the level —
  * there is room for the condition it depends on — but it drops to secondary:
@@ -137,20 +130,6 @@ const card = cardForIncident(incident, SITE_DOMAIN);
           <p class="aviso-sc__d">
             {notice.detail}{' '}
             <a href="/metodologia#verificacion">Cómo verificamos</a>.
-          </p>
-        </aside>
-      )
-    }
-
-    {
-      /* Neutral on purpose: an interruption is not a warning about the
-         reader's data, it is a statement about what this case is not. */
-      disruption !== null && (
-        <aside class="aviso-int" role="note" aria-labelledby="aviso-int-t">
-          <p class="aviso-int__t" id="aviso-int-t">{DISRUPTION_LABEL}</p>
-          <p class="aviso-int__d">
-            {disruption}{' '}
-            <a href="/metodologia#que-entra">Qué entra en el registro</a>.
           </p>
         </aside>
       )
@@ -218,11 +197,8 @@ const card = cardForIncident(incident, SITE_DOMAIN);
 
         <h2 id="podes-t">Qué podés hacer</h2>
         <p class="sub-h2">
-          {
-            incident.kind === 'disruption'
-              ? 'Acá no hay datos expuestos de los que salgan pasos, así que lo que sigue es lo poco que sí corresponde.'
-              : 'Los pasos salen de los datos que quedaron expuestos en esta ficha, así que no son los mismos en todos los casos.'
-          }
+          Los pasos salen de los datos que quedaron expuestos en esta ficha, así
+          que no son los mismos en todos los casos.
         </p>
         <ol class="pasos">
           {
@@ -310,16 +286,6 @@ const card = cardForIncident(incident, SITE_DOMAIN);
             <dd>{SECTOR_LABEL[incident.sector]}</dd>
           </div>
           <div>
-            <dt>Tipo de caso</dt>
-            <dd>
-              {
-                incident.kind === 'disruption'
-                  ? 'Interrupción del servicio'
-                  : 'Filtración de datos'
-              }
-            </dd>
-          </div>
-          <div>
             <dt>Fecha del caso</dt>
             <dd>
               <time datetime={incident.date}>{formatLongDate(incident.date)}</time>
@@ -371,48 +337,34 @@ const card = cardForIncident(incident, SITE_DOMAIN);
             <dt>Datos expuestos</dt>
             <dd>
               {
-                incident.kind === 'disruption' ? (
+                exposedData.map((dato, index) => (
                   <Fragment>
-                    Ninguno registrado
-                    <span class="dd-nota">
-                      Es una interrupción del servicio: lo que documentamos es la
-                      caída, no una exposición de datos.
-                    </span>
+                    {index === 0
+                      ? ''
+                      : index === exposedData.length - 1
+                        ? ' y '
+                        : ', '}
+                    {dato.href === null ? (
+                      dato.label
+                    ) : (
+                      <a href={dato.href}>{dato.label}</a>
+                    )}
                   </Fragment>
-                ) : (
-                  <Fragment>
-                    {exposedData.map((dato, index) => (
-                      <Fragment>
-                        {index === 0
-                          ? ''
-                          : index === exposedData.length - 1
-                            ? ' y '
-                            : ', '}
-                        {dato.href === null ? (
-                          dato.label
-                        ) : (
-                          <a href={dato.href}>{dato.label}</a>
-                        )}
-                      </Fragment>
-                    ))}
-                    <span class="dd-nota">
-                      Los datos con guía enlazan a qué podés hacer si se filtró
-                      ese dato tuyo.
-                    </span>
-                  </Fragment>
-                )
+                ))
               }
+              <span class="dd-nota">
+                Los datos con guía enlazan a qué podés hacer si se filtró ese
+                dato tuyo.
+              </span>
             </dd>
           </div>
           <div>
             <dt>Contraseñas</dt>
             <dd>
               {
-                incident.kind === 'disruption'
-                  ? 'No, no hubo exposición de datos registrada'
-                  : incident.dataCategories.includes('password')
-                    ? 'Sí, según lo que registramos'
-                    : 'No, según lo que registramos'
+                incident.dataCategories.includes('password')
+                  ? 'Sí, según lo que registramos'
+                  : 'No, según lo que registramos'
               }
             </dd>
           </div>

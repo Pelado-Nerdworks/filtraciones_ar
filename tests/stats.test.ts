@@ -23,7 +23,6 @@ import {
   foldForSearch,
   groupMonthsByYear,
   homeStats,
-  onlyExposures,
   lastMonthOf,
   monthOf,
   SEARCH_START_MONTH,
@@ -37,9 +36,9 @@ import {
 
 function make(partial: Partial<Incident> & Pick<Incident, 'id' | 'date'>): Incident {
   return {
+    kind: 'exposure',
     organization: 'Organización (ejemplo)',
     sector: 'otros',
-    kind: 'exposure',
     headline: 'Correos',
     exposedSummary: 'Correos',
     dataCategories: ['email'],
@@ -58,7 +57,7 @@ describe('the published register', () => {
   });
 
   it('declares a risk that matches the documented rule', () => {
-    for (const incident of onlyExposures(INCIDENTS)) {
+    for (const incident of INCIDENTS) {
       assert.equal(
         incident.risk,
         deriveRisk(incident.dataCategories),
@@ -130,43 +129,6 @@ describe('unique counting', () => {
     ]);
     assert.equal(stats.peopleAffectedLowerBound, 150);
     assert.equal(stats.peopleAffectedFrom, 2);
-  });
-});
-
-describe('exposures and interruptions', () => {
-  // An interruption is published too, but it exposed nothing: every figure that
-  // speaks of exposed data has to leave it out, or the register would claim a
-  // filtración that nobody documented.
-  const mixed = [
-    make({ id: 'a', date: '2026-01-01', peopleAffected: 100 }),
-    make({
-      id: 'b',
-      date: '2026-02-01',
-      kind: 'disruption',
-      dataCategories: [],
-      risk: 'r1',
-      peopleAffected: 5000,
-    }),
-  ];
-
-  it('keeps only the exposures', () => {
-    assert.deepEqual(
-      onlyExposures(mixed).map((incident) => incident.id),
-      ['a'],
-    );
-  });
-
-  it('counts the two kinds apart without losing the total', () => {
-    const stats = homeStats(mixed);
-    assert.equal(stats.incidentCount, 2);
-    assert.equal(stats.exposureCount, 1);
-    assert.equal(stats.disruptionCount, 1);
-  });
-
-  it('never counts people of a case that exposed nothing', () => {
-    const stats = homeStats(mixed);
-    assert.equal(stats.peopleAffectedLowerBound, 100);
-    assert.equal(stats.peopleAffectedFrom, 1);
   });
 });
 
