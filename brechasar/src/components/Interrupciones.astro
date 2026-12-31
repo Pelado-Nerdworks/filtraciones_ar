@@ -1,0 +1,48 @@
+---
+/**
+ * Las interrupciones de servicio en la portada.
+ *
+ * No son brechas: son casos en los que un servicio se cayó, se suspendió o quedó
+ * degradado sin exposición de datos personales acreditada. No están en el
+ * listado, no entran en ninguna cifra y no llevan nivel de riesgo —el riesgo se
+ * estima a partir de los datos expuestos, y acá no hay—. Tienen su página porque
+ * igual son incidentes que la gente busca, y este bloque es la única puerta de
+ * entrada: por eso dice en la primera línea qué son y qué no.
+ *
+ * El bloque entero desaparece cuando el registro no trae ninguna.
+ */
+import '../styles/portada-interrupciones.css'
+import { INTERRUPCIONES, VERIFICATION_LABEL, fecha, interrupcionPath } from '../lib/registro.ts'
+
+interface Props {
+  /** Cuántas brechas dice la portada que tiene el registro. */
+  brechas: number
+}
+const { brechas } = Astro.props
+---
+
+{
+  INTERRUPCIONES.length > 0 && (
+    <section class="interr" aria-labelledby="interr-t" id="interrupciones">
+      <h2 id="interr-t">Interrupciones de servicio</h2>
+      <p>
+        <strong>No son brechas.</strong> Son servicios que se cayeron, se suspendieron o quedaron
+        degradados sin exposición de datos personales acreditada. Las publicamos aparte y no cuentan
+        en las {brechas} brechas del registro, justamente porque no lo son.
+      </p>
+      <ul class="interr__l">
+        {INTERRUPCIONES.map((interrupcion) => (
+          <li>
+            <a href={interrupcionPath(interrupcion)}>
+              <strong>{interrupcion.headline}</strong>
+              <span>
+                {interrupcion.organization} · <time datetime={interrupcion.date}>{fecha(interrupcion.date, true)}</time>{' '}
+                · {VERIFICATION_LABEL[interrupcion.verification]}
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}

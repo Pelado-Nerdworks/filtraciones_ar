@@ -17,3 +17,15 @@ export const OG_SITE: CardSite = {
   dir: '/og/filtracion',
   look: cardLook(SITE_THEME, isotipo),
 };
+
+/**
+ * Where the cards of the disruptions go. Same drawing — the look is the one
+ * above, not a second fingerprint that could drift from it — and a directory
+ * of their own: the URL of the card travels in the `og:image` tag, and a
+ * disruption's picture should not be served from a path that says
+ * «filtracion».
+ */
+export const OG_DISRUPTION_SITE: CardSite = {
+  dir: '/og/interrupcion',
+  look: OG_SITE.look,
+};

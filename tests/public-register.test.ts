@@ -347,6 +347,7 @@ function minimal(overrides: Partial<Snapshot['incidents'][number]> = {}) {
     incidents: [
       {
         id: 'caso-2026-01-01',
+        kind: 'exposure',
         date: '2026-01-01',
         organization: 'Caso',
         sector: 'salud',
@@ -732,6 +733,55 @@ describe('the loader', () => {
       ],
     });
     assert.throws(() => buildRegister(insecure), /enlace público/);
+  });
+
+  it('accepts an interruption with nothing exposed', () => {
+    const built = buildRegister(
+      minimal({ kind: 'disruption', dataCategories: [], risk: 'r1' }),
+    );
+    assert.equal(built.length, 1);
+    assert.equal(built[0]?.kind, 'disruption');
+    assert.deepEqual(built[0]?.dataCategories, []);
+  });
+
+  it('refuses a record that does not say which kind of case it is', () => {
+    const without = minimal();
+    delete (without.incidents[0] as { kind?: unknown }).kind;
+    assert.throws(() => buildRegister(without), /sin decir si es exposición o interrupción/);
+  });
+
+  it('refuses a kind nobody defined', () => {
+    assert.throws(
+      () => buildRegister(minimal({ kind: 'incidente' as never })),
+      /tipo de caso desconocido/,
+    );
+  });
+
+  it('refuses an interruption that carries exposed data', () => {
+    // This is the contradiction that matters: the panel would be saying both
+    // that nothing was exposed and which categories were. The build stops
+    // instead of publishing a page that drops the categories silently.
+    assert.throws(
+      () =>
+        buildRegister(
+          minimal({ kind: 'disruption', dataCategories: ['national-id'], risk: 'r1' }),
+        ),
+      /trae categorías de datos expuestos/,
+    );
+  });
+
+  it('refuses an interruption with a risk level above the floor', () => {
+    // With no categories there is nothing to derive a level from, so a level
+    // over the floor could only come from somebody typing it.
+    assert.throws(
+      () => buildRegister(minimal({ kind: 'disruption', dataCategories: [], risk: 'r3' })),
+      /Sin datos expuestos el nivel no se puede derivar/,
+    );
+  });
+
+  it('refuses a snapshot whose exposure count disagrees with its rows', () => {
+    const lying = { ...minimal(), exposureCount: 7 };
+    assert.throws(() => buildRegister(lying), /dice 7 exposiciones y trae 1/);
   });
 
   it('refuses a source with no outlet', () => {

@@ -1053,6 +1053,61 @@ tbody tr[hidden] {
   color: var(--archivo);
 }
 
+/**
+ * The interruptions block of the home page: cases where a service fell over
+ * without an exposure of personal data that the review could establish.
+ *
+ * It is a list of links and nothing else. No risk colour, no chips, no cards:
+ * on this site colour means risk, and these records have no level to show. It
+ * also sits after the listing and under its own heading so it never reads as a
+ * continuation of the register of filtraciones — the census counts exposures,
+ * and this block is explicitly outside it.
+ */
+.interr {
+  margin-top: 34px;
+}
+
+/* The heading already carries the gap below it; the note follows it. */
+.interr .alcance {
+  margin-top: 0;
+}
+
+.interr__l {
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--linea);
+}
+
+.interr__l li {
+  border-bottom: 1px solid var(--linea);
+}
+
+.interr__l a {
+  display: block;
+  padding: 11px 2px;
+  text-decoration: none;
+  color: var(--tinta);
+}
+
+.interr__l a:hover {
+  color: var(--archivo);
+}
+
+.interr__t {
+  display: block;
+  font-family: var(--serif);
+  font-size: 16px;
+  line-height: 1.35;
+}
+
+.interr__m {
+  display: block;
+  margin-top: 3px;
+  font-size: 12.5px;
+  color: var(--suave);
+}
+
 /* ===================== inner pages: stats + method ===================== */
 
 .pagina__t {

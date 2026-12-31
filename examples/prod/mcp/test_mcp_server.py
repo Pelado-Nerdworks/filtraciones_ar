@@ -59,7 +59,7 @@ class ProtocolTests(unittest.TestCase):
         tools = parse(response)["result"]["tools"]
         self.assertEqual(
             [tool["name"] for tool in tools],
-            ["search_incidents", "get_incident", "register_stats"],
+            ["search_incidents", "get_incident", "register_stats", "list_disruptions"],
         )
         for tool in tools:
             self.assertTrue(tool["annotations"]["readOnlyHint"])
@@ -299,6 +299,48 @@ class ToolTests(unittest.TestCase):
         dates = [incident["date"] for incident in server.INCIDENTS]
         self.assertEqual(stats["period"]["from"], min(dates))
         self.assertEqual(stats["period"]["to"], max(dates))
+
+    def test_disruptions_are_served_apart_from_the_register(self):
+        # The published interruptions are a separate kind of record: they are
+        # in no count, they never come back from a search, and every one of
+        # them carries the notice saying no exposure was established.
+        _, data = call_tool("list_disruptions")
+        result = data["result"]["structuredContent"]
+        self.assertEqual(result["total"], len(server.DISRUPTIONS))
+        self.assertEqual(len(result["disruptions"]), len(server.DISRUPTIONS))
+        ids = {record["id"] for record in server.INCIDENTS}
+        for record in result["disruptions"]:
+            self.assertEqual(record["kind"], "disruption")
+            self.assertNotIn(record["id"], ids)
+            self.assertTrue(record["kindNotice"]["statement"])
+            self.assertTrue(record["kindNotice"]["detail"])
+            self.assertIn("/interrupcion/", record["url"])
+            # Nothing that could be read as an exposure of data.
+            for field in ("risk", "riskLabel", "dataCategories", "exposedData", "peopleAffected"):
+                self.assertNotIn(field, record)
+
+    def test_an_interruption_id_resolves_in_get_incident(self):
+        # Answering "not found" for a published case invites the caller to
+        # describe it from memory. It comes back labelled instead.
+        if not server.DISRUPTIONS:
+            self.skipTest("the register has no disruptions right now")
+        wanted = server.DISRUPTIONS[0]["id"]
+        _, data = call_tool("get_incident", {"id": wanted})
+        record = data["result"]["structuredContent"]
+        self.assertEqual(record["id"], wanted)
+        self.assertEqual(record["kind"], "disruption")
+        self.assertTrue(record["kindNotice"]["statement"])
+        self.assertNotIn("risk", record)
+        _, search = call_tool("search_incidents", {"organization": record["organization"]})
+        found = search["result"]["structuredContent"]
+        self.assertNotIn(wanted, [item["id"] for item in found["incidents"]])
+
+    def test_stats_leave_the_interruptions_out(self):
+        _, data = call_tool("register_stats")
+        stats = data["result"]["structuredContent"]
+        self.assertEqual(stats["disruptionCount"], len(server.DISRUPTIONS))
+        self.assertEqual(stats["incidentCount"], len(server.INCIDENTS))
+        self.assertTrue(stats["disruptionNote"])
 
     def test_unknown_tool_is_protocol_error(self):
         response, data = call_tool("delete_everything", {})
