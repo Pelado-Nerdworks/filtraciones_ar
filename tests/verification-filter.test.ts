@@ -4,9 +4,12 @@
  * The reader picks a group, not a raw state: the five options have to cover
  * every state the register can hold, exactly once, and the rows have to carry
  * the group the server computed so the client script never needs the mapping.
- * The counts below are the real register, so a new case that lands in no group
- * — or a group that quietly swallows two — breaks the build instead of
- * shipping a listing that hides cases.
+ * What is asserted against the register is that the groups partition it: every
+ * case lands in one, and the parts add up to the whole. A case that lands in
+ * none breaks the build instead of shipping a listing that hides cases. The
+ * census itself is not frozen here: the register the site is built from comes
+ * from the panel, and a number written down in a test would only say when it
+ * was written.
  */
 
 import assert from 'node:assert/strict';
@@ -48,18 +51,24 @@ describe('verification groups', () => {
   });
 
   it('splits the published register the way the filter promises', () => {
-    const counted = new Map<VerificationGroup, number>();
+    // Counting would prove nothing: adding one group per record returns the
+    // size of the register even when a state landed in the wrong group. What
+    // is checked is that every state a group declares comes back as that
+    // group, and that every state in the register is declared exactly once.
+    const declared = new Map<string, VerificationGroup>();
+    for (const group of VERIFICATION_GROUPS) {
+      for (const state of group.states) {
+        assert.equal(declared.has(state), false, state);
+        declared.set(state, group.value);
+        assert.equal(verificationGroupOf(state), group.value, state);
+      }
+    }
+    assert.ok(INCIDENTS.length > 0, 'el registro no puede estar vacío');
     for (const incident of INCIDENTS) {
       const group = verificationGroupOf(incident.verification);
-      counted.set(group, (counted.get(group) ?? 0) + 1);
+      assert.ok(isVerificationGroup(group), `${incident.verification} → ${group}`);
+      assert.equal(declared.get(incident.verification), group, incident.id);
     }
-    assert.deepEqual(Object.fromEntries(counted), {
-      confirmados: 24,
-      'en-verificacion': 3,
-      'sin-confirmar': 11,
-      desmentidos: 4,
-    });
-    assert.equal(INCIDENTS.length, 42);
   });
 });
 
