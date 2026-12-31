@@ -38,6 +38,7 @@ function caso(
   return {
     organization: 'Organización (ejemplo)',
     sector: 'otros',
+    kind: 'exposure',
     headline: 'Correos',
     exposedSummary: 'Correos.',
     dataCategories: ['email'],

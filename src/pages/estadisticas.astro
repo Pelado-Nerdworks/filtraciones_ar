@@ -45,7 +45,17 @@ assertUniqueIds(INCIDENTS);
 
 const coverage = coverageOf(INCIDENTS);
 const stats = homeStats(INCIDENTS);
+/**
+ * Every published case. The three cuts that partition the register — sector,
+ * risk and verification — add up to this, interruptions included.
+ */
 const total = stats.incidentCount;
+/**
+ * The cases that exposed data. Anything about exposed data — the categories,
+ * the people figures — is a share of this, never of {@link total}.
+ */
+const exposures = stats.exposureCount;
+const disruptions = stats.disruptionCount;
 
 const years = countByYear(INCIDENTS, coverage.lastYear);
 const sectors = countBySector(INCIDENTS);
@@ -81,19 +91,40 @@ const earlier = countBefore(INCIDENTS, SEARCH_START_YEAR);
   <h1 class="pagina__t">Estadísticas del registro</h1>
   <p class="pagina__bajada">
     Todo lo que sigue sale de las {formatCount(total)} fichas publicadas, contando
-    cada filtración una sola vez. No es un panorama de las filtraciones que hubo
+    cada caso una sola vez. No es un panorama de las filtraciones que hubo
     en Argentina: es el recuento de las que pudimos documentar.
+    {
+      disruptions > 0 && (
+        <Fragment>
+          {' '}De esas fichas, {formatCount(exposures)} son filtraciones de datos
+          y {formatCount(disruptions)}{' '}
+          {disruptions === 1 ? 'es una interrupción' : 'son interrupciones'} del
+          servicio sin exposición de datos registrada: están en los cortes por
+          sector, riesgo y verificación, y quedan afuera de todo lo que cuenta
+          datos expuestos.
+        </Fragment>
+      )
+    }
   </p>
 
   <section class="kpis" aria-label="Resumen">
     <div class="kpi">
-      <b>{formatCount(total)}</b>
+      <b>{formatCount(exposures)}</b>
       <span>filtraciones registradas</span>
       <em>
         búsqueda activa de {formatCount(searchSpan)} años, desde{' '}
         {SEARCH_START_YEAR}
         {earlier > 0 ? `, más ${formatCount(earlier)} fichas anteriores` : ''}
       </em>
+      {
+        disruptions > 0 && (
+          <em>
+            y {formatCount(disruptions)}{' '}
+            {disruptions === 1 ? 'interrupción' : 'interrupciones'} sin
+            exposición registrada
+          </em>
+        )
+      }
     </div>
     <div class="kpi">
       <b>{formatCount(confirmed)}</b>
@@ -256,8 +287,13 @@ const earlier = countBefore(INCIDENTS, SEARCH_START_YEAR);
     <p class="bloque__n">
       <b>Esta lista se superpone.</b> Una misma filtración puede exponer DNI y
       domicilio a la vez, así que cuenta en las dos filas y la columna no suma{' '}
-      {formatCount(total)}. El porcentaje dice qué parte del registro tocó esa
-      categoría.
+      {formatCount(exposures)}. El porcentaje dice qué parte de las{' '}
+      {formatCount(exposures)} filtraciones tocó esa categoría
+      {
+        disruptions > 0
+          ? ': las interrupciones no entran acá, porque no expusieron ningún dato.'
+          : '.'
+      }
     </p>
     <DistributionBars
       label="Categorías de datos expuestos, en cuántas filtraciones"
@@ -318,14 +354,16 @@ const earlier = countBefore(INCIDENTS, SEARCH_START_YEAR);
     {
       people.withFigure === 0 ? (
         <p class="bloque__n">
-          Ninguna de las {formatCount(total)} fichas informó una cifra de
-          personas alcanzadas, así que no hay nada que sumar. No la estimamos.
+          Ninguna de las {formatCount(exposures)} filtraciones informó una cifra
+          de personas alcanzadas, así que no hay nada que sumar. No la
+          estimamos.
         </p>
       ) : (
         <>
           <p class="bloque__n">
-            Solo {formatCount(people.withFigure)} de las {formatCount(total)}{' '}
-            fichas informan cuánta gente quedó alcanzada. Las otras{' '}
+            Solo {formatCount(people.withFigure)} de las{' '}
+            {formatCount(exposures)}{' '}
+            filtraciones informan cuánta gente quedó alcanzada. Las otras{' '}
             {formatCount(people.withoutFigure)} no traen ninguna cifra y no la
             inventamos: no cuentan como cero, cuentan como "sin dato".
           </p>
@@ -333,8 +371,9 @@ const earlier = countBefore(INCIDENTS, SEARCH_START_YEAR);
             <li>
               <b>~{formatApproxPeople(people.lowerBound)}</b>
               <span>
-                personas, sumando las {formatCount(people.withFigure)} fichas con
-                cifra. Es un piso, no un total: la cifra real es mayor.
+                personas, sumando las {formatCount(people.withFigure)}{' '}
+                filtraciones con cifra. Es un piso, no un total: la cifra real
+                es mayor.
               </span>
             </li>
             <li>
@@ -344,9 +383,9 @@ const earlier = countBefore(INCIDENTS, SEARCH_START_YEAR);
             <li>
               <b>{formatCount(people.withoutFigure)}</b>
               <span>
-                fichas sin cifra, el{' '}
-                {share(people.withoutFigure, total).toLocaleString('es-AR')} % del
-                registro.
+                filtraciones sin cifra, el{' '}
+                {share(people.withoutFigure, exposures).toLocaleString('es-AR')}{' '}
+                % de las filtraciones del registro.
               </span>
             </li>
           </ul>

@@ -12,11 +12,22 @@ const { stats } = Astro.props;
 
 <section class="kpis" aria-label="Resumen del registro">
   <div class="kpi">
-    <b>{formatCount(stats.incidentCount)}</b>
+    <b>{formatCount(stats.exposureCount)}</b>
     <span>filtraciones registradas</span>
     {/* The year the sweep starts, not the oldest case: earlier reviewed
         cases are in the count, and `/#datos` explains the difference. */}
     <em>búsqueda activa desde {SEARCH_START_YEAR}</em>
+    {
+      /* Interruptions are published too, and counted apart: the figure above
+         is about exposed data, and a service outage exposed none. */
+      stats.disruptionCount > 0 && (
+        <em>
+          y {formatCount(stats.disruptionCount)}{' '}
+          {stats.disruptionCount === 1 ? 'interrupción' : 'interrupciones'} sin
+          exposición registrada
+        </em>
+      )
+    }
   </div>
   <div class="kpi">
     <b>{formatCount(stats.organizationCount)}</b>
@@ -37,7 +48,7 @@ const { stats } = Astro.props;
           <span>personas potencialmente alcanzadas</span>
           <em>
             mínimo informado, suma de {formatCount(stats.peopleAffectedFrom)} de{' '}
-            {formatCount(stats.incidentCount)} filtraciones
+            {formatCount(stats.exposureCount)} filtraciones
           </em>
         </>
       )

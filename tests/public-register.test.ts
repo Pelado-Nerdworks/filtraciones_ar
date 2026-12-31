@@ -350,6 +350,7 @@ function minimal(overrides: Partial<Snapshot['incidents'][number]> = {}) {
         date: '2026-01-01',
         organization: 'Caso',
         sector: 'salud',
+        kind: 'exposure',
         headline: 'Un titular breve',
         exposedSummary: 'Algo quedó expuesto',
         dataCategories: ['national-id'],
@@ -632,6 +633,45 @@ describe('the loader', () => {
     const built = buildRegister(minimal());
     assert.equal(built.length, 1);
     assert.deepEqual(built[0]?.dataCategories, ['national-id']);
+  });
+
+  it('accepts an interruption with nothing exposed', () => {
+    // Since 2026-12-31 an interruption is published too: no categories, and
+    // the lowest risk, because nothing was exposed to sustain a higher one.
+    const built = buildRegister(
+      minimal({ kind: 'disruption', dataCategories: [], risk: 'r1' }),
+    );
+    assert.equal(built.length, 1);
+    assert.equal(built[0]?.kind, 'disruption');
+    assert.deepEqual(built[0]?.dataCategories, []);
+  });
+
+  it('refuses a record with no kind', () => {
+    const without = minimal();
+    delete (without.incidents[0] as { kind?: unknown }).kind;
+    assert.throws(() => buildRegister(without), /sin tipo de caso/);
+  });
+
+  it('refuses a kind nobody defined', () => {
+    assert.throws(
+      () => buildRegister(minimal({ kind: 'incidente' as never })),
+      /tipo de caso desconocido/,
+    );
+  });
+
+  it('refuses an interruption that brings categories', () => {
+    // If data was exposed the case is an exposure, and it is loaded as one.
+    assert.throws(
+      () => buildRegister(minimal({ kind: 'disruption', risk: 'r1' })),
+      /interrupción y trae categorías/,
+    );
+  });
+
+  it('refuses an interruption reviewed above the lowest risk', () => {
+    assert.throws(
+      () => buildRegister(minimal({ kind: 'disruption', dataCategories: [] })),
+      /interrupción y quedó revisado como r3/,
+    );
   });
 
   it('refuses a schema version it does not know', () => {

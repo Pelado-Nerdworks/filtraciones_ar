@@ -82,9 +82,40 @@ export function categorySearchText(categories: readonly DataCategory[]): string 
   return [...new Set(terms.map((term) => foldForSearch(term)))].join(' ');
 }
 
-/** Everything one record answers to: its organization and its data categories. */
+/**
+ * Words a reader may type to find an interruption. An interruption exposes no
+ * data, so it carries no category terms and would otherwise answer only to the
+ * organization's name — and «caída» is exactly what somebody looking for one
+ * types.
+ */
+export const DISRUPTION_TERMS: readonly string[] = [
+  'interrupción',
+  'interrupciones',
+  'caída',
+  'caído',
+  'servicio caído',
+  'sin exposición de datos',
+];
+
+/** The folded terms a row offers for its kind. Empty for an exposure. */
+export function kindSearchText(incident: Incident): string {
+  if (incident.kind !== 'disruption') return '';
+  return [...new Set(DISRUPTION_TERMS.map((term) => foldForSearch(term)))].join(' ');
+}
+
+/**
+ * The folded haystack of one row: what it exposed, plus the words for its kind.
+ * The listing markup carries exactly this string.
+ */
+export function rowSearchText(incident: Incident): string {
+  const kind = kindSearchText(incident);
+  const categories = categorySearchText(incident.dataCategories);
+  return [categories, kind].filter((part) => part !== '').join(' ');
+}
+
+/** Everything one record answers to: its organization and the text above. */
 export function incidentSearchText(incident: Incident): string {
-  return `${foldForSearch(incident.organization)} ${categorySearchText(incident.dataCategories)}`;
+  return `${foldForSearch(incident.organization)} ${rowSearchText(incident)}`;
 }
 
 /**

@@ -23,18 +23,32 @@
  *    `exposedSummary` is the full approved paragraph, which the detail page
  *    prints verbatim but a heading cannot carry, and no heading is ever cut
  *    out of it automatically;
- *  - at least one data category per record, every one of them in the known
- *    vocabulary and none repeated;
+ *  - a known `kind`, and the data categories that go with it: an exposure
+ *    carries at least one, an interruption carries none. The kind comes off
+ *    the record and is never guessed from an empty list, because a snapshot
+ *    that lost its categories would then be published as an interruption;
+ *  - every category in the known vocabulary and none repeated;
  *  - that those categories produce exactly the risk level the review approved.
- *    This site may not move a level, in either direction;
+ *    This site may not move a level, in either direction. An interruption has
+ *    no categories to derive from and publishes at {@link LOWEST_RISK};
  *  - unique ids, well-formed dates, and sources that are public links.
  */
 
-import type { DataCategory, Incident, IncidentSource } from '../types/incident.ts';
+import type {
+  DataCategory,
+  Incident,
+  IncidentKind,
+  IncidentSource,
+} from '../types/incident.ts';
 import { CATEGORY_LABEL, deriveRisk } from './taxonomy.ts';
 
 /** Snapshot shape this site knows how to read. */
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
+
+/** Where a case with nothing exposed sits. Nothing lower exists. */
+export const LOWEST_RISK = 'r1';
+
+const KNOWN_KINDS = new Set<string>(['exposure', 'disruption']);
 
 /**
  * Longest a headline may be, in characters. Fits a heading and a `<title>`.
@@ -49,6 +63,7 @@ export interface SnapshotRecord {
   readonly date: string;
   readonly organization: string;
   readonly sector: string;
+  readonly kind: string;
   readonly headline: string | null;
   readonly exposedSummary: string;
   readonly dataCategories: readonly string[];
@@ -101,8 +116,17 @@ function checkedHeadline(id: string, headline: string | null): string {
   return trimmed;
 }
 
+function checkedKind(id: string, kind: string | null | undefined): IncidentKind {
+  if (kind === undefined || kind === null || kind === '') {
+    fail(`«${id}» salió del panel sin tipo de caso`);
+  }
+  if (!KNOWN_KINDS.has(kind)) fail(`«${id}» trae un tipo de caso desconocido: ${kind}`);
+  return kind as IncidentKind;
+}
+
 function checkedCategories(
   id: string,
+  kind: IncidentKind,
   categories: readonly string[] | null | undefined,
 ): readonly DataCategory[] {
   if (categories === undefined || categories === null) {
@@ -113,6 +137,15 @@ function checkedCategories(
   // the build fails without saying which case broke it.
   if (!Array.isArray(categories)) {
     fail(`«${id}» trae las categorías de datos en algo que no es una lista`);
+  }
+  if (kind === 'disruption') {
+    if (categories.length > 0) {
+      fail(
+        `«${id}» está cargado como interrupción y trae categorías de datos. ` +
+          'Si quedaron datos expuestos, el caso es una exposición y va cargado como tal.',
+      );
+    }
+    return [];
   }
   if (categories.length === 0) {
     fail(`«${id}» tiene una lista de categorías vacía`);
@@ -145,13 +178,23 @@ export function buildRegister(snapshot: Snapshot): readonly Incident[] {
     seen.add(id);
     if (!DATE.test(record.date)) fail(`«${id}» tiene una fecha inválida: ${record.date}`);
 
-    const dataCategories = checkedCategories(id, record.dataCategories);
-    const derived = deriveRisk(dataCategories);
-    if (derived !== record.risk) {
-      fail(
-        `«${id}» quedó revisado como ${record.risk} y sus categorías dan ${derived}. ` +
-          'Corregí las categorías o revisá el nivel en el panel; acá no se cambia.',
-      );
+    const kind = checkedKind(id, record.kind);
+    const dataCategories = checkedCategories(id, kind, record.dataCategories);
+    if (kind === 'disruption') {
+      if (record.risk !== LOWEST_RISK) {
+        fail(
+          `«${id}» es una interrupción y quedó revisado como ${record.risk}. ` +
+            `Sin datos expuestos que lo sostengan, va en ${LOWEST_RISK}.`,
+        );
+      }
+    } else {
+      const derived = deriveRisk(dataCategories);
+      if (derived !== record.risk) {
+        fail(
+          `«${id}» quedó revisado como ${record.risk} y sus categorías dan ${derived}. ` +
+            'Corregí las categorías o revisá el nivel en el panel; acá no se cambia.',
+        );
+      }
     }
 
     return {
@@ -159,6 +202,7 @@ export function buildRegister(snapshot: Snapshot): readonly Incident[] {
       date: record.date,
       organization: record.organization,
       sector: record.sector as Incident['sector'],
+      kind,
       headline: checkedHeadline(id, record.headline),
       exposedSummary: record.exposedSummary,
       dataCategories,

@@ -20,7 +20,11 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { INCIDENTS, REGISTER_GENERATED_AT } from '../src/data/incidents.ts';
-import { unconfirmedNotice } from '../src/lib/incident-detail.ts';
+import {
+  DISRUPTION_LABEL,
+  disruptionNotice,
+  unconfirmedNotice,
+} from '../src/lib/incident-detail.ts';
 import {
   countByCategory,
   countByRisk,
@@ -46,6 +50,14 @@ export interface McpIncident {
   readonly date: string;
   readonly sector: string;
   readonly sectorLabel: string;
+  /** `exposure` or `disruption`, as the panel decided it. */
+  readonly kind: string;
+  readonly kindLabel: string;
+  /**
+   * The one line that says an interruption exposed nothing, so a client that
+   * only reads this record cannot present it as a leak. `null` on an exposure.
+   */
+  readonly disruptionNotice: string | null;
   readonly headline: string;
   readonly summary: string;
   readonly risk: string;
@@ -84,6 +96,10 @@ export function buildMcpData(incidents: readonly Incident[], generatedAt: string
       date: incident.date,
       sector: incident.sector,
       sectorLabel: SECTOR_LABEL[incident.sector],
+      kind: incident.kind,
+      kindLabel:
+        incident.kind === 'disruption' ? DISRUPTION_LABEL : 'Filtración de datos',
+      disruptionNotice: disruptionNotice(incident),
       headline: incident.headline,
       summary: incident.exposedSummary,
       risk: incident.risk,
@@ -125,13 +141,16 @@ export function buildMcpData(incidents: readonly Incident[], generatedAt: string
   }));
 
   return {
-    schemaVersion: 1,
+    /** 2 — every record carries `kind`, and the stats count exposures apart. */
+    schemaVersion: 2,
     generatedAt,
     siteOrigin: SITE_ORIGIN,
     incidents: records,
     stats: {
       generatedAt,
       incidentCount: home.incidentCount,
+      exposureCount: home.exposureCount,
+      disruptionCount: home.disruptionCount,
       organizationCount: home.organizationCount,
       sourceCount,
       period: { from: coverage.firstDate, to: coverage.lastDate },
@@ -140,7 +159,7 @@ export function buildMcpData(incidents: readonly Incident[], generatedAt: string
       bySector,
       byCategory,
       byCategoryNote:
-        'Counts overlap: one incident can expose several categories, so they do not add up to the total.',
+        'Counts overlap: one incident can expose several categories, so they do not add up to the total. They are counted over the exposures only: a disruption exposed no data.',
       byYear: riskByYear(incidents, coverage.lastYear),
       peopleAffected: {
         lowerBound: people.withFigure > 0 ? people.lowerBound : null,

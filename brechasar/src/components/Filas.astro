@@ -62,9 +62,15 @@ const { brechas, verificacion = true } = Astro.props
             compuerta que decide cómo se lee todo lo demás de la fila. */}
         {verificacion && <Verificacion estado={brecha.verification} compacta />}
         <span class="chips">
-          {etiquetasDatos(brecha.dataCategories).map((etiqueta) => (
-            <span class="chip-dato">{etiqueta}</span>
-          ))}
+          {/* Una interrupción no tiene datos que listar: sin esta etiqueta la
+              fila se lee como cualquier otra brecha. */}
+          {brecha.kind === 'disruption' ? (
+            <span class="chip-int">Sin exposición de datos registrada</span>
+          ) : (
+            etiquetasDatos(brecha.dataCategories).map((etiqueta) => (
+              <span class="chip-dato">{etiqueta}</span>
+            ))
+          )}
         </span>
       </span>
       {tono === 'oculto' ? (

@@ -920,6 +920,20 @@ td.dat {
   color: var(--suave);
 }
 
+/* The interruption tag inside a listing row. Reads as a label, not a chip:
+   it is a statement about what the row is not, and a coloured badge would
+   compete with the risk chip two columns over. */
+.etq-int {
+  display: block;
+  margin-top: 5px;
+  font-size: 11.5px;
+  line-height: 1.4;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: var(--tinta);
+}
+
 tbody tr:last-child td {
   border-bottom: 0;
 }
@@ -1743,6 +1757,35 @@ tbody tr[hidden] {
 }
 
 .aviso-sc__d {
+  margin: 8px 0 0;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: #4a4a4a;
+}
+
+/* An interruption's notice. Deliberately not the warning palette of
+   `.aviso-sc`: it does not warn a reader about their data, it says that this
+   case is not about their data at all. */
+.aviso-int {
+  background: var(--alto);
+  border: 1px solid var(--linea);
+  border-left: 5px solid var(--suave);
+  border-radius: 4px;
+  padding: 14px 18px;
+  margin: 0 0 22px;
+  max-width: 48em;
+}
+
+.aviso-int__t {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--tinta);
+}
+
+.aviso-int__d {
   margin: 8px 0 0;
   font-size: 13.5px;
   line-height: 1.6;

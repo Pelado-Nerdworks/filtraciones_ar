@@ -31,6 +31,7 @@ function make(
   return {
     organization: 'Organización (ejemplo)',
     sector: 'otros',
+    kind: 'exposure',
     headline: 'Correos',
     exposedSummary: 'Correos',
     dataCategories: ['email'],
@@ -162,6 +163,44 @@ describe('countByCategory overlaps on purpose', () => {
     for (const row of countByCategory(INCIDENTS)) {
       assert.ok(row.share <= 100, `${row.key} over 100 %`);
     }
+  });
+});
+
+describe('an interruption never enters a figure about exposed data', () => {
+  // It is published, and it counts as a case, but nothing of anybody's was out:
+  // leaving it in the denominator would make every category look rarer, and
+  // leaving it among the cases "without a figure" would read as a leak whose
+  // scope we could not establish.
+  const mixed = [
+    make({
+      id: 'a',
+      date: '2026-01-01',
+      dataCategories: ['national-id'],
+      risk: 'r3',
+      peopleAffected: 200,
+    }),
+    make({
+      id: 'b',
+      date: '2026-02-01',
+      kind: 'disruption',
+      dataCategories: [],
+      risk: 'r1',
+      peopleAffected: null,
+    }),
+  ];
+
+  it('is not in the denominator of the categories', () => {
+    assert.deepEqual(
+      countByCategory(mixed).map((row) => [row.key, row.count, row.share]),
+      [['national-id', 1, 100]],
+    );
+  });
+
+  it('is not counted as an exposure without a figure', () => {
+    const figures = peopleFigures(mixed);
+    assert.equal(figures.withFigure, 1);
+    assert.equal(figures.withoutFigure, 0);
+    assert.equal(figures.lowerBound, 200);
   });
 });
 

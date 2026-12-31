@@ -12,6 +12,19 @@
 /** Risk level, derived from the kinds of data exposed. Ordered, 4 is the worst. */
 export type RiskLevel = 'r1' | 'r2' | 'r3' | 'r4';
 
+/**
+ * What kind of case the record is.
+ *
+ * An `exposure` is what the register is named after: data of real people left
+ * where it should not be. A `disruption` is an attack that took a service down
+ * without any exposure of personal data on record — it is published because
+ * «qué pasó en esta empresa» is a question the public asks first, and silence
+ * is a worse answer than a labelled page. What keeps the two from being read as
+ * the same thing is the label: an interruption carries no data categories, so
+ * nothing that counts *filtraciones* may count it.
+ */
+export type IncidentKind = 'exposure' | 'disruption';
+
 /** How much we could actually confirm. Independent from {@link RiskLevel}. */
 export type VerificationState =
   | 'verified' // primary source of our own
@@ -78,6 +91,11 @@ export interface Incident {
   readonly organization: string;
   readonly sector: Sector;
   /**
+   * Exposure or interruption. Decided in the panel; this site never infers it
+   * from an empty list of categories.
+   */
+  readonly kind: IncidentKind;
+  /**
    * Short headline, for the heading, the listing, the table and the page
    * `<title>`. Written in the panel, where it is required to approve a case,
    * and length-checked again at build time; it never states anything the
@@ -91,6 +109,10 @@ export interface Incident {
    * for.
    */
   readonly exposedSummary: string;
+  /**
+   * Categories of data the case exposed. Empty exactly when {@link kind} is
+   * `disruption`: an interruption has nothing exposed to list.
+   */
   readonly dataCategories: readonly DataCategory[];
   readonly risk: RiskLevel;
   readonly verification: VerificationState;

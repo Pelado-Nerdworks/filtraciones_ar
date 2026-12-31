@@ -13,7 +13,7 @@
  */
 import type { Incident } from '../types/incident.ts';
 import { foldForSearch, yearOf } from '../lib/stats.ts';
-import { categorySearchText } from '../lib/data-search.ts';
+import { rowSearchText } from '../lib/data-search.ts';
 import { detailPath } from '../lib/incident-detail.ts';
 import { formatShortDate } from '../lib/format.ts';
 import { riskDisplay, verificationGroupOf } from '../lib/taxonomy.ts';
@@ -30,7 +30,9 @@ const { incidents } = Astro.props;
 <div class="tabla-caja">
   <table data-table role="table">
     <caption role="caption">
-      Filtraciones registradas, de la más reciente a la más antigua. La
+      Casos registrados, de la más reciente a la más antigua. Los que entraron
+      como interrupción del servicio, sin exposición de datos registrada, lo
+      dicen en su fila. La
       verificación dice qué pudimos comprobar y va primero; el riesgo sale de
       los datos expuestos. Son dos cosas distintas. Cuando la organización
       desmintió el caso, la columna de riesgo queda vacía y el nivel se explica
@@ -54,7 +56,8 @@ const { incidents } = Astro.props;
             role="row"
             data-row
             data-org={foldForSearch(incident.organization)}
-            data-datos={categorySearchText(incident.dataCategories)}
+            data-datos={rowSearchText(incident)}
+            data-kind={incident.kind}
             data-year={String(yearOf(incident))}
             data-risk={incident.risk}
             data-estado={verificationGroupOf(incident.verification)}
@@ -74,7 +77,19 @@ const { incidents } = Astro.props;
                 </span>
               </a>
             </td>
-            <td class="dat" role="cell"><span class="mobile-label">Datos expuestos</span>{incident.headline}</td>
+            <td class="dat" role="cell"><span class="mobile-label">Datos expuestos</span>
+              {incident.headline}
+              {
+                /* Without this the row reads like any other leak: the column
+                   shows the headline, and a headline about an outage does not
+                   say that nothing was exposed. */
+                incident.kind === 'disruption' && (
+                  <span class="etq-int">
+                    Interrupción del servicio, sin exposición de datos registrada
+                  </span>
+                )
+              }
+            </td>
             <td data-chips role="cell"><span class="mobile-label">Verificación</span>
               <VerificationChip state={incident.verification} />
             </td>
@@ -112,7 +127,7 @@ const { incidents } = Astro.props;
     narrow, or the query was a document number, which this site cannot answer at
     all. Only one of them is ever visible. */}
 <p class="sin-resultados" data-empty hidden>
-  <b>No encontramos filtraciones con esos filtros.</b>
+  <b>No encontramos casos con esos filtros.</b>
   Probá con otro año, otro nivel de riesgo, otro estado de verificación, parte
   del nombre de la organización o un tipo de dato (DNI, CUIT, contraseña…).
 </p>

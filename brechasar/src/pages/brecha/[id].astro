@@ -28,7 +28,9 @@ import {
   riskDisplay,
 } from '../../lib/registro.ts'
 import {
+  DISRUPTION_LABEL,
   adviceSteps,
+  disruptionNotice,
   potentialRiskNote,
   unconfirmedNotice,
 } from '../../registro-ar/lib/incident-detail.ts'
@@ -51,6 +53,11 @@ const pasos = adviceSteps(brecha)
  * con el aviso a la vista. Es el mismo texto que publica filtraciones.ar.
  */
 const aviso = unconfirmedNotice(brecha)
+/**
+ * El cartel de interrupción. Una brecha que no expuso datos se publica igual,
+ * pero no puede leerse como una filtración: el cartel lo dice antes que nada.
+ */
+const avisoInt = disruptionNotice(brecha)
 const regla = VERIFICATION_RULE[brecha.verification]
 /**
  * Cómo se publica el nivel en esta página. En la ficha hay lugar para la
@@ -102,6 +109,14 @@ const mismaOrganizacion = BRECHAS.filter(
         </p>
       </aside>
     )}
+    {avisoInt !== null && (
+      <aside class="aviso-int" role="note" aria-labelledby="aviso-int-t">
+        <p class="aviso-int__t" id="aviso-int-t">{DISRUPTION_LABEL}</p>
+        <p class="aviso-int__d">
+          {avisoInt} <a href="/criterios/#que-entra">Qué entra en el registro</a>.
+        </p>
+      </aside>
+    )}
     <div class="rating">
       Verificación <Verificacion estado={brecha.verification} />
       <a href="/criterios/#verificacion">¿Qué significa?</a>
@@ -115,12 +130,21 @@ const mismaOrganizacion = BRECHAS.filter(
     <h2>Qué pasó</h2>
     <p>{brecha.exposedSummary}</p>
     <h2>Qué datos quedaron expuestos</h2>
-    <p>
-      Según lo que documentamos, el caso alcanzó estos tipos de dato. El riesgo{' '}
-      {RISK_LABEL[brecha.risk].toLocaleLowerCase('es-AR')}{' '}
-      {tono === 'potencial' ? 'que tendría el caso sale de ellos' : 'sale de ellos'}, no de la
-      cantidad de gente.
-    </p>
+    {brecha.kind === 'disruption' ? (
+      <p>
+        Ninguno que hayamos podido registrar: el ataque dejó servicios caídos y
+        no hay exposición de datos personales documentada. El riesgo queda en{' '}
+        {RISK_LABEL[brecha.risk].toLocaleLowerCase('es-AR')} justamente por eso,
+        y no es una medida de la gravedad del ataque.
+      </p>
+    ) : (
+      <p>
+        Según lo que documentamos, el caso alcanzó estos tipos de dato. El riesgo{' '}
+        {RISK_LABEL[brecha.risk].toLocaleLowerCase('es-AR')}{' '}
+        {tono === 'potencial' ? 'que tendría el caso sale de ellos' : 'sale de ellos'}, no de la
+        cantidad de gente.
+      </p>
+    )}
     <ul class="ficha-datos">
       {brecha.dataCategories.map((categoria) => {
         const guia = guiaDeCategoria(categoria)

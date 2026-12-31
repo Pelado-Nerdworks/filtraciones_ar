@@ -154,8 +154,8 @@ if (rows.length > 0 && searchInput && yearSelect && stateSelect && riskSelect) {
     if (resultCount) {
       const shown =
         visible === rows.length
-          ? `Mostrando las ${es(rows.length)} filtraciones del registro.`
-          : `Mostrando ${es(visible)} de ${es(rows.length)} filtraciones.`;
+          ? `Mostrando los ${es(rows.length)} casos del registro.`
+          : `Mostrando ${es(visible)} de ${es(rows.length)} casos.`;
       // Filtrar desmentidos por riesgo se puede, pero la columna va vacía a
       // propósito desde #61: el nivel es potencial y se explica en la ficha.
       // Decirlo en el recuento evita que la columna vacía parezca un error.

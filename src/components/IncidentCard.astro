@@ -31,6 +31,17 @@ const risk = riskDisplay(incident.verification, 'listado');
     </a>
   </h3>
   <p class="ficha__datos">{incident.headline}</p>
+  {
+    /* Same reason as the listing row: a headline about an outage does not say
+       that nothing was exposed, and a card sitting among leaks needs it to. */
+    incident.kind === 'disruption' && (
+      <p class="ficha__datos">
+        <span class="etq-int">
+          Interrupción del servicio, sin exposición de datos registrada
+        </span>
+      </p>
+    )
+  }
   <p class="ficha__pie">
     <VerificationChip state={incident.verification} short />
     {risk !== 'oculto' && <RiskChip risk={incident.risk} tone={risk} />}

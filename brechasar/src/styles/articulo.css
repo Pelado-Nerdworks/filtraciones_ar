@@ -315,3 +315,27 @@ form {
   font: 400 13.5px/1.6 var(--sans);
   color: var(--gris);
 }
+
+/*
+ * Cartel de interrupción. A propósito no usa la paleta de advertencia del
+ * cartel de arriba: no le avisa nada a quien lee sobre sus datos, dice que
+ * este caso no es sobre sus datos.
+ */
+.aviso-int {
+  margin: 0 0 22px;
+  padding: 14px 18px;
+  border: 1px solid var(--borde);
+  border-left: 5px solid var(--gris);
+  border-radius: 4px;
+  max-width: 48em;
+}
+.aviso-int__t {
+  margin: 0;
+  font: 600 19px/1.35 var(--serif);
+  color: var(--ink);
+}
+.aviso-int__d {
+  margin: 8px 0 0;
+  font: 400 13.5px/1.6 var(--sans);
+  color: var(--gris);
+}
