@@ -1,8 +1,8 @@
 {
   "schemaVersion": 3,
-  "generatedAt": "2027-01-01T15:43:55+00:00",
-  "incidentCount": 44,
-  "exposureCount": 43,
+  "generatedAt": "2027-01-01T22:59:44+00:00",
+  "incidentCount": 50,
+  "exposureCount": 49,
   "skippedWithoutDate": 0,
   "incidents": [
     {
@@ -12,8 +12,8 @@
       "date": "2026-12-30",
       "organization": "Prisma Medios de Pago",
       "sector": "finanzas",
-      "headline": "Prisma reconoció un acceso no autorizado que comprometió datos de tarjetas",
-      "exposedSummary": "Comprobado: Prisma Medios de Pago confirmó a la prensa un acceso no autorizado y que se comprometió información de algunas tarjetas; informó a sus clientes y trabaja con los bancos emisores para proteger las cuentas. Fuentes del sistema financiero citadas por iProUP dijeron que el aviso al Banco Central se emitió el miércoles 30 de diciembre y que varias entidades restringieron funciones y avisaron a sus usuarios. El acceso fue en el procesador y no en cada banco: las tarjetas son de distintos emisores y lo comprometido son credenciales de comercio electrónico. Atribuido y no confirmado: esas mismas fuentes estimaron un alcance cercano a un millón de tarjetas, pero no hay cifra oficial ni recuento de personas afectadas, y una tarjeta no equivale a una persona. Al 31 de diciembre de 2026 no se localizó un comunicado propio de la compañía. Para quien usa la tarjeta el riesgo es el fraude en compras online: conviene revisar los movimientos y atender los avisos del banco emisor.",
+      "headline": "Prisma reconoció un acceso no autorizado y los bancos bloquearon tarjetas",
+      "exposedSummary": "Comprobado: Prisma Medios de Pago reconoció a la prensa un acceso no autorizado y que se comprometió información de algunas tarjetas; dijo que trabaja con los bancos, las marcas y equipos de ciberseguridad. El acceso fue en el procesador, no en cada banco: las tarjetas son de distintos emisores y lo comprometido son credenciales de comercio electrónico. La consecuencia concreta fue el bloqueo preventivo de miles de tarjetas por parte de los bancos emisores, que empezaron a reimprimirlas sin cargo; el Banco Nación cortó las compras por internet. Según la prensa se notificó al Banco Central y a los emisores el 30 de diciembre. Atribuido y no confirmado: estimaciones privadas hablaron de cerca de un millón de tarjetas, pero no hay cifra oficial de Prisma ni del Banco Central, y una tarjeta no equivale a una persona. Al 1 de enero de 2027 no se localizó un comunicado propio de la compañía. El riesgo para el usuario es el fraude en compras online.",
       "dataCategories": [
         "payment-card"
       ],
@@ -32,6 +32,120 @@
           "title": "Hackean a Prisma: miles de tarjetas Visa y Mastercard crédito afectadas",
           "url": "https://www.iprofesional.com/finanzas/473888-hackean-a-prisma-miles-de-tarjetas-de-credito-afectadas-en-argentina",
           "publishedOn": "2026-12-31"
+        },
+        {
+          "outlet": "iProfesional",
+          "title": "Hackeo a Prisma: cómo denunciar consumos fraudulentos paso a paso",
+          "url": "https://www.iprofesional.com/finanzas/473901-hackeo-prisma-como-recuperar-dinero-proteger-tarjeta-ciberataque",
+          "publishedOn": "2026-12-31"
+        },
+        {
+          "outlet": "iProfesional",
+          "title": "Hackeo a Prisma: bancos afectados y qué deben hacer los clientes con sus tarjetas",
+          "url": "https://www.iprofesional.com/finanzas/473898-hackeo-a-prisma-bancos-afectados-y-que-deben-hacer-los-clientes-con-sus-tarjetas",
+          "publishedOn": "2026-12-31"
+        },
+        {
+          "outlet": "iProUP",
+          "title": "Tenés tarjeta de crédito: lo que debés revisar hoy mismo tras el hackeo a Prisma",
+          "url": "https://www.iproup.com/finanzas/74440-tenes-tarjeta-de-credito-lo-que-debes-revisar-hoy-mismo-tras-el-hackeo-a-prisma",
+          "publishedOn": "2026-12-31"
+        },
+        {
+          "outlet": "iProUP",
+          "title": "Hackean a Prisma: qué pasa con tarjetas Visa y Mastercard en Mercado Libre y MODO",
+          "url": "https://www.iproup.com/economia-digital/74438-hackean-a-prisma-que-pasa-con-tarjetas-visa-y-mastercard-en-mercado-libre-y-modo",
+          "publishedOn": "2026-12-31"
+        },
+        {
+          "outlet": "TN",
+          "title": "Bloquearon el uso de miles de tarjetas de crédito tras una filtración de datos de Prisma",
+          "url": "https://tn.com.ar/tecno/novedades/2026/12/31/bloquearon-el-uso-de-miles-de-tarjetas-de-credito-tras-una-filtracion-de-datos-de-prisma/",
+          "publishedOn": "2026-12-31"
+        },
+        {
+          "outlet": "Ámbito",
+          "title": "Ciberataque en el sistema financiero: bloquean miles de tarjetas de crédito de distintos bancos tras hackeo",
+          "url": "https://www.ambito.com/finanzas/ciberataque-el-sistema-financiero-bloquean-miles-tarjetas-credito-distintos-bancos-hackeo-n6361580",
+          "publishedOn": "2026-12-31"
+        },
+        {
+          "outlet": "La Nación",
+          "title": "Qué hacer si tu tarjeta de crédito quedó bloqueada por el ciberataque a Prisma",
+          "url": "https://www.lanacion.com.ar/tecnologia/que-hacer-si-tu-tarjeta-de-credito-quedo-bloqueada-por-el-hackeo-a-prisma-nid31122026/",
+          "publishedOn": "2026-12-31"
+        },
+        {
+          "outlet": "La Nación",
+          "title": "Un ciberataque a Prisma obligó a bloquear miles de tarjetas de crédito Visa, Mastercard y American Express en la Argentina",
+          "url": "https://www.lanacion.com.ar/economia/un-ciberataque-a-prisma-obligo-a-bloquear-miles-de-tarjetas-de-credito-visa-mastercard-y-american-nid31122026/",
+          "publishedOn": "2026-12-31"
+        },
+        {
+          "outlet": "Página/12",
+          "title": "Tarjetas de crédito: hackearon a una importante empresa y varias fueron bloqueadas por seguridad",
+          "url": "https://www.pagina12.com.ar/2026/12/31/tarjetas-de-credito-hackearon-a-una-importante-empresa-y-varias-fueron-bloqueadas-por-seguridad/",
+          "publishedOn": "2026-12-31"
+        },
+        {
+          "outlet": "TN",
+          "title": "Cómo saber si tu tarjeta de crédito fue bloqueada por el ataque hacker a Prisma",
+          "url": "https://tn.com.ar/tecno/novedades/2026/12/31/como-saber-si-tu-tarjeta-de-credito-fue-bloqueada-por-el-ataque-hacker-a-prisma/",
+          "publishedOn": "2026-12-31"
+        },
+        {
+          "outlet": "Ámbito",
+          "title": "Ciberataque y bloqueo de tarjetas de crédito: qué deben hacer los usuarios afectados",
+          "url": "https://www.ambito.com/finanzas/ciberataque-y-bloqueo-tarjetas-credito-que-deben-hacer-los-usuarios-afectados-n6361584",
+          "publishedOn": "2026-12-31"
+        },
+        {
+          "outlet": "iProUP",
+          "title": "Hackeo a Prisma: cómo saber si tu tarjeta fue afectada y qué hacer ahora",
+          "url": "https://www.iproup.com/economia-digital/74444-hackeo-a-prisma-como-saber-si-tu-tarjeta-fue-afectada-y-que-hacer-ahora",
+          "publishedOn": "2026-12-31"
+        },
+        {
+          "outlet": "Clarín",
+          "title": "Hackearon la empresa que procesa pagos de Visa, Mastercard y American Express, y miles de clientes no pueden usar sus tarjetas de crédito",
+          "url": "https://www.clarin.com/economia/bloquean-miles-tarjetas-credito-filtracion-datos-ciberataque-prisma_0_u08PV7CZCn.html",
+          "publishedOn": "2026-12-31"
+        },
+        {
+          "outlet": "Perfil",
+          "title": "Miles de familias comienzan 2027 con tarjetas bloqueadas por el hackeo a Prisma",
+          "url": "https://www.perfil.com/sociedad/hackearon-a-prisma-y-bloquearon-las-compras-online-con-miles-de-tarjetas-avMiL0t47kGp",
+          "publishedOn": "2026-12-31"
+        },
+        {
+          "outlet": "Infobae",
+          "title": "Hackeo a la empresa que controla las principales tarjetas de crédito del país: qué hacer si aparece un consumo desconocido",
+          "url": "https://www.infobae.com/economia/2027/01/01/hackeo-a-la-empresa-que-controla-las-principales-tarjetas-de-credito-del-pais-que-hacer-si-aparece-un-consumo-desconocido/",
+          "publishedOn": "2027-01-01"
+        },
+        {
+          "outlet": "iProUP",
+          "title": "Hackeo a Prisma, Visa y Mastercard: cambian pagos y bancos recalculan",
+          "url": "https://www.iproup.com/finanzas/74452-hackeo-prisma-filtracion-tarjetas-credito-bancos-fintech-visa-mastercard",
+          "publishedOn": "2027-01-01"
+        },
+        {
+          "outlet": "La Nación",
+          "title": "Qué se sabe del hackeo que obligó a bloquear miles de tarjetas de crédito en la Argentina",
+          "url": "https://www.lanacion.com.ar/economia/que-se-sabe-del-hackeo-que-obligo-a-bloquear-miles-de-tarjetas-de-credito-en-la-argentina-nid01012027/",
+          "publishedOn": "2027-01-01"
+        },
+        {
+          "outlet": "La Nación",
+          "title": "Qué deben hacer los afectados por el ciberataque que bloqueó miles de tarjetas de crédito en la Argentina",
+          "url": "https://www.lanacion.com.ar/economia/que-deben-hacer-los-afectados-por-el-ciberataque-que-bloqueo-miles-de-tarjetas-de-credito-en-la-nid01012027/",
+          "publishedOn": "2027-01-01"
+        },
+        {
+          "outlet": "Clarín",
+          "title": "Hackeo a la empresa que procesa pagos de Visa, Mastercard y American Express: paso a paso, qué hacer si bloquearon tu tarjeta",
+          "url": "https://www.clarin.com/economia/hackeo-empresa-procesa-pagos-visa-mastercard-american-express-paso-paso-hacer-bloquearon-tarjeta_0_VgSbreI7Cm.html",
+          "publishedOn": "2027-01-01"
         }
       ]
     },
@@ -51,13 +165,13 @@
       "sources": [
         {
           "outlet": "La Nación Tecnología",
-          "title": "Ripio",
+          "title": "Polémica con la billetera cripto Ripio en redes por un incidente informático informado como “tareas de mantenimiento”",
           "url": "https://www.lanacion.com.ar/tecnologia/polemica-con-la-billetera-cripto-ripio-en-redes-por-un-incidente-informatico-informado-como-tareas-nid29122026/",
           "publishedOn": "2026-12-27"
         },
         {
           "outlet": "Clarín Tecnología",
-          "title": "Ripio",
+          "title": "Hackearon a Ripio: cómo detectó el ataque con inteligencia artificial y qué pasó con el dinero de sus usuarios",
           "url": "https://www.clarin.com/economia/hackearon-ripio-principales-billeteras-cripto-argentina-usuarios-llevan-36-horas-poder-retirar-dinero_0_S5fjihSUcL.html",
           "publishedOn": "2026-12-27"
         },
@@ -139,6 +253,67 @@
           "title": "Atentos, la gigante Despegar avisa sobre filtración de datos de sus pasajeros",
           "url": "https://www.infoviajera.com/2026/12/atentos-la-gigante-despegar-avisa-sobre-filtracion-de-datos-de-sus-pasajeros",
           "publishedOn": "2026-12-16"
+        },
+        {
+          "outlet": "Revista C-Level",
+          "title": "Despegar reporta un acceso no autorizado que pudo exponer datos de sus usuarios",
+          "url": "https://revistaclevel.com/despegar-acceso-no-autorizado-datos-usuarios",
+          "publishedOn": "2026-12-16"
+        },
+        {
+          "outlet": "Reporte Asia",
+          "title": "Alarma en pleno inicio de las vacaciones de verano: Despegar sufrió una brecha de seguridad que expuso datos de sus clientes",
+          "url": "https://reporteasia.com/america/argentina/2026/12/17/alarma-pleno-inicio-vacaciones-verano-despegar-sufrio-brecha-seguridad-expuso-datos-clientes/",
+          "publishedOn": "2026-12-16"
+        }
+      ]
+    },
+    {
+      "id": "ministerio-de-defensa-y-ejercito-argentino-2026-12-16",
+      "incidentId": 163,
+      "kind": "exposure",
+      "date": "2026-12-16",
+      "organization": "Ministerio de Defensa y Ejército Argentino",
+      "sector": "gobierno",
+      "headline": "Investigan la extracción de correos de cuentas de Defensa y del Ejército",
+      "exposedSummary": "Según reconstrucciones de prensa basadas en un informe interno y en fuentes no identificadas, entre el 16 y el 24 de diciembre de 2026 personas no autorizadas accedieron con nombre de usuario y clave válidos a siete cuentas del servidor de correo institucional del Ministerio de Defensa, el Ejército Argentino, el Estado Mayor Conjunto y la Casa Militar, y extrajeron unos veinte gigabytes de cinco de ellas. Defensa ordenó una auditoría interna y, al 28 de diciembre, había postergado la denuncia penal; un entorno oficial sin identificar sostuvo que ningún sistema crítico del Ejército entró en crisis. No hay confirmación oficial sobre qué datos personales quedaron expuestos ni cuántas personas resultaron afectadas. La cifra de 144.000 registros de personal es un reclamo atribuido a los atacantes, no un recuento confirmado. Las Fuerzas Armadas sospechan de un grupo vinculado a una intrusión en un ministerio de Francia; esa atribución tampoco está confirmada.",
+      "dataCategories": [
+        "email",
+        "profile"
+      ],
+      "risk": "r2",
+      "verification": "reported",
+      "peopleAffected": null,
+      "sources": [
+        {
+          "outlet": "Clarín Tecnología",
+          "title": "Denuncian hackeos al Ejército: vulneraron los mails del ministro de Defensa y de [dos generales]",
+          "url": "https://www.clarin.com/politica/denuncian-hackeos-ejercito-vulnerado-mails-ministro-defensa-generales-zarich-ibanez_0_9aPryKvrkv.html",
+          "publishedOn": "2026-12-28"
+        },
+        {
+          "outlet": "Infobae Tecno",
+          "title": "Hackearon los mails del ministro de Defensa y de dos generales del Ejército: la sospecha del Gobierno",
+          "url": "https://www.infobae.com/politica/2026/12/28/hackearon-los-mails-del-ministro-de-defensa-y-de-dos-generales-del-ejercito-la-sospecha-del-gobierno/",
+          "publishedOn": "2026-12-28"
+        },
+        {
+          "outlet": "TN",
+          "title": "Investigan un ciberataque al Ministerio de Defensa: cómo se habría producido el hackeo de los mails de los altos mandos militares",
+          "url": "https://tn.com.ar/politica/2026/12/28/investigan-un-posible-hackeo-a-las-cuentas-de-mail-del-ministro-de-defensa-y-otros-funcionarios-militares/",
+          "publishedOn": "2026-12-28"
+        },
+        {
+          "outlet": "Clarín Tecnología",
+          "title": "Tras los hackeos, en el Ejército avanzan en una auditoría interna y por el momento no harán denuncia judicial",
+          "url": "https://www.clarin.com/politica/hackeos-ejercito-avanzan-auditoria-interna-momento-haran-denuncia-judicial_0_hVA3YiBWB1.html",
+          "publishedOn": "2026-12-28"
+        },
+        {
+          "outlet": "Noticias Argentinas",
+          "title": "Hackeo al Ejército: Defensa ordenó una auditoría interna y por ahora no irá a la Justicia",
+          "url": "https://noticiasargentinas.com/politica/hackeo-al-ejercito--defensa-ordeno-una-auditoria-interna-y-por-ahora-no-ira-a-la-justicia_a6b354697cef1413a96f2fb3b",
+          "publishedOn": "2026-12-28"
         }
       ]
     },
@@ -257,6 +432,35 @@
       ]
     },
     {
+      "id": "balanz-2026-11-22",
+      "incidentId": 165,
+      "kind": "exposure",
+      "date": "2026-11-22",
+      "organization": "Balanz",
+      "sector": "finanzas",
+      "headline": "Ofrecen a la venta una base con datos de clientes de la sociedad de bolsa Balanz",
+      "exposedSummary": "Un presunto atacante sin identificar ofrece una base que, segun su propio reclamo, contiene 2,55 millones de registros de clientes de Balanz, sociedad de bolsa argentina. Cuentas de ciberseguridad difundieron la oferta en redes y el medio Impacto Castex la reporto el 22 de noviembre de 2026 sin verificarla. Segun esas publicaciones, los datos incluirian nombre, numero de documento, CUIT, telefono, correo y domicilio. Nada de esto esta confirmado: no consta que los sistemas de la empresa hayan sido vulnerados, ni que la base sea autentica, ni cuantas de las personas alcanzadas residen en la Argentina. Balanz no difundio una respuesta publica sobre el caso: no lo confirmo ni lo desmintio. La cifra del reclamo supera la cantidad de clientes que la propia empresa informo esa semana, mas de 1,5 millones en los paises donde opera, aunque esa diferencia no alcanza para descartar la denuncia. No consta denuncia judicial, auditoria ni notificacion a la autoridad de proteccion de datos.",
+      "dataCategories": [
+        "national-id",
+        "tax-id",
+        "address",
+        "phone",
+        "email",
+        "profile"
+      ],
+      "risk": "r3",
+      "verification": "unconfirmed",
+      "peopleAffected": null,
+      "sources": [
+        {
+          "outlet": "Impacto Castex",
+          "title": "Balanz: investigan una supuesta filtración de datos y crecen las dudas",
+          "url": "https://impactocastex.com.ar/nacionales/19628/balanz-investigan-una-supuesta-filtracion-de-datos-y-crecen-las-dudas",
+          "publishedOn": "2026-11-22"
+        }
+      ]
+    },
+    {
       "id": "gobierno-del-chaco-ecom-chaco-2026-11-11",
       "incidentId": 113,
       "kind": "exposure",
@@ -326,7 +530,7 @@
       "organization": "Universidad Nacional de Córdoba y Universidad Tecnológica Nacional",
       "sector": "educacion",
       "headline": "Dictan prisión preventiva por acceder a cuentas de estudiantes de Córdoba",
-      "exposedSummary": "Hechos reportados: la Fiscalía de Instrucción Especializada en Cibercrimen de Córdoba, a cargo del fiscal Franco Pilnik, informó el 9 de diciembre de 2026 la prisión preventiva de un joven de 22 años, estudiante de la UTN, imputado por acceso ilegítimo a sistemas y datos informáticos, violación de comunicaciones electrónicas y daño informático, en un contexto de violencia digital contra las mujeres. La investigación comenzó con una denuncia de la Universidad Nacional de Córdoba (UNC), cuyo equipo técnico detectó intentos sistemáticos de ingreso a cuentas institucionales de estudiantes alojadas en Google Workspace. La Fiscalía tiene por acreditados accesos consumados a más de 1.400 cuentas de la UNC, la Escuela Superior de Comercio Manuel Belgrano, la UTN y otras instituciones, y más de 12.700 cuentas con intentos fallidos; más del 90 % pertenecían a mujeres. Según la prensa, el imputado accedía a correos y a contenido de Google Drive (fotos, documentos, trabajos académicos), en algunos casos usó la cuenta institucional para recuperar contraseñas personales y borró alertas de seguridad. A tener en cuenta: no es una filtración de una base institucional, sino un acceso no autorizado masivo a cuentas y datos personales; la UNC no confirmó exposición de su base. El imputado está detenido desde el 15 de octubre y no fue condenado. Publicar con aviso visible, sin identificar a víctimas ni al imputado.",
+      "exposedSummary": "Reportado: la Fiscalía de Cibercrimen de Córdoba informó el 9/12/2026 la prisión preventiva de un estudiante de la UTN, imputado por acceso ilegítimo a sistemas y datos informáticos, violación de comunicaciones electrónicas y daño informático, en un contexto de violencia digital contra las mujeres. Nació de una denuncia de la UNC por intentos sistemáticos de ingreso a cuentas institucionales de estudiantes en Google Workspace. La Fiscalía tiene por acreditados accesos a más de 1.400 cuentas de la UNC, la UTN y otras instituciones y más de 12.700 intentos fallidos; más del 90 % eran de mujeres. Según la prensa se accedía a correos y a archivos de Google Drive, incluidas fotos. El 31/12 la prensa informó un segundo detenido en una investigación distinta con hechos similares: un estudiante de la UNC, con unos 60 intentos y al menos 14 accesos a cuentas de estudiantes mujeres. No es una filtración de una base institucional: la UNC no confirmó exposición de su base. Nadie fue condenado.",
       "dataCategories": [
         "payment-card",
         "password",
@@ -337,6 +541,18 @@
       "verification": "reported",
       "peopleAffected": null,
       "sources": [
+        {
+          "outlet": "Página/12",
+          "title": "Hackeo a cuentas de la UNC: investigan a dos amigos del acusado por conocer las intrusiones y alentarlo a continuar",
+          "url": "https://www.pagina12.com.ar/2026/12/28/hackeo-a-cuentas-de-la-unc-investigan-a-dos-amigos-del-acusado-por-conocer-las-intrusiones-y-alentarlo-a-continuar/",
+          "publishedOn": "2026-10-15"
+        },
+        {
+          "outlet": "Perfil",
+          "title": "Hackeo de mails: Fracasó el intento de los abogados [del acusado] para que el caso pase a la Justicia Federal",
+          "url": "https://www.perfil.com/cordoba/hackeo-de-mails-fracaso-el-intento-de-los-abogados-de-martin-hevia-para-que-el-caso-pase-a-la-justicia-federal-aOJtu9x1uOa9",
+          "publishedOn": "2026-10-15"
+        },
         {
           "outlet": "Ministerio Público Fiscal de Córdoba",
           "title": "Prisión preventiva para un joven investigado por accesos indebidos masivos a cuentas de estudiantes",
@@ -360,6 +576,119 @@
           "title": "El hackeo masivo de mails de universitarias rompe paradigmas y es una tarea titánica para la Justicia",
           "url": "https://www.perfil.com/cordoba/el-hackeo-masivo-de-mails-de-universitarias-rompe-paradigmas-y-es-una-tarea-titanica-para-la-justicia-a8Tnc2r3yxqJ",
           "publishedOn": "2026-12-16"
+        },
+        {
+          "outlet": "Perfil",
+          "title": "Nuevo detenido por el hackeo de cuentas en la UNC: habría intentado ingresar a 60 correos de alumnas",
+          "url": "https://www.perfil.com/cordoba/nuevo-detenido-por-el-hackeo-de-cuentas-en-la-unc-habria-intentado-ingresar-a-60-correos-de-alumnas-a1x1U3A3WmBv",
+          "publishedOn": "2026-12-31"
+        },
+        {
+          "outlet": "El Doce",
+          "title": "Detuvieron a otro hacker de la UNC: lo investigan por robar fotos y videos íntimos de alumnas",
+          "url": "https://eldoce.tv/actualidad/2026/12/31/detuvieron-a-otro-hacker-de-la-unc-lo-investigan-por-robar-fotos-y-videos-intimos-de-alumnas/",
+          "publishedOn": "2026-12-31"
+        },
+        {
+          "outlet": "La Voz",
+          "title": "Periodista y entrenador: quién es el segundo estudiante de la UNC detenido por el presunto robo de videos íntimos",
+          "url": "https://www.lavoz.com.ar/ciudadanos/periodista-profesor-segundo-estudiante-unc-detenido-presunto-robo-videos-intimos_0_Qx8JdgcQ4r.html",
+          "publishedOn": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "id": "mi-argentina-2026-09-29",
+      "incidentId": 167,
+      "kind": "exposure",
+      "date": "2026-09-29",
+      "organization": "Mi Argentina",
+      "sector": "gobierno",
+      "headline": "Ofrecen a la venta una base que atribuyen a Mi Argentina y el Gobierno lo desmiente",
+      "exposedSummary": "El 29 de septiembre de 2026 un atacante sin identificar ofreció a la venta en la dark web una base que, según su propio reclamo, contiene datos de seis millones de personas tomados de la aplicación Mi Argentina: nombres completos, correos electrónicos, fechas de nacimiento, DNI, CUIT y CUIL, trámites, contraseñas, huellas dactilares y patentes de vehículos. La cifra y el contenido son el reclamo del vendedor: ninguna fuente pública verificó una muestra. La Secretaría de Innovación, Ciencia y Tecnología respondió que no hay elementos que permitan confirmar que se trate de una filtración de datos, que por ahora trata la información como falsa y que Mi Argentina no almacena huellas dactilares, por lo que sospecha que el anuncio es una estafa contra quienes quieran comprar los supuestos datos. El organismo dijo que esperaba el informe de su división de ciberseguridad.",
+      "dataCategories": [
+        "national-id",
+        "tax-id",
+        "password",
+        "email",
+        "profile"
+      ],
+      "risk": "r3",
+      "verification": "denied",
+      "peopleAffected": null,
+      "sources": [
+        {
+          "outlet": "Corta",
+          "title": "El Gobierno investiga una posible filtración de 6 millones de datos de Mi Argentina: qué pasó",
+          "url": "https://corta.com/politica/el-gobierno-investiga-una-posible-filtracion-6-millones-datos-mi-argentina-paso-n27542",
+          "publishedOn": "2026-09-29"
+        }
+      ]
+    },
+    {
+      "id": "arca-agencia-de-recaudacion-y-control-aduanero-2026-09-19",
+      "incidentId": 164,
+      "kind": "exposure",
+      "date": "2026-09-19",
+      "organization": "ARCA (Agencia de Recaudación y Control Aduanero)",
+      "sector": "gobierno",
+      "headline": "Denuncian accesos a claves fiscales de empresas y el desvío de aportes de trabajadores",
+      "exposedSummary": "Hechos reportados a partir de una denuncia penal ante la UFECI, sin confirmación de ARCA. Según la presentación de un grupo de empresas, personas no autorizadas accedieron a la Clave Fiscal de presidentes y representantes legales de varias compañías y, con ese acceso, dieron de alta una obra social distinta en el servicio Simplificación Registral y modificaron la declaración jurada de cargas sociales, de modo que los aportes de cientos de trabajadores por compañía fueron a parar a una obra social que no les correspondía. El alta registrada en al menos un caso es del 19 de septiembre de 2026 y la modificación alcanzó el período de ese mes; las empresas lo detectaron desde octubre. La denuncia advierte que con esa credencial también podrían alterarse cuentas bancarias y domicilios fiscales electrónicos, pero las fuentes no dicen que eso haya ocurrido. ARCA no se pronunció públicamente. No hay imputación ni cifras oficiales: la cantidad de empresas y el monto desviado no constan.",
+      "dataCategories": [
+        "tax-id",
+        "password",
+        "profile"
+      ],
+      "risk": "r3",
+      "verification": "reported",
+      "peopleAffected": null,
+      "sources": [
+        {
+          "outlet": "iProfesional",
+          "title": "Denuncian que hubo un hackeo en ARCA y se desviaron aportes laborales",
+          "url": "https://www.iprofesional.com/impuestos/471004-denuncia-penal-en-arca-por-hackeo-y-desvio-de-aportes-laborales",
+          "publishedOn": "2026-12-03"
+        },
+        {
+          "outlet": "El Tucumano",
+          "title": "Denuncian que hackearon ARCA y desviaron aportes a la Obra Social del Personal de la Industria Azucarera de Tucumán",
+          "url": "https://www.eltucumano.com/noticia/actualidad/328805/denuncian-que-hackearon-arca-y-desviaron-aportes-a-la-obra-social-del-personal-de-la-industria-azucarera-de-tucuman",
+          "publishedOn": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "id": "anses-2026-09-14",
+      "incidentId": 168,
+      "kind": "exposure",
+      "date": "2026-09-14",
+      "organization": "ANSES",
+      "sector": "gobierno",
+      "headline": "Ofrecen a la venta registros que atribuyen al sistema previsional y ANSES niega el hackeo",
+      "exposedSummary": "El 14 de septiembre de 2026 un usuario de un foro de la dark web ofreció a la venta registros que atribuyó al Sistema Integrado Previsional Argentino (SIPA), que administra ANSES. Según su propio reclamo se trata de 38 millones de registros correspondientes a unos 9,5 millones de personas, con nombre, tipo y número de documento, CUIL, fecha de nacimiento, género, domicilio, localidad, provincia y código postal, correo electrónico, CBU, número y estado del beneficio previsional, montos de haberes y descuentos, e historial de solicitudes de jubilación. Los sitios de monitoreo que difundieron el aviso advirtieron que no verificaron nada: ni la muestra, ni el volumen, ni el origen. ANSES negó ante Chequeado que el organismo haya sido hackeado y dijo que por el momento no tiene ninguna denuncia. No hay confirmación pública independiente de que el ataque haya ocurrido ni de que los registros provengan de sus sistemas.",
+      "dataCategories": [
+        "national-id",
+        "tax-id",
+        "bank-account",
+        "address",
+        "email",
+        "profile"
+      ],
+      "risk": "r3",
+      "verification": "denied",
+      "peopleAffected": null,
+      "sources": [
+        {
+          "outlet": "Chequeado",
+          "title": "Qué se sabe sobre el supuesto hackeo a la ANSES y cómo cuidar tus datos",
+          "url": "https://chequeado.com/ultimas-noticias/que-se-sabe-sobre-el-supuesto-hackeo-a-la-anses-y-como-cuidar-tus-datos/",
+          "publishedOn": "2026-09-14"
+        },
+        {
+          "outlet": "DiarioBitcoin",
+          "title": "Reclamo de filtración de SIPA expone datos de 9,5 millones de ciudadanos argentinos",
+          "url": "https://www.diariobitcoin.com/argentina/reclamo-de-filtracion-de-sipa-expone-datos-de-95-millones-de-ciudadanos-argentinos/",
+          "publishedOn": "2026-09-14"
         }
       ]
     },
@@ -380,10 +709,61 @@
       "peopleAffected": null,
       "sources": [
         {
+          "outlet": "Río Negro",
+          "title": "Weretilneck denunció un «hackeo» en Casa de Gobierno y la previa de la «fake news»",
+          "url": "https://www.rionegro.com.ar/politica/weretilneck-denuncio-un-hackeo-en-casa-de-gobierno-y-la-previa-de-la-fake-news/",
+          "publishedOn": "2026-06-22"
+        },
+        {
+          "outlet": "Río Negro",
+          "title": "Hackeo al legajo de Weretilneck: el juez entendió que el hecho es privado y apartó a la Fiscalía",
+          "url": "https://www.rionegro.com.ar/politica/hackeo-al-legajo-de-weretilneck-el-juez-entendio-que-el-hecho-es-privado-y-aparto-a-la-fiscalia-4712106/",
+          "publishedOn": "2026-06-22"
+        },
+        {
           "outlet": "Gobierno de Río Negro",
           "title": "El Gobierno denunció filtración de información de sus sistemas informáticos",
           "url": "https://prensa.rionegro.gov.ar/articulo/59894/el-gobierno-denuncio-filtracion-de-informacion-de-sus-sistemas-informaticos",
           "publishedOn": "2026-06-24"
+        }
+      ]
+    },
+    {
+      "id": "bases-del-estado-nacional-renaper-sisa-pami-2026-05-27",
+      "incidentId": 166,
+      "kind": "exposure",
+      "date": "2026-05-27",
+      "organization": "Bases del Estado nacional (RENAPER, SISA, PAMI)",
+      "sector": "gobierno",
+      "headline": "Desarticulan una banda que vendia datos del Renaper, del Sisa y de antecedentes penales",
+      "exposedSummary": "El Ministerio de Seguridad de la Nacion y la Policia Federal informaron el 27 de mayo de 2026 que desarticularon una organizacion que sustraia y comercializaba datos de bases del Estado. Segun el comunicado oficial, la banda vendia registros del RENAPER, dominios vehiculares de la DNRPA, historiales clinicos del SISA, antecedentes penales y credenciales de acceso a Mi Argentina y a PAMI, que se usaban para estafas y extorsiones. Operaba con cuentas y bots de Telegram y estaba vinculada a una red transnacional desarticulada en octubre de 2025. La investigacion, iniciada en octubre de 2025, tramita ante una fiscalia y un juzgado federales, e incluyo once allanamientos con siete personas detenidas, entre ellas un adolescente, y el secuestro de catorce telefonos y otros equipos. El comunicado no informa cuantas personas tuvieron sus datos expuestos ni durante cuanto tiempo. No consta notificacion a la autoridad de proteccion de datos.",
+      "dataCategories": [
+        "health",
+        "national-id",
+        "password",
+        "profile"
+      ],
+      "risk": "r4",
+      "verification": "org-confirmed",
+      "peopleAffected": null,
+      "sources": [
+        {
+          "outlet": "Argentina.gob.ar",
+          "title": "El DFI de la PFA desarticuló una importante banda de hackers",
+          "url": "https://www.argentina.gob.ar/noticias/el-dfi-de-la-pfa-desarticulo-una-importante-banda-de-hackers",
+          "publishedOn": "2026-05-27"
+        },
+        {
+          "outlet": "Clarín Tecnología",
+          "title": "Desarticulan una banda de hackers que robaba datos de organismos públicos y privados para venderlos",
+          "url": "https://www.clarin.com/policiales/desarticulan-banda-hackers-robaba-datos-organismos-publicos-privados-venderlos_0_B3uOWtUg5y.html",
+          "publishedOn": "2026-05-27"
+        },
+        {
+          "outlet": "Perfil",
+          "title": "Detuvieron a un grupo de hackers que robaba datos sensibles de organismos públicos como PAMI y RENAPER y los vendía al mejor postor",
+          "url": "https://www.perfil.com/ciencia-y-tecnologia/ciberseguridad/hackers/desarticularon-una-banda-de-hackers-que-robaba-datos-de-organismos-publicos-como-pami-y-renaper-y-los-vendia-al-mejor-postor-a0UM66O01Fu9",
+          "publishedOn": "2026-05-27"
         }
       ]
     },
@@ -408,6 +788,12 @@
           "outlet": "Chequeado",
           "title": "PAMI expone datos médicos y documentos sensibles de sus afiliados en su sitio web",
           "url": "https://chequeado.com/investigaciones/pami-expone-datos-medicos-y-documentos-sensibles-de-sus-afiliados-en-su-sitio-web",
+          "publishedOn": "2026-05-21"
+        },
+        {
+          "outlet": "Urgente24",
+          "title": "PAMI, no solo escucha, muestra nformación clínica sensible (Prohibido por Ley)",
+          "url": "https://urgente24.com/actualidad/pami-no-solo-escucha-muestra-nformacion-clinica-sensible-prohibido-ley-n625219",
           "publishedOn": "2026-05-21"
         }
       ]
@@ -467,6 +853,18 @@
           "title": "Un ciberataque masivo permitió el robo de 56 millones de datos y perjudicó a la DGE y a OSEP",
           "url": "https://www.diariouno.com.ar/politica/un-ciberataque-masivo-permitio-el-robo-56-millones-datos-y-perjudico-la-dge-y-osep-n1542702",
           "publishedOn": "2026-04-05"
+        },
+        {
+          "outlet": "CulturaGeek",
+          "title": "Ciberataque nacional: el grupo hacker Chronus Team amenazó con una “megafiltración” de datos en la Argentina",
+          "url": "https://culturageek.com.ar/ciberataque-nacional-grupo-hacker-chronus-team-amenazo-con-megafiltracion-de-datos-en-la-argentina/",
+          "publishedOn": "2026-04-05"
+        },
+        {
+          "outlet": "Urgente24",
+          "title": "OSEP rompe el silencio tras una nueva alarma por un supuesto hackeo de datos",
+          "url": "https://urgente24.com/actualidad/osep-rompe-el-silencio-una-nueva-alarma-un-supuesto-hackeo-datos-n628168",
+          "publishedOn": "2026-04-05"
         }
       ]
     },
@@ -514,6 +912,12 @@
           "outlet": "IOMA",
           "title": "Alerta por la filtración de padrones de afiliación y medidas de seguridad adoptadas",
           "url": "https://www.ioma.gba.gob.ar/index.php/2026/03/30/alerta-por-la-filtracion-de-padrones-de-afiliacion-y-medidas-de-seguridad-adoptadas",
+          "publishedOn": "2026-03-30"
+        },
+        {
+          "outlet": "iProUP Finanzas",
+          "title": "Ciberataque al Estado: qué se sabe del caso Chronus Team",
+          "url": "https://www.iproup.com/innovacion/66364-ciberataque-al-estado-que-se-sabe-del-caso-chronus-team",
           "publishedOn": "2026-03-30"
         },
         {
