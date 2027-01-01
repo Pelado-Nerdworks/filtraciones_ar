@@ -88,6 +88,13 @@ const APPROVED = [
     outlet: 'Diario Chaco',
   },
   {
+    id: 'personal-telecom-argentina-2026-10-20',
+    date: '2026-10-20',
+    risk: 'r3',
+    organization: 'Personal (Telecom Argentina)',
+    outlet: 'UNDERCODE NEWS',
+  },
+  {
     id: 'universidad-nacional-de-cordoba-y-universidad-tecnologica-nacional-2026-10-15',
     date: '2026-10-15',
     risk: 'r4',
@@ -412,6 +419,7 @@ describe('the published dataset', () => {
       'telmex-argentina-2026-12-04': 'reported',
       'universidad-nacional-de-cordoba-y-universidad-tecnologica-nacional-2026-10-15': 'reported',
       'gobierno-del-chaco-ecom-chaco-2026-11-11': 'in-review',
+      'personal-telecom-argentina-2026-10-20': 'unconfirmed',
       'banco-de-la-nacion-argentina-sucursal-catamarca-2026-12-02': 'in-review',
       'arca-anses-y-otros-organismos-2026-05-06': 'reported',
       'fuerza-aerea-argentina-2026-02-09': 'denied',
@@ -754,6 +762,25 @@ describe('the loader', () => {
     assert.throws(
       () => buildRegister(minimal({ kind: 'incidente' as never })),
       /tipo de caso desconocido/,
+    );
+  });
+
+  it('refuses a sector this site cannot name', () => {
+    // The panel's form takes the sector as free text, so a case can be reviewed
+    // as «telecomunicaciones» — which happened — and nothing here has a label
+    // for it. Published, the record would show an empty sector while every
+    // other one reads right, and the public MCP package would carry a record
+    // with no `sectorLabel` at all.
+    assert.throws(
+      () => buildRegister(minimal({ sector: 'telecomunicaciones' })),
+      /sector que este sitio no sabe nombrar/,
+    );
+  });
+
+  it('refuses a verification state this site cannot name', () => {
+    assert.throws(
+      () => buildRegister(minimal({ verification: 'desmentido' as never })),
+      /estado de verificación que este sitio no sabe nombrar/,
     );
   });
 

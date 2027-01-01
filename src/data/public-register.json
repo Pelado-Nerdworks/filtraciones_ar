@@ -1,8 +1,8 @@
 {
   "schemaVersion": 3,
-  "generatedAt": "2026-12-31T21:21:07+00:00",
-  "incidentCount": 43,
-  "exposureCount": 42,
+  "generatedAt": "2027-01-01T15:43:55+00:00",
+  "incidentCount": 44,
+  "exposureCount": 43,
   "skippedWithoutDate": 0,
   "incidents": [
     {
@@ -283,6 +283,38 @@
           "title": "Denuncias cruzadas en Chaco por presuntos ciberataques y la posible filtración de datos sensibles",
           "url": "https://www.perfil.com/nea/denuncias-cruzadas-en-chaco-por-presuntos-ciberataques-y-la-posible-filtracion-de-datos-sensibles-aA5qA4U5isnt",
           "publishedOn": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "id": "personal-telecom-argentina-2026-10-20",
+      "incidentId": 162,
+      "kind": "exposure",
+      "date": "2026-10-20",
+      "organization": "Personal (Telecom Argentina)",
+      "sector": "servicios",
+      "headline": "Alertan por una base de clientes de Personal publicada en un foro de la dark web",
+      "exposedSummary": "Hechos reportados: el 20 de octubre de 2026, el sitio de inteligencia BrinzTech y el monitor Daily Dark Web difundieron que un actor identificado como DBHunter publicó en un foro de la dark web una base que atribuye a Personal, la marca móvil de Telecom Argentina. Según su propio reclamo, el lote reúne registros de clientes activos con DNI, teléfonos, direcciones IP y detalles del plan de servicio; el antecedente es un reclamo del 19 de septiembre de 2026, cuando ese mismo lote se habría ofrecido como volcado gratuito. Sin confirmar: la autenticidad, el origen y la vigencia de los datos. Telecom Argentina no respondió públicamente y no hay verificación independiente. DBHunter acumula otros reclamos no verificados en la región. Bases de telefonía de Personal también fueron mencionadas en el corpus de Work Management, sin vínculo acreditado entre ambos episodios. Las cantidades que cita el actor se publican como reclamo atribuido, nunca como cantidad de personas afectadas.",
+      "dataCategories": [
+        "national-id",
+        "phone",
+        "profile"
+      ],
+      "risk": "r3",
+      "verification": "unconfirmed",
+      "peopleAffected": null,
+      "sources": [
+        {
+          "outlet": "UNDERCODE NEWS",
+          "title": "Argentina Telecom Data Leak Claim: 129,000 Personal Customers Allegedly Exposed on the Dark Web + Video",
+          "url": "https://undercodenews.com/argentina-telecom-data-leak-claim-129000-personal-customers-allegedly-exposed-on-the-dark-web-video/",
+          "publishedOn": "2026-09-19"
+        },
+        {
+          "outlet": "BrinzTech",
+          "title": "Brinztech Alert: Threat Actor 'DBHunter' Leaks 129,000 Customer Records Allegedly Sourced from Telecom Argentina's 'Personal' Brand",
+          "url": "https://brinztech.com/breach-alerts/brinztech-alert-threat-actor-dbhunter-leaks-129000-customer-records-allegedly-sourced-from-telecom-argentinas-personal-brand/",
+          "publishedOn": "2026-10-20"
         }
       ]
     },
