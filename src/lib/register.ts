@@ -31,6 +31,10 @@
  *    vocabulary and none repeated;
  *  - that those categories produce exactly the risk level the review approved.
  *    This site may not move a level, in either direction;
+ *  - the sector and the verification state against the vocabularies this site
+ *    can name. The panel takes the sector as free text, so a word with no
+ *    label here would publish a record with an empty sector and nothing else
+ *    out of place;
  *  - unique ids, well-formed dates, and sources that are public links.
  */
 
@@ -39,8 +43,15 @@ import type {
   Incident,
   IncidentKind,
   IncidentSource,
+  Sector,
+  VerificationState,
 } from '../types/incident.ts';
-import { CATEGORY_LABEL, deriveRisk } from './taxonomy.ts';
+import {
+  CATEGORY_LABEL,
+  deriveRisk,
+  SECTOR_LABEL,
+  VERIFICATION_LABEL,
+} from './taxonomy.ts';
 
 /** Snapshot shape this site knows how to read. */
 export const SCHEMA_VERSION = 3;
@@ -154,6 +165,46 @@ function checkedCategories(
   return categories as readonly DataCategory[];
 }
 
+/**
+ * The sector and the verification state of one record, checked against the
+ * vocabularies this site can name.
+ *
+ * Both travel as free text: the panel's form takes the sector as a plain
+ * string, and a state could be added there before it is added here. Neither
+ * mistake breaks anything loudly — the label tables have no entry for the new
+ * word, so the record publishes with an empty sector or an empty state while
+ * every other record looks right. That is exactly the half-right publication
+ * this module exists to stop, so it stops the build and the fix goes back to
+ * the panel, which is where the vocabulary is decided.
+ */
+function checkedSector(id: string, sector: string | null | undefined): Sector {
+  if (sector === undefined || sector === null) {
+    fail(`«${id}» salió del panel sin sector`);
+  }
+  if (!Object.hasOwn(SECTOR_LABEL, sector)) {
+    fail(
+      `«${id}» trae un sector que este sitio no sabe nombrar: ${sector}. ` +
+        `Corregilo en el panel a uno de: ${Object.keys(SECTOR_LABEL).join(', ')}.`,
+    );
+  }
+  return sector as Sector;
+}
+
+function checkedVerification(
+  id: string,
+  verification: string | null | undefined,
+): VerificationState {
+  if (verification === undefined || verification === null) {
+    fail(`«${id}» salió del panel sin estado de verificación`);
+  }
+  if (!Object.hasOwn(VERIFICATION_LABEL, verification)) {
+    fail(
+      `«${id}» trae un estado de verificación que este sitio no sabe nombrar: ${verification}`,
+    );
+  }
+  return verification as VerificationState;
+}
+
 function checkedKind(id: string, kind: string | null | undefined): IncidentKind {
   if (kind === undefined || kind === null) {
     fail(`«${id}» salió del panel sin decir si es exposición o interrupción`);
@@ -251,12 +302,12 @@ export function buildRegister(snapshot: Snapshot): readonly Incident[] {
       kind,
       date: record.date,
       organization: record.organization,
-      sector: record.sector as Incident['sector'],
+      sector: checkedSector(id, record.sector),
       headline: checkedHeadline(id, record.headline),
       exposedSummary: record.exposedSummary,
       dataCategories,
       risk: record.risk as Incident['risk'],
-      verification: record.verification as Incident['verification'],
+      verification: checkedVerification(id, record.verification),
       sources: record.sources.map((source) => checkedSource(id, source)),
       peopleAffected: record.peopleAffected,
     };

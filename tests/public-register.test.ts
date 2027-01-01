@@ -765,6 +765,25 @@ describe('the loader', () => {
     );
   });
 
+  it('refuses a sector this site cannot name', () => {
+    // The panel's form takes the sector as free text, so a case can be reviewed
+    // as «telecomunicaciones» — which happened — and nothing here has a label
+    // for it. Published, the record would show an empty sector while every
+    // other one reads right, and the public MCP package would carry a record
+    // with no `sectorLabel` at all.
+    assert.throws(
+      () => buildRegister(minimal({ sector: 'telecomunicaciones' })),
+      /sector que este sitio no sabe nombrar/,
+    );
+  });
+
+  it('refuses a verification state this site cannot name', () => {
+    assert.throws(
+      () => buildRegister(minimal({ verification: 'desmentido' as never })),
+      /estado de verificación que este sitio no sabe nombrar/,
+    );
+  });
+
   it('refuses an interruption that carries exposed data', () => {
     // This is the contradiction that matters: the panel would be saying both
     // that nothing was exposed and which categories were. The build stops
