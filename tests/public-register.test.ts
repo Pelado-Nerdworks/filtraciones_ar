@@ -113,7 +113,7 @@ const APPROVED = [
     date: '2026-10-15',
     risk: 'r4',
     organization: 'Universidad Nacional de Córdoba y Universidad Tecnológica Nacional',
-    outlet: 'Página/12',
+    outlet: 'Ministerio Público Fiscal de Córdoba',
   },
   {
     id: 'mi-argentina-2026-09-29',
@@ -141,7 +141,7 @@ const APPROVED = [
     date: '2026-06-24',
     risk: 'r2',
     organization: 'Gobierno de Río Negro',
-    outlet: 'Río Negro',
+    outlet: 'Gobierno de Río Negro',
   },
   {
     id: 'bases-del-estado-nacional-renaper-sisa-pami-2026-05-27',
@@ -503,6 +503,56 @@ describe('the published dataset', () => {
         assert.match(source.url, /^https:\/\//);
         assert.match(source.publishedOn, /^\d{4}-\d{2}-\d{2}$/);
         assert.notEqual(source.title.trim(), '');
+      }
+    }
+  });
+
+  it('does not date a source before the case it covers', () => {
+    // The collector files the date it could read, and when the page does not
+    // state one in a form it understands it falls back to the date of the case.
+    // That wrong date is printed beside the source link and, because the
+    // register lists a case's sources oldest first, it silently promotes a late
+    // follow-up to the primary source — the very `outlet` this file checks
+    // above. A note published before the case happened is the shape that
+    // mistake takes, so it has to be declared here, case by case, or fail.
+    const beforeTheCase = new Map([
+      // The claim circulated a month before the date the case records: the
+      // actor announced the batch in September and published it in October.
+      ['personal-telecom-argentina-2026-10-20', 1],
+      // A note asking whether there had been a leak at all, published the day
+      // before the sellers went public.
+      ['hospital-garrahan-2022-07-14', 1],
+    ]);
+    for (const incident of INCIDENTS) {
+      const earlier = incident.sources.filter((source) => source.publishedOn < incident.date);
+      assert.equal(earlier.length, beforeTheCase.get(incident.id) ?? 0, incident.id);
+    }
+    // And no stale exemption: every id listed above still needs one.
+    for (const id of beforeTheCase.keys()) {
+      assert.ok(
+        record(id).sources.some((source) => source.publishedOn < record(id).date),
+        `sobra la excepción: ${id}`,
+      );
+    }
+  });
+
+  it('agrees with the date the outlet put in its own URL', () => {
+    // Most Argentine outlets date the piece in the path. When that date and
+    // `publishedOn` disagree by more than a day, the date on the record was not
+    // read from the page. A day of slack is for the time zone: Infobae stamps
+    // its paths in UTC, so a note filed here at nine at night lands in the next
+    // day's folder.
+    const inThePath = /\/(20\d\d)[/-](\d\d)[/-](\d\d)(?:[/-]|$)/;
+    const dayOf = (value: string) => Date.parse(`${value}T00:00:00Z`) / 86_400_000;
+    for (const incident of INCIDENTS) {
+      for (const source of incident.sources) {
+        const match = inThePath.exec(source.url);
+        if (!match) continue;
+        const fromUrl = `${match[1]}-${match[2]}-${match[3]}`;
+        assert.ok(
+          Math.abs(dayOf(fromUrl) - dayOf(source.publishedOn)) <= 1,
+          `${incident.id}: ${source.outlet} dice ${fromUrl} y el registro ${source.publishedOn}`,
+        );
       }
     }
   });

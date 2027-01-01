@@ -1,6 +1,6 @@
 {
   "schemaVersion": 3,
-  "generatedAt": "2027-01-01T22:59:44+00:00",
+  "generatedAt": "2027-01-01T23:25:20+00:00",
   "incidentCount": 50,
   "exposureCount": 49,
   "skippedWithoutDate": 0,
@@ -264,7 +264,7 @@
           "outlet": "Reporte Asia",
           "title": "Alarma en pleno inicio de las vacaciones de verano: Despegar sufrió una brecha de seguridad que expuso datos de sus clientes",
           "url": "https://reporteasia.com/america/argentina/2026/12/17/alarma-pleno-inicio-vacaciones-verano-despegar-sufrio-brecha-seguridad-expuso-datos-clientes/",
-          "publishedOn": "2026-12-16"
+          "publishedOn": "2026-12-17"
         }
       ]
     },
@@ -439,7 +439,7 @@
       "organization": "Balanz",
       "sector": "finanzas",
       "headline": "Ofrecen a la venta una base con datos de clientes de la sociedad de bolsa Balanz",
-      "exposedSummary": "Un presunto atacante sin identificar ofrece una base que, segun su propio reclamo, contiene 2,55 millones de registros de clientes de Balanz, sociedad de bolsa argentina. Cuentas de ciberseguridad difundieron la oferta en redes y el medio Impacto Castex la reporto el 22 de noviembre de 2026 sin verificarla. Segun esas publicaciones, los datos incluirian nombre, numero de documento, CUIT, telefono, correo y domicilio. Nada de esto esta confirmado: no consta que los sistemas de la empresa hayan sido vulnerados, ni que la base sea autentica, ni cuantas de las personas alcanzadas residen en la Argentina. Balanz no difundio una respuesta publica sobre el caso: no lo confirmo ni lo desmintio. La cifra del reclamo supera la cantidad de clientes que la propia empresa informo esa semana, mas de 1,5 millones en los paises donde opera, aunque esa diferencia no alcanza para descartar la denuncia. No consta denuncia judicial, auditoria ni notificacion a la autoridad de proteccion de datos.",
+      "exposedSummary": "Un presunto atacante sin identificar ofrece una base que, según su propio reclamo, contiene 2,55 millones de registros de clientes de Balanz, sociedad de bolsa argentina. Cuentas de ciberseguridad difundieron la oferta en redes y el medio Impacto Castex la reportó el 22 de noviembre de 2026 sin verificarla. Según esas publicaciones, los datos incluirían nombre, número de documento, CUIT, teléfono, correo y domicilio. Nada de esto está confirmado: no consta que los sistemas de la empresa hayan sido vulnerados, ni que la base sea auténtica, ni cuántas de las personas alcanzadas residen en la Argentina. Balanz no difundió una respuesta pública sobre el caso: no lo confirmó ni lo desmintió. La cifra del reclamo supera la cantidad de clientes que la propia empresa informó esa semana, más de 1,5 millones en los países donde opera, aunque esa diferencia no alcanza para descartar la denuncia. No consta denuncia judicial, auditoría ni notificación a la autoridad de protección de datos.",
       "dataCategories": [
         "national-id",
         "tax-id",
@@ -542,18 +542,6 @@
       "peopleAffected": null,
       "sources": [
         {
-          "outlet": "Página/12",
-          "title": "Hackeo a cuentas de la UNC: investigan a dos amigos del acusado por conocer las intrusiones y alentarlo a continuar",
-          "url": "https://www.pagina12.com.ar/2026/12/28/hackeo-a-cuentas-de-la-unc-investigan-a-dos-amigos-del-acusado-por-conocer-las-intrusiones-y-alentarlo-a-continuar/",
-          "publishedOn": "2026-10-15"
-        },
-        {
-          "outlet": "Perfil",
-          "title": "Hackeo de mails: Fracasó el intento de los abogados [del acusado] para que el caso pase a la Justicia Federal",
-          "url": "https://www.perfil.com/cordoba/hackeo-de-mails-fracaso-el-intento-de-los-abogados-de-martin-hevia-para-que-el-caso-pase-a-la-justicia-federal-aOJtu9x1uOa9",
-          "publishedOn": "2026-10-15"
-        },
-        {
           "outlet": "Ministerio Público Fiscal de Córdoba",
           "title": "Prisión preventiva para un joven investigado por accesos indebidos masivos a cuentas de estudiantes",
           "url": "https://www.mpfcordoba.gob.ar/prision-preventiva-para-un-joven-investigado-por-accesos-indebidos-masivos-a-cuentas-de-estudiantes/",
@@ -576,6 +564,18 @@
           "title": "El hackeo masivo de mails de universitarias rompe paradigmas y es una tarea titánica para la Justicia",
           "url": "https://www.perfil.com/cordoba/el-hackeo-masivo-de-mails-de-universitarias-rompe-paradigmas-y-es-una-tarea-titanica-para-la-justicia-a8Tnc2r3yxqJ",
           "publishedOn": "2026-12-16"
+        },
+        {
+          "outlet": "Página/12",
+          "title": "Hackeo a cuentas de la UNC: investigan a dos amigos del acusado por conocer las intrusiones y alentarlo a continuar",
+          "url": "https://www.pagina12.com.ar/2026/12/28/hackeo-a-cuentas-de-la-unc-investigan-a-dos-amigos-del-acusado-por-conocer-las-intrusiones-y-alentarlo-a-continuar/",
+          "publishedOn": "2026-12-28"
+        },
+        {
+          "outlet": "Perfil",
+          "title": "Hackeo de mails: Fracasó el intento de los abogados [del acusado] para que el caso pase a la Justicia Federal",
+          "url": "https://www.perfil.com/cordoba/hackeo-de-mails-fracaso-el-intento-de-los-abogados-de-martin-hevia-para-que-el-caso-pase-a-la-justicia-federal-aOJtu9x1uOa9",
+          "publishedOn": "2026-12-29"
         },
         {
           "outlet": "Perfil",
@@ -709,22 +709,22 @@
       "peopleAffected": null,
       "sources": [
         {
+          "outlet": "Gobierno de Río Negro",
+          "title": "El Gobierno denunció filtración de información de sus sistemas informáticos",
+          "url": "https://prensa.rionegro.gov.ar/articulo/59894/el-gobierno-denuncio-filtracion-de-informacion-de-sus-sistemas-informaticos",
+          "publishedOn": "2026-06-24"
+        },
+        {
           "outlet": "Río Negro",
           "title": "Weretilneck denunció un «hackeo» en Casa de Gobierno y la previa de la «fake news»",
           "url": "https://www.rionegro.com.ar/politica/weretilneck-denuncio-un-hackeo-en-casa-de-gobierno-y-la-previa-de-la-fake-news/",
-          "publishedOn": "2026-06-22"
+          "publishedOn": "2026-06-25"
         },
         {
           "outlet": "Río Negro",
           "title": "Hackeo al legajo de Weretilneck: el juez entendió que el hecho es privado y apartó a la Fiscalía",
           "url": "https://www.rionegro.com.ar/politica/hackeo-al-legajo-de-weretilneck-el-juez-entendio-que-el-hecho-es-privado-y-aparto-a-la-fiscalia-4712106/",
-          "publishedOn": "2026-06-22"
-        },
-        {
-          "outlet": "Gobierno de Río Negro",
-          "title": "El Gobierno denunció filtración de información de sus sistemas informáticos",
-          "url": "https://prensa.rionegro.gov.ar/articulo/59894/el-gobierno-denuncio-filtracion-de-informacion-de-sus-sistemas-informaticos",
-          "publishedOn": "2026-06-24"
+          "publishedOn": "2026-09-07"
         }
       ]
     },
@@ -735,8 +735,8 @@
       "date": "2026-05-27",
       "organization": "Bases del Estado nacional (RENAPER, SISA, PAMI)",
       "sector": "gobierno",
-      "headline": "Desarticulan una banda que vendia datos del Renaper, del Sisa y de antecedentes penales",
-      "exposedSummary": "El Ministerio de Seguridad de la Nacion y la Policia Federal informaron el 27 de mayo de 2026 que desarticularon una organizacion que sustraia y comercializaba datos de bases del Estado. Segun el comunicado oficial, la banda vendia registros del RENAPER, dominios vehiculares de la DNRPA, historiales clinicos del SISA, antecedentes penales y credenciales de acceso a Mi Argentina y a PAMI, que se usaban para estafas y extorsiones. Operaba con cuentas y bots de Telegram y estaba vinculada a una red transnacional desarticulada en octubre de 2025. La investigacion, iniciada en octubre de 2025, tramita ante una fiscalia y un juzgado federales, e incluyo once allanamientos con siete personas detenidas, entre ellas un adolescente, y el secuestro de catorce telefonos y otros equipos. El comunicado no informa cuantas personas tuvieron sus datos expuestos ni durante cuanto tiempo. No consta notificacion a la autoridad de proteccion de datos.",
+      "headline": "Desarticulan una banda que vendía datos del RENAPER, del SISA y de antecedentes penales",
+      "exposedSummary": "El Ministerio de Seguridad de la Nación y la Policía Federal informaron el 27 de mayo de 2026 que desarticularon una organización que sustraía y comercializaba datos de bases del Estado. Según el comunicado oficial, la banda vendía registros del RENAPER, dominios vehiculares de la DNRPA, historiales clínicos del SISA, antecedentes penales y credenciales de acceso a Mi Argentina y a PAMI, que se usaban para estafas y extorsiones. Operaba con cuentas y bots de Telegram y estaba vinculada a una red transnacional desarticulada en octubre de 2025. La investigación, iniciada en octubre de 2025, tramita ante una fiscalía y un juzgado federales, e incluyó once allanamientos con siete personas detenidas, entre ellas un adolescente, y el secuestro de catorce teléfonos y otros equipos. El comunicado no informa cuántas personas tuvieron sus datos expuestos ni durante cuánto tiempo. No consta notificación a la autoridad de protección de datos.",
       "dataCategories": [
         "health",
         "national-id",
