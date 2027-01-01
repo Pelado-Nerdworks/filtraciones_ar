@@ -439,6 +439,7 @@ describe('unconfirmedNotice', () => {
       ['telmex-argentina-2026-12-04', 'unconfirmed'],
       ['banco-de-la-nacion-argentina-sucursal-catamarca-2026-12-02', 'unconfirmed'],
       ['gobierno-del-chaco-ecom-chaco-2026-11-11', 'unconfirmed'],
+      ['personal-telecom-argentina-2026-10-20', 'unconfirmed'],
       ['universidad-nacional-de-cordoba-y-universidad-tecnologica-nacional-2026-10-15', 'unconfirmed'],
       ['arca-anses-y-otros-organismos-2026-05-06', 'unconfirmed'],
       ['fuerza-aerea-argentina-2026-02-09', 'denied'],
